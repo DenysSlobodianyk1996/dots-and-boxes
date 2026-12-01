@@ -2,32 +2,40 @@
   <!-- one result (HS-12, HS-13): when it ended, the size, the opponent, Draw and Stopped on top;
        both players in their colors around the score below, a trophy by the winner -->
   <span data-history-row class="flex flex-col gap-1.5 text-left">
-    <span class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-      <time data-history-date :datetime="entry.endedAt.toISOString()">{{ date }}</time>
-      <!-- each part carries its own separator, so a wrapped line never ends on a dot -->
-      <span>
-        <span aria-hidden="true">·&nbsp;</span>
-        <span data-history-size>{{ t('history.size', { size: game.size }) }}</span>
-      </span>
-      <span v-if="game.isComputerGame && game.difficulty">
-        <span aria-hidden="true">·&nbsp;</span>
-        <span data-history-opponent>{{
-          t('history.vsComputer', { difficulty: t(`setup.${game.difficulty}`) })
-        }}</span>
-      </span>
-      <span class="ml-auto flex gap-1">
-        <span
-          v-if="!game.winner"
-          data-history-draw
-          class="rounded-full bg-accent-soft px-2 py-0.5 text-ink-soft"
-          >{{ t('history.draw') }}</span
-        >
-        <span
-          v-if="game.finishReason === 'stopped'"
-          data-history-stopped
-          class="rounded-full bg-surface-strong px-2 py-0.5 text-ink-soft"
-          >{{ t('history.stopped') }}</span
-        >
+    <!-- every part starts with its separator, and the line is shifted left by one separator
+         inside a box that clips it, so whichever part starts a line, wrapped or not, has its
+         separator cut off: no line starts or ends on a dot -->
+    <span class="overflow-hidden">
+      <span class="-ms-4 flex flex-wrap items-center gap-y-1 text-xs text-muted">
+        <span class="flex">
+          <span aria-hidden="true" class="w-4 shrink-0 text-center">·</span>
+          <time data-history-date :datetime="entry.endedAt.toISOString()">{{ date }}</time>
+        </span>
+        <span class="flex">
+          <span aria-hidden="true" class="w-4 shrink-0 text-center">·</span>
+          <span data-history-size>{{ t('history.size', { size: game.size }) }}</span>
+        </span>
+        <span v-if="game.isComputerGame && game.difficulty" class="flex">
+          <span aria-hidden="true" class="w-4 shrink-0 text-center">·</span>
+          <span data-history-opponent>{{
+            t('history.vsComputer', { difficulty: t(`setup.${game.difficulty}`) })
+          }}</span>
+        </span>
+        <!-- a separator's width of room, so the tags never start in the clipped strip -->
+        <span class="ms-auto flex gap-1 ps-4">
+          <span
+            v-if="!game.winner"
+            data-history-draw
+            class="rounded-full bg-accent-soft px-2 py-0.5 text-ink-soft"
+            >{{ t('history.draw') }}</span
+          >
+          <span
+            v-if="game.finishReason === 'stopped'"
+            data-history-stopped
+            class="rounded-full bg-surface-strong px-2 py-0.5 text-ink-soft"
+            >{{ t('history.stopped') }}</span
+          >
+        </span>
       </span>
     </span>
     <span class="flex items-center gap-2 text-sm text-ink">

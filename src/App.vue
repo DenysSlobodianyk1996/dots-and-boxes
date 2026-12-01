@@ -18,7 +18,7 @@
       <BaseIconButton
         v-if="route.name === 'welcome' || route.name === 'settings'"
         data-history-button
-        :aria-label="t('history.open')"
+        :aria-label="t('history.title')"
         @click="router.push({ name: 'history' })"
       >
         <HistoryIcon :size="20" />

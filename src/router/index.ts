@@ -1,4 +1,5 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { nextTick } from 'vue'
+import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import DotsAndBoxesGamePage from '@/pages/dots-and-boxes'
 import HistoryPage from '@/pages/history'
 import PrivacyPage from '@/pages/privacy'
@@ -24,6 +25,15 @@ const router = createRouter({
       redirect: '/',
     },
   ],
+})
+
+// History's button and Back leave with the screen they're on, so focus moves to the new screen's
+// heading, as Start and Home move it (WL-11, HS-9). Not when the app opens (WL-1)
+router.afterEach(async (to, from, failure) => {
+  if (failure || from === START_LOCATION) return
+  if (to.name !== 'history' && from.name !== 'history') return
+  await nextTick()
+  document.querySelector<HTMLElement>('[data-screen-heading]')?.focus()
 })
 
 // the screens left with Back, browser Back or Android back for where they were opened from

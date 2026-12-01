@@ -30,7 +30,7 @@ const de: typeof en = {
       'Die App erhebt keine personenbezogenen Daten. Sie sendet keine Daten an einen Server, speichert keine Daten extern und gibt keine Daten an andere weiter.',
     onDeviceTitle: 'Was auf deinem Gerät bleibt',
     onDevice:
-      'Damit du später weiterspielen kannst, speichert die App das aktuelle Spiel, die Sprache, das Design, den Spielmodus und die Schwierigkeit nur auf deinem Gerät. Wenn du die App entfernst oder ihre Daten löschst, werden sie gelöscht.',
+      'Damit du später weiterspielen und frühere Spiele ansehen kannst, speichert die App das aktuelle Spiel, die letzten 20 Spielergebnisse, die Sprache, das Design, den Spielmodus und die Schwierigkeit nur auf deinem Gerät. Wenn du die App entfernst oder ihre Daten löschst, werden sie gelöscht.',
     noAdsTitle: 'Keine Werbung, Analyse, Konten oder Berechtigungen',
     noAds:
       'Die App zeigt keine Werbung, nutzt keine Analyse- oder Tracking-Dienste, braucht kein Konto und fragt nach keinen Geräteberechtigungen.',
@@ -143,7 +143,6 @@ const de: typeof en = {
   },
   history: {
     title: 'Verlauf',
-    open: 'Spielverlauf',
     back: 'Zurück',
     empty: 'Beendete Spiele erscheinen hier.',
     draw: 'Unentschieden',

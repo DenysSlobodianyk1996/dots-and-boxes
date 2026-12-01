@@ -92,6 +92,16 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+// a result as History saved it, from a drawn 2x2 game, with the app closed again
+async function savedResult(): Promise<{ id: string; endedAt: string; game: object }> {
+  const page = await startGame()
+  await page.drawLines(FULL_GAME_DRAW)
+  const [entry] = JSON.parse(localStorage.getItem('GAME_HISTORY')!)
+  page.wrapper.unmount()
+  localStorage.clear()
+  return entry
+}
+
 describe('game history', () => {
   it('saves a completed game and lists it on History, opened from Settings (HS-1, HS-8, HS-12)', async () => {
     setClock(new Date(2026, 2, 5, 14, 30))
@@ -208,6 +218,44 @@ describe('game history', () => {
     expect(page.historyScreen()?.rows).toHaveLength(1)
   })
 
+  it('leaves out saved results that are not a finished game (HS-6)', async () => {
+    const result = await savedResult()
+    const page = await openGamePage({
+      storage: {
+        GAME_HISTORY: [
+          { id: 'empty', endedAt: result.endedAt, game: {} },
+          { id: 'playing', endedAt: result.endedAt, game: { ...result.game, status: 'playing' } },
+          result,
+        ],
+      },
+    })
+
+    await page.openHistory()
+
+    expect(page.historyScreen()?.rows).toHaveLength(1)
+  })
+
+  it('drops unreadable saved results instead of counting them toward the 20 (HS-3, HS-6)', async () => {
+    const result = await savedResult()
+    const broken = [{ id: 'no date' }, { id: 'no game', endedAt: result.endedAt }, 'junk']
+    const kept = Array.from({ length: 19 }, (_, n) => ({ ...result, id: `kept-${n}` }))
+    const first = await openGamePage({ storage: { GAME_HISTORY: [...broken, ...kept] } })
+    await first.submitSetup({
+      mode: 'twoPlayers',
+      player1: ANNA,
+      player2: BOHDAN,
+      size: 2,
+      first: 1,
+    })
+    await first.drawLines(FULL_GAME_DRAW)
+
+    const page = await first.reload()
+    await page.openSettings()
+    await page.openHistory()
+
+    expect(page.historyScreen()?.rows).toHaveLength(20)
+  })
+
   it('finishes the game even when the history cannot be saved (HS-6)', async () => {
     const setItem = Storage.prototype.setItem
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
@@ -252,7 +300,7 @@ describe('opening History', () => {
   it('has a history button on Welcome and Settings, after Home (HS-8)', async () => {
     const page = await openGamePage({ onWelcome: true })
     expect(page.headerButtonLabels()).toEqual([
-      'Game history',
+      'History',
       'Dark theme',
       'Rules',
       'Language: English',
@@ -262,11 +310,42 @@ describe('opening History', () => {
 
     expect(page.headerButtonLabels()).toEqual([
       'Home',
-      'Game history',
+      'History',
       'Dark theme',
       'Rules',
       'Language: English',
     ])
+  })
+
+  it.each([
+    ['Welcome', '/', 'Welcome to Dots and Boxes'],
+    ['Settings', '/settings', 'Settings'],
+  ])(
+    "moves focus to History's heading and back to %s's on Back (WL-11, HS-9)",
+    async (_, path, heading) => {
+      const page = await openGamePage({ path })
+
+      await page.openHistory()
+      expect(page.focusedHeading()).toBe('History')
+
+      await page.closeHistory()
+      expect(page.focusedHeading()).toBe(heading)
+    },
+  )
+
+  it("moves focus back to the screen's heading on the browser Back button (WL-11, HS-9)", async () => {
+    const page = await openGamePage({ path: '/settings' })
+    await page.openHistory()
+
+    await page.afterNavigation(() => window.history.back())
+
+    expect(page.focusedHeading()).toBe('Settings')
+  })
+
+  it('leaves focus alone when the app opens on History (WL-1)', async () => {
+    const page = await openGamePage({ path: '/history' })
+
+    expect(page.focusedHeading()).toBeNull()
   })
 
   it('has no history button on the game screen or on History itself (HS-8)', async () => {
@@ -326,34 +405,17 @@ describe('opening History', () => {
 
 describe('History in every language (HS-21)', () => {
   it.each([
-    ['en', 'Game history', 'History', 'Back', 'Finished games will appear here.'],
-    ['uk', 'Історія ігор', 'Історія', 'Назад', 'Тут з’являться завершені ігри.'],
-    ['de', 'Spielverlauf', 'Verlauf', 'Zurück', 'Beendete Spiele erscheinen hier.'],
-    [
-      'fr',
-      'Historique des parties',
-      'Historique',
-      'Retour',
-      'Les parties terminées apparaîtront ici.',
-    ],
-    [
-      'it',
-      'Cronologia delle partite',
-      'Cronologia',
-      'Indietro',
-      'Le partite finite appariranno qui.',
-    ],
-    [
-      'es',
-      'Historial de partidas',
-      'Historial',
-      'Atrás',
-      'Las partidas terminadas aparecerán aquí.',
-    ],
-  ] as const)('%s', async (locale, button, title, back, empty) => {
+    ['en', 'History', 'Back', 'Finished games will appear here.'],
+    ['uk', 'Історія', 'Назад', 'Тут з’являться завершені ігри.'],
+    ['de', 'Verlauf', 'Zurück', 'Beendete Spiele erscheinen hier.'],
+    ['fr', 'Historique', 'Retour', 'Les parties terminées apparaîtront ici.'],
+    ['it', 'Cronologia', 'Indietro', 'Le partite finite appariranno qui.'],
+    ['es', 'Historial', 'Atrás', 'Las partidas terminadas aparecerán aquí.'],
+  ] as const)('%s', async (locale, title, back, empty) => {
     const page = await openGamePage()
     await page.switchLanguage(locale)
-    expect(page.historyButtonLabel()).toBe(button)
+    // the button is named as the screen it opens (HS-8)
+    expect(page.historyButtonLabel()).toBe(title)
 
     await page.openHistory()
 

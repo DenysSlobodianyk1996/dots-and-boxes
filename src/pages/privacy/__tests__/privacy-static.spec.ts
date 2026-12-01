@@ -48,6 +48,26 @@ describe('static privacy page', () => {
     )
   })
 
+  it('names the game history among what stays on the device, in every language (PV-1, HS-1)', async () => {
+    const doc = await render()
+
+    const sections = [...doc.querySelectorAll('[data-privacy-content]')]
+    expect(sections.map((s) => s.textContent)).toEqual([
+      expect.stringContaining('the current game, the last 20 game results, the language'),
+      expect.stringContaining('поточну гру, останні 20 результатів ігор, мову'),
+      expect.stringContaining('das aktuelle Spiel, die letzten 20 Spielergebnisse, die Sprache'),
+      expect.stringContaining(
+        'la partie en cours, les 20 derniers résultats de parties, la langue',
+      ),
+      expect.stringContaining(
+        'la partita in corso, gli ultimi 20 risultati delle partite, la lingua',
+      ),
+      expect.stringContaining(
+        'la partida actual, los últimos 20 resultados de partidas, el idioma',
+      ),
+    ])
+  })
+
   it("shows the app's version under the date, in every language (PV-5)", async () => {
     const doc = await render()
 

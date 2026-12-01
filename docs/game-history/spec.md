@@ -60,16 +60,18 @@ Nothing leaves the device: results live in the browser's or app's own storage, l
 
 - A new **game history** module owns the results: it reads the list, adds a result, and is the only code that knows the storage key, the cap of 20 and the order. It goes through the existing storage service under a new `GAME_HISTORY` key in localStorage. IndexedDB was considered and rejected: a result is a few KB (a 10 × 10 board has 220 lines), 20 of them stay far below localStorage's limit, and the existing synchronous storage service, its tests and its behavior on Android already fit.
 - Stored shape: an array, newest first, of `{ id, endedAt, game }`, where `game` is the whole game as it's already saved under `CURRENT_GAME`, and `endedAt` is an ISO date. Each `game` is rehydrated through the existing game constructor, so old and new fields keep working as the model grows. `id` is unique per result and serves as the list's key.
-- A missing, unparseable or non-array value reads as an empty history. An entry that fails to rehydrate is skipped. A failed write (storage full) is swallowed: the game goes on and the history just doesn't grow.
+- A missing, unparseable or non-array value reads as an empty history. An entry that fails to rehydrate, or whose game isn't a started, finished game, is skipped, and the next write drops it, so it never counts toward the cap of 20. A failed write (storage full) is swallowed: the game goes on and the history just doesn't grow.
 - Recording happens when a game goes from playing to finished in the app (completed or stopped), from the game screen, not on load. A game restored already finished doesn't fire it (HS-5). Rematch starts a new game, so its end is a new result (HS-4). A game with no lines is not recorded (HS-2).
 - The model gains no field. The time the game ended is stored next to the game in the history entry.
 
 ### Opening History (HS-8..HS-10)
 
 - New route `/history` (name `history`), a page built on the app's screen wrapper, so it scrolls inside the shell like every other page.
-- The header's history button shows **on Welcome and Settings**, not on the game screen. It sits before the theme button (after Home on Settings). The icon is Material Symbols Rounded "history", an inline SVG icon component like the other icons.
+- The header's history button shows **on Welcome and Settings**, not on the game screen. It sits before the theme button (after Home on Settings). The icon is Material Symbols Rounded "history", an inline SVG icon component like the other icons. Its label is the History screen's title, through the same message, so the two can't drift apart.
 - HD-2 change (HS-23): with Home and History, Settings has five 44 px buttons (HD-5), which leaves the game's name about 20 px at 320 px. So on Settings, below 360 px wide, the game's name is hidden on screen. It stays in the header as the accessible text (screen-reader only), and the logo stays. Everywhere else HD-2 is unchanged. If a check at 320 px in German shows Welcome's four buttons don't leave the name room for two lines either, Welcome may hide it the same way on the smallest screens. Check this at 320 px in German (the longest name). Fold the change into HD-2 when the feature ships.
 - Back works like the privacy screen's: step back in the browser history when there is one, otherwise go to Welcome. The privacy screen's helper becomes a shared "leave this screen" helper rather than a second copy. In the Android back order (AR-3), History sits next to the privacy screen: back from History returns. The footer (FT-1) is unchanged, and History has no footer.
+- Opening and leaving History remove the button that had focus, so focus moves to the new screen's heading, as Start and Home move it (WL-11). Opening the app on `/history` leaves focus alone (WL-1).
+- The privacy policy's "What stays on your device" names the last 20 results next to the current game (PV-1).
 - Empty state: one short line in all six languages and nothing else.
 
 ### The page (HS-11..HS-20)
@@ -78,8 +80,8 @@ Nothing leaves the device: results live in the browser's or app's own storage, l
 - Choosing a row selects it and brings the detail's top into view in whichever area scrolls. That's the screen's main area on phones and on wide screens if the page is taller than the screen. Smooth scrolling is used unless the device prefers reduced motion. Focus stays on the row.
 - The board is the existing game board, locked: no valid-start highlights, no selected dot, clicks ignored. Its sizing already adapts to the available width.
 - The result card and score list are the existing result panel, shown without its Rematch and Settings actions. It gains a read-only option instead of being copied. Its wording (who won, the "you won / computer won" form in computer games, completed or stopped) is reused as is.
-- Rows are buttons with `aria-pressed` (or `aria-current`) for the selected one. Dates use `Intl.DateTimeFormat` with the current language, medium date and short time. Names go through the existing display-name helper and player-name component, so the computer is translated and gets its robot icon.
-- New strings live under a `history.*` namespace in all six locales: the screen title, the button's label, Back, empty state, Draw, Stopped, "vs Computer" with its difficulty, and the size format.
+- Rows are buttons with `aria-pressed` (or `aria-current`) for the selected one. Dates use `Intl.DateTimeFormat` with the current language, medium date and short time. The top line's parts (date, size, opponent) are separated by "·", and when it wraps no line starts or ends with one. Names go through the existing display-name helper and player-name component, so the computer is translated and gets its robot icon.
+- New strings live under a `history.*` namespace in all six locales: the screen title (also the button's label), Back, empty state, Draw, Stopped, "vs Computer" with its difficulty, and the size format.
 
 ### Prototype
 

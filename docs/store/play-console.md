@@ -9,7 +9,7 @@ Ready answers for every form Play Console asks for before the first release ([AR
 The facts every answer rests on:
 
 - The app is a local game. It has no network code, no accounts, no analytics, no crash reporting, no ads and no in-app purchases (spec: Out of Scope).
-- Player names, colors, the current game, game mode, difficulty, theme and language are saved only in the app's own storage on the device. Nothing leaves the device. Play's Data safety rules say data that stays on the device isn't "collected".
+- Player names, colors, the current game, the last 20 game results, game mode, difficulty, theme and language are saved only in the app's own storage on the device. Nothing leaves the device. Play's Data safety rules say data that stays on the device isn't "collected".
 - The game UI has one footer, on Welcome and the setup screen (FT-1): Privacy opens the privacy policy page bundled with the app (no website), and Contact is a `mailto:` link that opens the device's email app with the developer's address. There are no other links to websites or other apps.
 
 ## App details (Store settings)

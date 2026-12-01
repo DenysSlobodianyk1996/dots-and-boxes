@@ -5,7 +5,12 @@
   <AppScreen>
     <div data-history-screen class="flex flex-col gap-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-2xl font-extrabold text-ink">
+        <!-- takes focus when History opens, as Welcome's and Settings' headings do (WL-11) -->
+        <h1
+          data-screen-heading
+          tabindex="-1"
+          class="rounded-lg text-2xl font-extrabold text-ink focus-visible:outline-2 focus-visible:outline-accent"
+        >
           {{ t('history.title') }}
         </h1>
         <BaseButton

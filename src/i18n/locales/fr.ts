@@ -30,7 +30,7 @@ const fr: typeof en = {
       'L’application ne collecte aucune donnée personnelle. Elle n’envoie aucune donnée à un serveur, ne stocke rien à distance et ne partage rien avec qui que ce soit.',
     onDeviceTitle: 'Ce qui reste sur votre appareil',
     onDevice:
-      'Pour que vous puissiez reprendre plus tard, l’application enregistre la partie en cours, la langue, le thème, le mode de jeu et la difficulté uniquement sur votre appareil. Supprimer l’application ou effacer ses données les efface.',
+      'Pour que vous puissiez reprendre plus tard et revoir vos parties passées, l’application enregistre la partie en cours, les 20 derniers résultats de parties, la langue, le thème, le mode de jeu et la difficulté uniquement sur votre appareil. Supprimer l’application ou effacer ses données les efface.',
     noAdsTitle: 'Ni publicité, ni statistiques, ni compte, ni autorisation',
     noAds:
       'L’application n’affiche aucune publicité, n’utilise ni statistiques ni suivi, ne demande aucun compte et aucune autorisation sur l’appareil.',
@@ -143,7 +143,6 @@ const fr: typeof en = {
   },
   history: {
     title: 'Historique',
-    open: 'Historique des parties',
     back: 'Retour',
     empty: 'Les parties terminées apparaîtront ici.',
     draw: 'Égalité',

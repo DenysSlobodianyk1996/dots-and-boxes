@@ -29,7 +29,7 @@ const it: typeof en = {
       'L’app non raccoglie alcun dato personale. Non invia dati a nessun server, non li conserva in remoto e non li condivide con nessuno.',
     onDeviceTitle: 'Cosa resta sul tuo dispositivo',
     onDevice:
-      'Per farti continuare in seguito, l’app salva la partita in corso, la lingua, il tema, la modalità di gioco e la difficoltà solo sul tuo dispositivo. Rimuovendo l’app o cancellandone i dati, vengono eliminati.',
+      'Per farti continuare in seguito e rivedere le partite passate, l’app salva la partita in corso, gli ultimi 20 risultati delle partite, la lingua, il tema, la modalità di gioco e la difficoltà solo sul tuo dispositivo. Rimuovendo l’app o cancellandone i dati, vengono eliminati.',
     noAdsTitle: 'Niente pubblicità, statistiche, account o autorizzazioni',
     noAds:
       'L’app non mostra pubblicità, non usa statistiche né tracciamento, non richiede un account e non chiede autorizzazioni sul dispositivo.',
@@ -140,7 +140,6 @@ const it: typeof en = {
   },
   history: {
     title: 'Cronologia',
-    open: 'Cronologia delle partite',
     back: 'Indietro',
     empty: 'Le partite finite appariranno qui.',
     draw: 'Pareggio',

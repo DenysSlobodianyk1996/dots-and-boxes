@@ -27,14 +27,23 @@ function readStored(): StoredEntry[] {
   }
 }
 
+// the result, or null when the entry isn't a readable, finished game
 function rehydrate(entry: StoredEntry): GameHistoryEntry | null {
   try {
     const endedAt = new Date(entry.endedAt)
     if (typeof entry.id !== 'string' || Number.isNaN(endedAt.getTime())) return null
-    return { id: entry.id, endedAt, game: new DotsAndBoxesGame(entry.game) }
+    const game = new DotsAndBoxesGame(entry.game)
+    if (!game.isGameStarted || !game.isFinished) return null
+    return { id: entry.id, endedAt, game }
   } catch {
     return null
   }
+}
+
+// the stored entries that read back as results; the others are dropped on the next write, so
+// they never count toward the cap (HS-3, HS-6)
+function readable(stored: StoredEntry[]) {
+  return stored.filter((entry) => rehydrate(entry) !== null)
 }
 
 // one id per result, unique among the kept ones (the list's key)
@@ -61,7 +70,7 @@ export const GameHistory = {
   // keeps a game that just ended; one with no lines is left out (HS-2)
   record(game: DotsAndBoxesGame, endedAt = new Date()) {
     if (game.lines.length === 0) return
-    const stored = readStored()
+    const stored = readable(readStored())
     const entry: StoredEntry = {
       id: newId(endedAt, stored),
       endedAt: endedAt.toISOString(),
