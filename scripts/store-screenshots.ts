@@ -2,9 +2,10 @@
  * Store images for Google Play (AR-16, AR-17): run with `npm run store:screenshots`, review the
  * images and commit what it writes to `docs/store/`. It is not part of the build or the tests.
  *
- * - screenshots: builds the app, serves the build with `vite preview` and captures 6 screens per
+ * - screenshots: builds the app, serves the build with `vite preview` and captures 7 screens per
  *   listed language and device (phone, 7" and 10" tablet), Welcome first, seeding localStorage
- *   with fixed games so every run gives the same images; no shot waits for a computer move
+ *   with fixed games and results so every run gives the same images; no shot waits for a
+ *   computer move
  * - feature graphics (1024×500, per language): the logo and the title on cream, from an HTML template
  * - icon-512.png: the logo on the cream tile, 32-bit PNG, in the store root
  *
@@ -63,6 +64,16 @@ const PERSON: Record<Lang, string> = {
 const PERSON_COLOR = '#2a9d8f' // teal
 // computerColorFor(teal); a saved game keeps whatever color it holds
 const COMPUTER = { name: '__computer_player__', color: '#ee8a3c' } // tangerine
+// the person's friend in the Two players results on History
+const FRIEND: Record<Lang, string> = {
+  en: 'Max',
+  uk: 'Макс',
+  de: 'Max',
+  fr: 'Max',
+  it: 'Max',
+  es: 'Max',
+}
+const FRIEND_COLOR = '#e8735a' // coral
 
 type Owner = 'P' | 'C'
 interface Edge {
@@ -75,9 +86,10 @@ const v = (row: number, col: number): Edge => ({ from: { row, col }, to: { row: 
 const keyOf = ({ from, to }: Edge) => `${from.row},${from.col}-${to.row},${to.col}`
 
 /**
- * A saved game: `squares` is the board row by row (P = the person's, C = the computer's,
+ * A saved game: `squares` is the board row by row (P = the person's, C = the opponent's,
  * . = open); every side of an owned square is drawn in its owner's color, then `extra` lines
- * alternate between the players.
+ * alternate between the players. The opponent is the computer at Normal unless `twoPlayers`
+ * (the friend) or another `difficulty` is given.
  */
 function fixture(
   lang: Lang,
@@ -85,10 +97,21 @@ function fixture(
     squares,
     extra = [],
     finished = false,
-  }: { squares: string[]; extra?: Edge[]; finished?: boolean },
+    stopped = false,
+    twoPlayers = false,
+    difficulty = 'normal',
+  }: {
+    squares: string[]
+    extra?: Edge[]
+    finished?: boolean
+    stopped?: boolean
+    twoPlayers?: boolean
+    difficulty?: 'easy' | 'normal'
+  },
 ) {
   const person = { name: PERSON[lang], color: PERSON_COLOR }
-  const nameOf = (owner: string) => (owner === 'P' ? person.name : COMPUTER.name)
+  const opponent = twoPlayers ? { name: FRIEND[lang], color: FRIEND_COLOR } : COMPUTER
+  const nameOf = (owner: string) => (owner === 'P' ? person.name : opponent.name)
   const lines = new Map<string, Edge & { ownerName: string }>()
   const dirtySquares: { row: number; col: number; ownerName: string }[] = []
   squares.forEach((cells, row) =>
@@ -106,16 +129,16 @@ function fixture(
   )
   return {
     player1: person,
-    player2: COMPUTER,
+    player2: opponent,
     size: squares.length,
     lines: [...lines.values()],
     dirtySquares,
     // the person's turn, so the computer never moves while a shot is taken
     currentPlayerName: person.name,
-    status: finished ? 'finished' : 'playing',
-    finishReason: finished ? 'completed' : null,
-    gameMode: 'computer',
-    difficulty: 'normal',
+    status: finished || stopped ? 'finished' : 'playing',
+    finishReason: stopped ? 'stopped' : finished ? 'completed' : null,
+    gameMode: twoPlayers ? 'twoPlayers' : 'computer',
+    difficulty: twoPlayers ? null : difficulty,
   }
 }
 
@@ -134,11 +157,52 @@ const darkGame = (lang: Lang) =>
     extra: [h(0, 2), h(0, 3), v(0, 4), v(1, 4), h(3, 0), v(3, 1), h(4, 1), v(2, 3), h(3, 3)],
   })
 
+// the results History shows, newest first, in the shape it saves under GAME_HISTORY (HS-7):
+// both modes, a draw, a stopped game and four sizes
+const history = (lang: Lang) =>
+  [
+    ['2026-11-28T18:40:00Z', wonGame(lang)],
+    [
+      '2026-11-27T20:15:00Z',
+      fixture(lang, {
+        squares: ['PPCCP', 'PCCPP', 'CCPPC', 'PPPCC', 'CPPCP'],
+        finished: true,
+        twoPlayers: true,
+      }),
+    ],
+    [
+      '2026-11-26T19:05:00Z',
+      fixture(lang, {
+        squares: ['PPCC', 'PCCP', 'CPPC', 'CCPP'],
+        finished: true,
+        twoPlayers: true,
+      }),
+    ],
+    [
+      '2026-11-25T17:30:00Z',
+      fixture(lang, {
+        squares: ['PC.', '...', '...'],
+        extra: [h(1, 0), v(1, 2), h(2, 1), v(2, 0)],
+        stopped: true,
+        difficulty: 'easy',
+      }),
+    ],
+    [
+      '2026-11-23T16:00:00Z',
+      fixture(lang, {
+        squares: ['CCPPCC', 'CPPCCC', 'PPCCPC', 'CCCPPC', 'PCCPPP', 'CCPCCP'],
+        finished: true,
+        twoPlayers: true,
+      }),
+    ],
+  ].map(([endedAt, game], index) => ({ id: `store-${index}`, endedAt, game }))
+
 // ---- screens ----
 
 interface Screen {
   theme: 'light' | 'dark'
   game?: (lang: Lang) => object
+  history?: (lang: Lang) => object[]
   // after the app has loaded: put the screen into the state to capture
   prepare?: (page: Page, lang: Lang) => Promise<void>
 }
@@ -163,6 +227,18 @@ const SCREEN_SETUP: Record<StoreScreen, Screen> = {
   },
   game: { theme: 'light', game: midGame },
   result: { theme: 'light', game: wonGame },
+  // the second result chosen, so History shows a board other than the one on the result shot
+  history: {
+    theme: 'light',
+    history,
+    prepare: async (page) => {
+      await page.locator('[data-history-button]').click()
+      const row = page.locator('[data-history-choose]').nth(1)
+      await row.click()
+      await page.locator('[data-history-choose][aria-pressed="true"]').nth(0).waitFor()
+      await row.blur()
+    },
+  },
   rules: {
     theme: 'light',
     game: midGame,
@@ -191,6 +267,7 @@ async function capture(browser: Browser, url: string, lang: Lang, device: Device
       isMobile: true,
       hasTouch: true,
       locale: DEVICE_LOCALE[lang],
+      timezoneId: 'UTC', // the same dates on History on every machine
       colorScheme: screen.theme,
       reducedMotion: 'reduce', // no entrance animations half-way through
       serviceWorkers: 'block',
@@ -202,6 +279,7 @@ async function capture(browser: Browser, url: string, lang: Lang, device: Device
       DIFFICULTY: 'normal',
     }
     if (screen.game) storage.CURRENT_GAME = JSON.stringify(screen.game(lang))
+    if (screen.history) storage.GAME_HISTORY = JSON.stringify(screen.history(lang))
     await context.addInitScript((items: Record<string, string>) => {
       // the same "random" colors on every run
       Math.random = () => 0.15

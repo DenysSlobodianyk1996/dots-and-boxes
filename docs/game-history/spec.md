@@ -104,9 +104,8 @@ Nothing leaves the device: results live in the browser's or app's own storage, l
 - Statistics (wins per player, streaks), filters or search.
 - Syncing history between devices or exporting it.
 - A history button on the game screen.
-- A new store screenshot of History. The existing six shots stay as they are.
 
 ## Further Notes
 
-- At the end of this scope, sync the design canvas (local boards in `docs/dots-and-boxes/design-canvas/` and the remote canvas) with the History screen and the new header button on Welcome and Settings. Then run `npm run store:screenshots`, since Welcome's and Settings' headers change in their shots, and review and commit the images.
+- At the end of this scope, sync the design canvas (local boards in `docs/dots-and-boxes/design-canvas/` and the remote canvas) with the History screen and the new header button on Welcome and Settings. Then run `npm run store:screenshots`, since Welcome's and Settings' headers change in their shots and History gets its own shot after the result (seeded with five results, the second one chosen; LG-19), and review and commit the images.
 - After it ships, delete the `prototype/game-history` branch (see Prototype above).

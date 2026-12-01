@@ -34,7 +34,7 @@ The facts every answer rests on:
 - Texts: [en/listing.md](en/listing.md) (default language en-US) and the translations [uk](uk/listing.md), [de-DE](de/listing.md), [fr-FR](fr/listing.md), [it-IT](it/listing.md) and [es-ES](es/listing.md). Before pasting the new four, see the [review list](review-list.md).
 - App icon (512×512): [`icon-512.png`](icon-512.png).
 - Feature graphic (1024×500): `<lang>/feature-graphic.png`, one per language: [en](en/feature-graphic.png), [uk](uk/feature-graphic.png), [de](de/feature-graphic.png), [fr](fr/feature-graphic.png), [it](it/feature-graphic.png), [es](es/feature-graphic.png).
-- Screenshots: `<lang>/<device>/` with `<device>` = `phone`, `tablet-7`, `tablet-10` (made by `npm run store:screenshots`), six per device with Welcome first, for `en`, `uk`, `de`, `fr`, `it` and `es`.
+- Screenshots: `<lang>/<device>/` with `<device>` = `phone`, `tablet-7`, `tablet-10` (made by `npm run store:screenshots`), seven per device with Welcome first, for `en`, `uk`, `de`, `fr`, `it` and `es`.
 - Video: none.
 
 ## Privacy policy

@@ -344,7 +344,7 @@ Acceptance (checked in build specs with `BASE_PATH=/dots-and-boxes/`, and after 
 - **LG-16**: The public privacy address is unchanged and the page runs no JavaScript, so the Play Console link keeps working (PV-4).
 - **LG-17**: Each language has one folder, `docs/store/<lang>/`, with `listing.md`, `feature-graphic.png`, `phone/`, `tablet-7/` and `tablet-10/`. The store root keeps `icon-512.png`, `play-console.md`, `publishing-checklist.md`, `tester-invite.md` and `review-list.md`.
 - **LG-18**: `npm run store:screenshots` regenerates every language's screenshots and feature graphic.
-- **LG-19**: Each language has a Play listing, a 1024×500 feature graphic with its app name, and six screenshots per device (phone, 7" and 10" tablet): Welcome in its reduced-motion finished frame, Settings, a game, a result, the rules and the dark theme.
+- **LG-19**: Each language has a Play listing, a 1024×500 feature graphic with its app name, and seven screenshots per device (phone, 7" and 10" tablet): Welcome in its reduced-motion finished frame, Settings, a game, a result, History, the rules and the dark theme.
 - **LG-20**: Every listing fits Play's limits of 30 (title), 80 (short description) and 4000 (full description) characters, and states its real counts; a test checks both.
 - **LG-21**: Every Android release carries Play's "What's new" in all six listing languages (en-US, uk, de-DE, fr-FR, it-IT, es-ES), a short generic note in each (#94, #95).
 - **LG-22**: `docs/store/review-list.md` lists what a native speaker should check first per language: app names, game terms, listings and privacy text.
