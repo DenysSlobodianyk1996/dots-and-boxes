@@ -2,7 +2,7 @@
 
 Terms follow [GLOSSARY.md](../../GLOSSARY.md). User stories carry IDs **HS-n** for commits. Shipped rules this changes: HD-1 and HD-2 (header buttons and name; HD-5 unchanged), AR-3 (Android back order) and FT-1 (footer) in [requirements](../dots-and-boxes/requirements.md) and the [Android release spec](../android-release/spec.md).
 
-**Status**: agreed in a grilling session on 2026-12-01, with a UI prototype on the `prototype/game-history` branch (commit `590a9d8`). Not implemented. When it ships, fold HS-n into [requirements](../dots-and-boxes/requirements.md); where they differ from this spec, they win.
+**Status**: agreed in a grilling session on 2026-12-01, with a UI prototype on the `prototype/game-history` branch (commit `590a9d8`). Not implemented. Parent issue #127, tasks #128–#130. When it ships, fold HS-n into [requirements](../dots-and-boxes/requirements.md); where they differ from this spec, they win.
 
 ## Problem Statement
 
@@ -68,7 +68,7 @@ Nothing leaves the device: results live in the browser's or app's own storage, l
 
 - New route `/history` (name `history`), a page built on the app's screen wrapper, so it scrolls inside the shell like every other page.
 - The header's history button shows **on Welcome and Settings**, not on the game screen. It sits before the theme button (after Home on Settings). The icon is Material Symbols Rounded "history", an inline SVG icon component like the other icons.
-- HD-2 change (HS-23): with Home and History, Settings has five 44 px buttons (HD-5), which leaves the game's name about 20 px at 320 px. So on Settings, below 360 px wide, the game's name is hidden on screen. It stays in the header as the accessible text (screen-reader only), and the logo stays. Everywhere else, including Welcome's four buttons, HD-2 is unchanged. Check this at 320 px in German (the longest name). Fold the change into HD-2 when the feature ships.
+- HD-2 change (HS-23): with Home and History, Settings has five 44 px buttons (HD-5), which leaves the game's name about 20 px at 320 px. So on Settings, below 360 px wide, the game's name is hidden on screen. It stays in the header as the accessible text (screen-reader only), and the logo stays. Everywhere else HD-2 is unchanged. If a check at 320 px in German shows Welcome's four buttons don't leave the name room for two lines either, Welcome may hide it the same way on the smallest screens. Check this at 320 px in German (the longest name). Fold the change into HD-2 when the feature ships.
 - Back works like the privacy screen's: step back in the browser history when there is one, otherwise go to Welcome. The privacy screen's helper becomes a shared "leave this screen" helper rather than a second copy. In the Android back order (AR-3), History sits next to the privacy screen: back from History returns. The footer (FT-1) is unchanged, and History has no footer.
 - Empty state: one short line in all six languages and nothing else.
 
