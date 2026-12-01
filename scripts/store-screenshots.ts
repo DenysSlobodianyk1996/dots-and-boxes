@@ -237,6 +237,8 @@ const SCREEN_SETUP: Record<StoreScreen, Screen> = {
       await row.click()
       await page.locator('[data-history-choose][aria-pressed="true"]').nth(0).waitFor()
       await row.blur()
+      // choosing scrolls the board into view; back to the top, so the title shows too
+      await page.locator('main').evaluate((main) => main.scrollTo(0, 0))
     },
   },
   rules: {
