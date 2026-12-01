@@ -149,6 +149,17 @@ const en = {
     open: 'Rules',
     close: 'Close rules',
   },
+  // the History screen and the header button that opens it (HS-8..HS-13, HS-21)
+  history: {
+    title: 'History',
+    open: 'Game history',
+    back: 'Back',
+    empty: 'Finished games will appear here.',
+    draw: 'Draw',
+    stopped: 'Stopped',
+    vsComputer: 'vs Computer · {difficulty}',
+    size: '{size} × {size}',
+  },
 }
 
 export default en

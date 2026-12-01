@@ -139,6 +139,16 @@ const es: typeof en = {
     open: 'Reglas',
     close: 'Cerrar las reglas',
   },
+  history: {
+    title: 'Historial',
+    open: 'Historial de partidas',
+    back: 'Atrás',
+    empty: 'Las partidas terminadas aparecerán aquí.',
+    draw: 'Empate',
+    stopped: 'Parada',
+    vsComputer: 'contra el ordenador · {difficulty}',
+    size: '{size} × {size}',
+  },
 }
 
 export default es

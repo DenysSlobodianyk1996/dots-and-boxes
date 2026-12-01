@@ -138,6 +138,16 @@ const it: typeof en = {
     open: 'Regole',
     close: 'Chiudi le regole',
   },
+  history: {
+    title: 'Cronologia',
+    open: 'Cronologia delle partite',
+    back: 'Indietro',
+    empty: 'Le partite finite appariranno qui.',
+    draw: 'Pareggio',
+    stopped: 'Fermata',
+    vsComputer: 'contro il computer · {difficulty}',
+    size: '{size} × {size}',
+  },
 }
 
 export default it

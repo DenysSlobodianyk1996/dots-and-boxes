@@ -5,3 +5,5 @@ export const GAME_MODE = 'GAME_MODE'
 export const DIFFICULTY = 'DIFFICULTY'
 // the theme picked with the header button; missing → follow the device setting (VR-14, VR-15)
 export const THEME = 'THEME'
+// the last 20 results, newest first; only the game history module reads and writes it (HS-1..HS-7)
+export const GAME_HISTORY = 'GAME_HISTORY'

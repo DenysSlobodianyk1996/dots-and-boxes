@@ -1,0 +1,384 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  ANNA,
+  BOHDAN,
+  openGamePage,
+  startComputerGame,
+  startGame,
+  type DotPosition,
+} from '@/test/game-page'
+
+// Bohdan closes the top-left square; Anna is to move
+const BOHDAN_OWNS_ONE: [DotPosition, DotPosition][] = [
+  [
+    [0, 0],
+    [0, 1],
+  ],
+  [
+    [0, 0],
+    [1, 0],
+  ],
+  [
+    [0, 1],
+    [1, 1],
+  ],
+  [
+    [1, 0],
+    [1, 1],
+  ],
+]
+
+// a whole 2x2 game, Anna first: the outer ring, then the inside; each player closes two squares
+const FULL_GAME_DRAW: [DotPosition, DotPosition][] = [
+  [
+    [0, 0],
+    [0, 1],
+  ],
+  [
+    [0, 1],
+    [0, 2],
+  ],
+  [
+    [0, 0],
+    [1, 0],
+  ],
+  [
+    [0, 2],
+    [1, 2],
+  ],
+  [
+    [1, 0],
+    [2, 0],
+  ],
+  [
+    [1, 2],
+    [2, 2],
+  ],
+  [
+    [2, 0],
+    [2, 1],
+  ],
+  [
+    [2, 1],
+    [2, 2],
+  ],
+  [
+    [0, 1],
+    [1, 1],
+  ],
+  [
+    [1, 1],
+    [2, 1],
+  ],
+  [
+    [1, 0],
+    [1, 1],
+  ], // Anna closes squares 0,0 and 1,0
+  [
+    [1, 1],
+    [1, 2],
+  ], // Bohdan closes squares 0,1 and 1,1
+]
+
+// the game's clock: only Date is faked, so the page's own timers keep running
+function setClock(date: Date) {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(date)
+}
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe('game history', () => {
+  it('saves a completed game and lists it on History, opened from Settings (HS-1, HS-8, HS-12)', async () => {
+    setClock(new Date(2026, 2, 5, 14, 30))
+    const page = await startGame()
+    await page.drawLines(FULL_GAME_DRAW)
+    await page.openSettings()
+
+    await page.openHistory()
+
+    expect(page.historyScreen()).toEqual({
+      title: 'History',
+      back: 'Back',
+      empty: null,
+      rows: [
+        {
+          date: 'Mar 5, 2026, 2:30 PM',
+          player1: { name: 'Anna', color: 'coral', trophy: false, robot: false },
+          score: '2 : 2',
+          player2: { name: 'Bohdan', color: 'sky', trophy: false, robot: false },
+          draw: 'Draw',
+          size: '2 × 2',
+          opponent: null,
+          stopped: null,
+        },
+      ],
+    })
+  })
+
+  it('saves a stopped game with its winner and the Stopped tag (HS-1, HS-12)', async () => {
+    const page = await startGame()
+    await page.drawLines(BOHDAN_OWNS_ONE)
+    await page.stopGame()
+    await page.openSettings()
+
+    await page.openHistory()
+
+    expect(page.historyScreen()?.rows).toEqual([
+      expect.objectContaining({
+        player1: { name: 'Anna', color: 'coral', trophy: false, robot: false },
+        score: '0 : 1',
+        player2: { name: 'Bohdan', color: 'sky', trophy: true, robot: false },
+        draw: null,
+        stopped: 'Stopped',
+      }),
+    ])
+  })
+
+  it('leaves out a game stopped before any line (HS-2) and says History is empty (HS-10)', async () => {
+    const page = await startGame()
+    await page.stopGame()
+    await page.openSettings()
+
+    await page.openHistory()
+
+    expect(page.historyScreen()).toEqual({
+      title: 'History',
+      back: 'Back',
+      empty: 'Finished games will appear here.',
+      rows: [],
+    })
+  })
+
+  it('keeps each Rematch as its own result, newest first, and only the last 20 (HS-3, HS-4, HS-11)', async () => {
+    setClock(new Date(2026, 0, 1, 12, 0))
+    const page = await startGame()
+    for (let day = 1; day <= 21; day++) {
+      vi.setSystemTime(new Date(2026, 0, day, 12, 0))
+      await page.drawLine([0, 0], [0, 1])
+      await page.stopGame()
+      if (day < 21) await page.rematch()
+    }
+    await page.openSettings()
+
+    await page.openHistory()
+
+    const dates = page.historyScreen()!.rows.map((row) => row.date)
+    expect(dates).toHaveLength(20)
+    expect(dates[0]).toBe('Jan 21, 2026, 12:00 PM')
+    expect(dates[19]).toBe('Jan 2, 2026, 12:00 PM')
+  })
+
+  it('does not save a finished game again when it is reopened (HS-5, HS-6)', async () => {
+    const first = await startGame()
+    await first.drawLines(FULL_GAME_DRAW)
+
+    const page = await first.reload()
+    expect(page.isResultShown).toBe(true)
+    await page.openSettings()
+    await page.openHistory()
+
+    expect(page.historyScreen()?.rows).toHaveLength(1)
+  })
+
+  it.each([
+    ['unreadable', 'not json'],
+    ['not a list', '{"id":"x"}'],
+  ])('reads %s saved history as empty, and the game goes on (HS-6)', async (_, saved) => {
+    const page = await openGamePage({ storage: { GAME_HISTORY: saved } })
+    await page.openHistory()
+    expect(page.historyScreen()?.empty).toBe('Finished games will appear here.')
+    await page.closeHistory()
+
+    await page.submitSetup({
+      mode: 'twoPlayers',
+      player1: ANNA,
+      player2: BOHDAN,
+      size: 2,
+      first: 1,
+    })
+    await page.drawLines(FULL_GAME_DRAW)
+    await page.openSettings()
+    await page.openHistory()
+
+    expect(page.historyScreen()?.rows).toHaveLength(1)
+  })
+
+  it('finishes the game even when the history cannot be saved (HS-6)', async () => {
+    const setItem = Storage.prototype.setItem
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+      this: Storage,
+      key: string,
+      value: string,
+    ) {
+      if (key === 'GAME_HISTORY') throw new DOMException('Full', 'QuotaExceededError')
+      setItem.call(this, key, value)
+    })
+    const page = await startGame()
+
+    await page.drawLines(FULL_GAME_DRAW)
+
+    expect(page.resultHeadline()).toBe('Draw')
+  })
+
+  it('shows a computer game with its translated name, robot and difficulty (HS-12, HS-13)', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const page = await startComputerGame({ difficulty: 'normal', first: 1 })
+    await page.drawAnyLine()
+    await page.waitForComputer()
+    await page.stopGame()
+    await page.openSettings()
+
+    await page.openHistory()
+
+    expect(page.historyScreen()?.rows).toEqual([
+      expect.objectContaining({
+        player1: { name: 'Anna', color: 'coral', trophy: false, robot: false },
+        score: '0 : 0',
+        player2: expect.objectContaining({ name: 'Computer', robot: true }),
+        draw: 'Draw',
+        opponent: 'vs Computer · Normal',
+        stopped: 'Stopped',
+      }),
+    ])
+  })
+})
+
+describe('opening History', () => {
+  it('has a history button on Welcome and Settings, after Home (HS-8)', async () => {
+    const page = await openGamePage({ onWelcome: true })
+    expect(page.headerButtonLabels()).toEqual([
+      'Game history',
+      'Dark theme',
+      'Rules',
+      'Language: English',
+    ])
+
+    await page.clickStart()
+
+    expect(page.headerButtonLabels()).toEqual([
+      'Home',
+      'Game history',
+      'Dark theme',
+      'Rules',
+      'Language: English',
+    ])
+  })
+
+  it('has no history button on the game screen or on History itself (HS-8)', async () => {
+    const page = await startGame()
+    expect(page.historyButtonLabel()).toBeNull()
+
+    await page.drawLines(FULL_GAME_DRAW)
+    expect(page.historyButtonLabel()).toBeNull()
+
+    await page.openSettings()
+    await page.openHistory()
+    expect(page.historyButtonLabel()).toBeNull()
+  })
+
+  it("hides the game's name on narrow phones on Settings only, keeping it for screen readers (HS-23)", async () => {
+    const page = await openGamePage({ onWelcome: true })
+    expect(page.headerTitleShown()).toEqual({ text: 'Dots and Boxes', hiddenBelow: null })
+
+    await page.clickStart()
+
+    expect(page.headerTitleShown()).toEqual({ text: 'Dots and Boxes', hiddenBelow: 360 })
+  })
+
+  it.each([
+    ['Welcome', '/'],
+    ['Settings', '/settings'],
+  ])('goes back to %s with Back, a step back in the browser history (HS-9)', async (_, path) => {
+    const page = await openGamePage({ path })
+    await page.openHistory()
+    expect(page.path).toBe('/history')
+
+    await page.closeHistory()
+
+    expect(page.historyScreen()).toBeNull()
+    expect(page.path).toBe(path)
+    expect(page.canGoBack).toBe(false)
+  })
+
+  it('goes back with the browser Back button (HS-9)', async () => {
+    const page = await openGamePage({ path: '/settings' })
+    await page.openHistory()
+
+    await page.afterNavigation(() => window.history.back())
+
+    expect(page.historyScreen()).toBeNull()
+    expect(page.path).toBe('/settings')
+  })
+
+  it('goes to Welcome from History opened directly (HS-9)', async () => {
+    const page = await openGamePage({ path: '/history' })
+
+    await page.closeHistory()
+
+    expect(page.isWelcomeShown).toBe(true)
+  })
+})
+
+describe('History in every language (HS-21)', () => {
+  it.each([
+    ['en', 'Game history', 'History', 'Back', 'Finished games will appear here.'],
+    ['uk', 'Історія ігор', 'Історія', 'Назад', 'Тут з’являться завершені ігри.'],
+    ['de', 'Spielverlauf', 'Verlauf', 'Zurück', 'Beendete Spiele erscheinen hier.'],
+    [
+      'fr',
+      'Historique des parties',
+      'Historique',
+      'Retour',
+      'Les parties terminées apparaîtront ici.',
+    ],
+    [
+      'it',
+      'Cronologia delle partite',
+      'Cronologia',
+      'Indietro',
+      'Le partite finite appariranno qui.',
+    ],
+    [
+      'es',
+      'Historial de partidas',
+      'Historial',
+      'Atrás',
+      'Las partidas terminadas aparecerán aquí.',
+    ],
+  ] as const)('%s', async (locale, button, title, back, empty) => {
+    const page = await openGamePage()
+    await page.switchLanguage(locale)
+    expect(page.historyButtonLabel()).toBe(button)
+
+    await page.openHistory()
+
+    expect(page.historyScreen()).toEqual({ title, back, empty, rows: [] })
+  })
+
+  it('shows the rows in the language too (HS-12, HS-13)', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    vi.setSystemTime(new Date(2026, 2, 5, 14, 30))
+    const page = await startComputerGame({ difficulty: 'easy', first: 1 })
+    await page.drawAnyLine()
+    await page.waitForComputer()
+    await page.stopGame()
+    await page.openSettings()
+    await page.switchLanguage('uk')
+
+    await page.openHistory()
+
+    expect(page.historyScreen()?.rows).toEqual([
+      expect.objectContaining({
+        date: '5 бер. 2026 р., 14:30',
+        player2: expect.objectContaining({ name: 'Комп’ютер', robot: true }),
+        draw: 'Нічия',
+        size: '2 × 2',
+        opponent: 'проти комп’ютера · Легко',
+        stopped: 'Зупинено',
+      }),
+    ])
+  })
+})

@@ -141,6 +141,16 @@ const uk: typeof en = {
     open: 'Правила',
     close: 'Закрити правила',
   },
+  history: {
+    title: 'Історія',
+    open: 'Історія ігор',
+    back: 'Назад',
+    empty: 'Тут з’являться завершені ігри.',
+    draw: 'Нічия',
+    stopped: 'Зупинено',
+    vsComputer: 'проти комп’ютера · {difficulty}',
+    size: '{size} × {size}',
+  },
 }
 
 export default uk

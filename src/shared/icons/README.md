@@ -17,3 +17,4 @@ Each component names the symbol it was copied from.
 | `HomeIcon`                       | `home`                     | header on Settings, back to Welcome (WL-12)                     |
 | `TrophyIcon`                     | `emoji_events`             | result card, when a person wins (UP-10)                         |
 | `CheckIcon`                      | `check`                    | the current language in the language menu (LG-2)                |
+| `HistoryIcon`                    | `history`                  | header on Welcome and Settings, opens History (HS-8)            |

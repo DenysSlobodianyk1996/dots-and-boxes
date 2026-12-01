@@ -141,6 +141,16 @@ const de: typeof en = {
     open: 'Regeln',
     close: 'Regeln schließen',
   },
+  history: {
+    title: 'Verlauf',
+    open: 'Spielverlauf',
+    back: 'Zurück',
+    empty: 'Beendete Spiele erscheinen hier.',
+    draw: 'Unentschieden',
+    stopped: 'Gestoppt',
+    vsComputer: 'gegen den Computer · {difficulty}',
+    size: '{size} × {size}',
+  },
 }
 
 export default de

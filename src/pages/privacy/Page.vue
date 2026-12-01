@@ -20,7 +20,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { AppLocale } from '@/i18n/languages'
-import { leavePrivacy as back } from '@/router'
+import { leaveScreen as back } from '@/router'
 import AppScreen from '@/shared/components/AppScreen.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import PrivacyContent from '@/shared/components/PrivacyContent.vue'

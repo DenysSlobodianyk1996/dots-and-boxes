@@ -141,6 +141,16 @@ const fr: typeof en = {
     open: 'Règles',
     close: 'Fermer les règles',
   },
+  history: {
+    title: 'Historique',
+    open: 'Historique des parties',
+    back: 'Retour',
+    empty: 'Les parties terminées apparaîtront ici.',
+    draw: 'Égalité',
+    stopped: 'Arrêtée',
+    vsComputer: 'contre l’ordinateur · {difficulty}',
+    size: '{size} × {size}',
+  },
 }
 
 export default fr
