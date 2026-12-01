@@ -127,6 +127,21 @@ export function watchFollowedSteps({ only }: { only?: 'welcome' } = {}) {
   return followed
 }
 
+// Records each time History brings the chosen result's board into view (HS-19): the scroll's
+// behavior ('smooth' or 'auto'). jsdom has no layout, so a scroll counts when the page asks the
+// browser for it; the real scroll is checked by eye.
+export function watchHistoryScrolls() {
+  const scrolls: (ScrollBehavior | undefined)[] = []
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+    this: Element,
+    options?: boolean | ScrollIntoViewOptions,
+  ) {
+    if (!this.matches('[data-history-detail]')) return
+    scrolls.push(typeof options === 'object' ? options.behavior : undefined)
+  })
+  return scrolls
+}
+
 // Opens the page, fills in the setup form and submits it.
 export async function startGame({
   mode = 'twoPlayers',
@@ -599,6 +614,49 @@ export class GamePage {
           stopped: tag('stopped'),
         }
       }),
+    }
+  }
+
+  private get historyRowButtons() {
+    return this.wrapper.findAll('[data-history-screen] button[data-history-choose]')
+  }
+
+  // the index of the row History marks as chosen (aria-pressed), or null (HS-15, HS-20)
+  selectedHistoryRow() {
+    const index = this.historyRowButtons.findIndex(
+      (row) => row.attributes('aria-pressed') === 'true',
+    )
+    return index === -1 ? null : index
+  }
+
+  // chooses a result in the list, top row 0, focusing its row first as a click or a key does (HS-16)
+  async chooseHistoryRow(index: number) {
+    const row = this.historyRowButtons[index]
+    if (!row) throw new Error(`No history row ${index}`)
+    ;(row.element as HTMLElement).focus()
+    await row.trigger('click')
+    await flushPromises()
+  }
+
+  // the index of the focused History row, or null when focus is elsewhere (HS-19)
+  focusedHistoryRow() {
+    const index = this.historyRowButtons.findIndex((row) => row.element === document.activeElement)
+    return index === -1 ? null : index
+  }
+
+  // the chosen result's detail, or null when none shows: the result card's headline, card and
+  // reason, the result panel's buttons, and its board's line count and whether it's locked (HS-16,
+  // HS-17). The board's lines and squares read through line() and square().
+  historyDetail() {
+    const detail = this.wrapper.find('[data-history-detail]')
+    if (!detail.exists()) return null
+    return {
+      headline: this.resultHeadline(),
+      card: this.resultCard(),
+      reason: readText(detail.element.querySelector('[data-result-reason]')),
+      buttons: this.resultButtons().map((button) => button.label),
+      lineCount: this.lineCount,
+      locked: this.isBoardLocked,
     }
   }
 

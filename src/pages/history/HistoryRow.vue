@@ -1,8 +1,8 @@
 <template>
   <!-- one result (HS-12, HS-13): when it ended, the size, the opponent, Draw and Stopped on top;
        both players in their colors around the score below, a trophy by the winner -->
-  <div data-history-row class="flex flex-col gap-1.5 text-left">
-    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+  <span data-history-row class="flex flex-col gap-1.5 text-left">
+    <span class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
       <time data-history-date :datetime="entry.endedAt.toISOString()">{{ date }}</time>
       <!-- each part carries its own separator, so a wrapped line never ends on a dot -->
       <span>
@@ -29,8 +29,8 @@
           >{{ t('history.stopped') }}</span
         >
       </span>
-    </div>
-    <div class="flex items-center gap-2 text-sm text-ink">
+    </span>
+    <span class="flex items-center gap-2 text-sm text-ink">
       <template v-for="(player, index) in game.players" :key="player.name">
         <span
           v-if="index > 0"
@@ -59,8 +59,8 @@
           <TrophyIcon v-if="isWinner(player.name)" :size="16" class="shrink-0 text-accent" />
         </span>
       </template>
-    </div>
-  </div>
+    </span>
+  </span>
 </template>
 
 <script setup lang="ts">

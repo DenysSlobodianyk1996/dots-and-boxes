@@ -5,6 +5,8 @@ import {
   openGamePage,
   startComputerGame,
   startGame,
+  stubReducedMotion,
+  watchHistoryScrolls,
   type DotPosition,
 } from '@/test/game-page'
 
@@ -380,5 +382,122 @@ describe('History in every language (HS-21)', () => {
         stopped: 'Зупинено',
       }),
     ])
+  })
+})
+
+describe('viewing a result', () => {
+  // two results: a 2x2 draw, then a stopped game Bohdan leads by one square
+  async function twoResults() {
+    const page = await startGame()
+    await page.drawLines(FULL_GAME_DRAW)
+    await page.rematch()
+    await page.drawLines(BOHDAN_OWNS_ONE)
+    await page.stopGame()
+    await page.openSettings()
+    await page.openHistory()
+    return page
+  }
+
+  it('selects the newest result on open and shows its board read-only with its result (HS-15..HS-17)', async () => {
+    const page = await twoResults()
+
+    expect(page.selectedHistoryRow()).toBe(0)
+    expect(page.historyDetail()).toEqual({
+      headline: 'Bohdan wins',
+      card: { icon: 'trophy', score: '1 : 0', entrance: 'motion-safe' },
+      reason: 'The game was stopped.',
+      buttons: [],
+      lineCount: 4,
+      locked: true,
+    })
+    expect(page.square([0, 0])).toEqual({ initial: 'B', color: 'rgb(79, 147, 209)' })
+  })
+
+  it("shows the chosen row's board and result, and its board ignores clicks (HS-16, HS-17, HS-20)", async () => {
+    const page = await twoResults()
+
+    await page.chooseHistoryRow(1)
+
+    expect(page.selectedHistoryRow()).toBe(1)
+    expect(page.historyDetail()).toEqual({
+      headline: 'Draw',
+      card: { icon: null, score: '2 : 2', entrance: 'motion-safe' },
+      reason: 'All squares are filled.',
+      buttons: [],
+      lineCount: 12,
+      locked: true,
+    })
+    expect(page.square([1, 0])).toEqual({ initial: 'A', color: 'rgb(232, 115, 90)' })
+    expect(page.line([0, 0], [0, 1])).toEqual({ color: 'rgb(232, 115, 90)' })
+
+    await page.clickDot([0, 0])
+    expect(page.historyDetail()?.locked).toBe(true)
+    expect(page.dotsIn('selected')).toEqual([])
+  })
+
+  it('scrolls smoothly to the board when a row is chosen, keeping focus on the row (HS-19)', async () => {
+    const scrolls = watchHistoryScrolls()
+    const page = await twoResults()
+    expect(scrolls).toEqual([])
+
+    await page.chooseHistoryRow(1)
+
+    expect(scrolls).toEqual(['smooth'])
+    expect(page.focusedHistoryRow()).toBe(1)
+  })
+
+  it('scrolls without animation when the device asks for reduced motion (HS-19)', async () => {
+    stubReducedMotion()
+    const scrolls = watchHistoryScrolls()
+    const page = await twoResults()
+
+    await page.chooseHistoryRow(1)
+
+    expect(scrolls).toEqual(['auto'])
+  })
+
+  it('words a computer game for the person, as the game did (HS-17)', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const page = await startComputerGame({ difficulty: 'normal', first: 1 })
+    // the person draws the top-left square's sides until the computer can claim it; on Normal the
+    // computer never draws a third side itself, so the claim is always the computer's
+    const sides: [DotPosition, DotPosition][] = [
+      [
+        [0, 0],
+        [0, 1],
+      ],
+      [
+        [0, 0],
+        [1, 0],
+      ],
+      [
+        [0, 1],
+        [1, 1],
+      ],
+      [
+        [1, 0],
+        [1, 1],
+      ],
+    ]
+    for (const [from, to] of sides) {
+      if (page.square([0, 0])) break
+      if (page.line(from, to)) continue
+      await page.drawLine(from, to)
+      await page.waitForComputer()
+      await page.waitForComputer()
+    }
+    expect(page.square([0, 0])).not.toBeNull()
+    await page.stopGame()
+    await page.openSettings()
+
+    await page.openHistory()
+
+    expect(page.historyDetail()).toEqual(
+      expect.objectContaining({
+        headline: 'Computer won',
+        card: expect.objectContaining({ icon: 'robot' }),
+        buttons: [],
+      }),
+    )
   })
 })

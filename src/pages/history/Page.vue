@@ -1,6 +1,7 @@
 <template>
-  <!-- History (HS-8..HS-13): the saved results, newest first, and a way back. The layout leaves
-       room for the chosen result's board: above the list on phones, to its left from sm (HS-18) -->
+  <!-- History (HS-8..HS-20): the saved results, newest first, and the chosen one's final board and
+       result. Phones: the detail above the list; from sm (where the game screen puts its side
+       panel beside the board) the detail on the left and the list on the right (HS-18) -->
   <AppScreen>
     <div data-history-screen class="flex flex-col gap-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -18,17 +19,48 @@
         </BaseButton>
       </div>
 
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-center sm:gap-6">
-        <p v-if="results.length === 0" data-history-empty class="text-center text-muted">
-          {{ t('history.empty') }}
-        </p>
-        <ul v-else data-history-list class="flex w-full flex-col gap-2 sm:max-w-md">
-          <li
-            v-for="entry in results"
-            :key="entry.id"
-            class="rounded-xl border border-border bg-surface px-3 py-2"
-          >
-            <HistoryRow :entry />
+      <p v-if="results.length === 0" data-history-empty class="text-center text-muted">
+        {{ t('history.empty') }}
+      </p>
+      <div v-else class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-center sm:gap-6">
+        <!-- the chosen result: the locked board, then (lg: beside it) the read-only result panel
+             (HS-16, HS-17). scroll-mt keeps a little room above it when it's scrolled to -->
+        <div
+          v-if="selected"
+          ref="detail"
+          data-history-detail
+          class="flex min-w-0 scroll-mt-2 flex-col gap-4 lg:flex-row lg:items-start lg:gap-6"
+        >
+          <GameBoard :dots-and-boxes-game="selected.game" :beside="BESIDE_BOARD" locked />
+          <GameResult
+            :key="selected.id"
+            :dots-and-boxes-game="selected.game"
+            read-only
+            class="sm:max-w-md sm:min-w-53 lg:w-53 lg:shrink-0"
+          />
+        </div>
+
+        <!-- capped at 448 px and scrolling inside itself, so the board and the list fit together
+             (HS-14); each row a button that says whether it's the chosen one (HS-20) -->
+        <ul
+          data-history-list
+          class="flex max-h-112 w-full flex-col gap-2 overflow-y-auto overscroll-contain rounded-xl p-0.5 sm:w-80 sm:shrink-0"
+        >
+          <li v-for="entry in results" :key="entry.id">
+            <button
+              data-history-choose
+              type="button"
+              class="w-full cursor-pointer rounded-xl border px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+              :class="
+                entry.id === selectedId
+                  ? 'border-accent bg-accent-soft'
+                  : 'border-border bg-surface hover:bg-surface-strong'
+              "
+              :aria-pressed="entry.id === selectedId"
+              @click="choose(entry.id)"
+            >
+              <HistoryRow :entry />
+            </button>
           </li>
         </ul>
       </div>
@@ -37,15 +69,39 @@
 </template>
 
 <script setup lang="ts">
+import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import GameBoard, { type BesideBoard } from '@/pages/dots-and-boxes/game/GameBoard.vue'
+import GameResult from '@/pages/dots-and-boxes/game/GameResult.vue'
 import { leaveScreen as back } from '@/router'
 import { GameHistory } from '@/services'
 import AppScreen from '@/shared/components/AppScreen.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import HistoryRow from './HistoryRow.vue'
 
+// beside the board, gaps included: from sm the list (w-80) and gap-6; from lg the result panel
+// (w-53) and its gap-6 as well
+const BESIDE_BOARD: BesideBoard[] = [
+  { query: '(min-width: 40rem)', width: 320 + 24 },
+  { query: '(min-width: 64rem)', width: 320 + 24 + 212 + 24 },
+]
+
 const { t } = useI18n()
 
 // read once: nothing ends while History is open
 const results = GameHistory.results()
+
+// the newest result is chosen on open (HS-15)
+const selectedId = ref(results[0]?.id)
+const selected = computed(() => results.find((entry) => entry.id === selectedId.value))
+
+const detail = useTemplateRef<HTMLElement>('detail')
+
+// choosing a row shows its result and brings the board into view, smoothly unless the device
+// asks for reduced motion; focus stays on the row (HS-19)
+function choose(id: string) {
+  selectedId.value = id
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  detail.value?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+}
 </script>
