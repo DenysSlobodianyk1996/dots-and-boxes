@@ -97,6 +97,14 @@ _Avoid_: new game, New game settings, change settings, config
 The hero card at the top of the result panel when a game ends: trophy (or robot), the winner or "Draw", the score as `5 : 3` and the reason (completed or stopped).
 _Avoid_: game over screen, result screen, popup
 
+**Result** (in History):
+A game that ended (completed or stopped, with at least one line), saved on the device with the time it ended: its players and colors, size, game mode, difficulty and final board. The app keeps the last 20.
+_Avoid_: record, log entry, match
+
+**History**:
+The screen listing the saved results, newest first, with the chosen result's final board (read-only) and result card. Opened from the history button in the header on Welcome and Settings.
+_Avoid_: archive, past games, statistics
+
 ## App
 
 **App name**:
