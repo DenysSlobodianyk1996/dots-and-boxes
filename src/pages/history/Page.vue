@@ -1,7 +1,8 @@
 <template>
   <!-- History (HS-8..HS-20): the saved results, newest first, and the chosen one's final board and
        result. Phones: the detail above the list; from sm (where the game screen puts its side
-       panel beside the board) the detail on the left and the list on the right (HS-18) -->
+       panel beside the board) the list on the left and the detail to its right, taking the rest
+       of the width, so the list stays put whatever the board's size (HS-18) -->
   <AppScreen>
     <div data-history-screen class="flex flex-col gap-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -27,14 +28,14 @@
       <p v-if="results.length === 0" data-history-empty class="text-center text-muted">
         {{ t('history.empty') }}
       </p>
-      <div v-else class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-center sm:gap-6">
+      <div v-else class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
         <!-- the chosen result: the locked board, then (lg: beside it) the read-only result panel
              (HS-16, HS-17). scroll-mt keeps a little room above it when it's scrolled to -->
         <div
           v-if="selected"
           ref="detail"
           data-history-detail
-          class="flex min-w-0 scroll-mt-2 flex-col gap-4 lg:flex-row lg:items-start lg:gap-6"
+          class="flex min-w-0 scroll-mt-2 flex-col gap-4 sm:flex-1 lg:flex-row lg:items-start lg:gap-6"
         >
           <GameBoard :dots-and-boxes-game="selected.game" :beside="BESIDE_BOARD" locked />
           <GameResult
@@ -46,10 +47,11 @@
         </div>
 
         <!-- capped at 448 px and scrolling inside itself, so the board and the list fit together
-             (HS-14); each row a button that says whether it's the chosen one (HS-20) -->
+             (HS-14); each row a button that says whether it's the chosen one (HS-20). First from
+             sm, though it follows the detail in the page (HS-18) -->
         <ul
           data-history-list
-          class="flex max-h-112 w-full flex-col gap-2 overflow-y-auto overscroll-contain rounded-xl p-0.5 sm:w-80 sm:shrink-0"
+          class="flex max-h-112 w-full flex-col gap-2 overflow-y-auto overscroll-contain rounded-xl p-0.5 sm:order-first sm:w-80 sm:shrink-0"
         >
           <li v-for="entry in results" :key="entry.id">
             <button

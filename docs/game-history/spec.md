@@ -10,7 +10,7 @@ A game disappears when it ends. Once the result card is dismissed with Rematch o
 
 ## Solution
 
-The app keeps the **last 20 results** on the device. A history button in the header on Welcome and Settings opens a **History** screen. It lists the results newest first, each with the date, both players in their colors, the score, the winner (or Draw) and whether the game was stopped. Choosing a result shows its final board, read-only, next to its result card. On a phone the board sits above the list, and on a wide screen it sits to the list's left. The list has its own capped height and scrolls inside it. Choosing another result scrolls back up so its board is in view.
+The app keeps the **last 20 results** on the device. A history button in the header on Welcome and Settings opens a **History** screen. It lists the results newest first, each with the date, both players in their colors, the score, the winner (or Draw) and whether the game was stopped. Choosing a result shows its final board, read-only, next to its result card. On a phone the board sits above the list, and on a wide screen the list is on the left and the board and result card to its right. The list has its own capped height and scrolls inside it. Choosing another result scrolls back up so its board is in view.
 
 Nothing leaves the device: results live in the browser's or app's own storage, like the saved game.
 
@@ -45,7 +45,7 @@ Nothing leaves the device: results live in the browser's or app's own storage, l
 16. **HS-15**: As a player, I want the newest result selected when History opens, so that I see a board straight away.
 17. **HS-16**: As a player, I want the selected result's final board shown read-only, with its lines and owned squares in the players' colors, so that I can see how the game ended without being able to play on it.
 18. **HS-17**: As a player, I want the selected result's result card (trophy or robot, the winner or Draw, the score, completed or stopped) and its score list next to the board, without Rematch or Settings, so that I see who won the way I'm used to.
-19. **HS-18**: As a player on a phone, I want the board and result card above the list, and on a wide screen, the board and result card to the list's left, so that the board is the first thing I see.
+19. **HS-18**: As a player on a phone, I want the board and result card above the list, so that the board is the first thing I see; on a wide screen, I want the list on the left and the board and result card to its right, with the list staying put whichever board size is chosen, so that I can go through the results without the list moving.
 20. **HS-19**: As a player, I want choosing another result to scroll up to its board (smoothly unless the device asks for reduced motion), so that I never have to look for it.
 21. **HS-20**: As a player using a keyboard or screen reader, I want each row to be a button that says which result is selected, so that I can move through the history without a mouse.
 
@@ -76,7 +76,7 @@ Nothing leaves the device: results live in the browser's or app's own storage, l
 
 ### The page (HS-11..HS-20)
 
-- Layout, as settled with the prototype (variant A, rearranged): one column on phones, with the detail (board, then the result card) above the list. From the breakpoint where the game screen already puts its side panel next to the board, it becomes two columns, with the detail on the left and the list on the right. The list is capped at about 448 px (within the agreed 400–500 px) and scrolls inside itself.
+- Layout, as settled with the prototype (variant A, rearranged): one column on phones, with the detail (board, then the result card) above the list. From the breakpoint where the game screen already puts its side panel next to the board, it becomes two columns: on a wide screen, the list on the left and the board and result card to its right. The detail takes the rest of the width, so the list doesn't move when a board of another size is chosen. The list is capped at about 448 px (within the agreed 400–500 px) and scrolls inside itself.
 - Choosing a row selects it and brings the detail's top into view in whichever area scrolls. That's the screen's main area on phones and on wide screens if the page is taller than the screen. Smooth scrolling is used unless the device prefers reduced motion. Focus stays on the row.
 - The board is the existing game board, locked: no valid-start highlights, no selected dot, clicks ignored. Its sizing already adapts to the available width.
 - The result card and score list are the existing result panel, shown without its Rematch and Settings actions. It gains a read-only option instead of being copied. Its wording (who won, the "you won / computer won" form in computer games, completed or stopped) is reused as is.
