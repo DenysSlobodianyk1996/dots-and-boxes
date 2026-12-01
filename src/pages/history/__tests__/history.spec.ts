@@ -113,6 +113,7 @@ describe('game history', () => {
 
     expect(page.historyScreen()).toEqual({
       title: 'History',
+      subtitle: 'The last 20 games are kept.',
       back: 'Back',
       empty: null,
       rows: [
@@ -158,6 +159,7 @@ describe('game history', () => {
 
     expect(page.historyScreen()).toEqual({
       title: 'History',
+      subtitle: 'The last 20 games are kept.',
       back: 'Back',
       empty: 'Finished games will appear here.',
       rows: [],
@@ -405,13 +407,37 @@ describe('opening History', () => {
 
 describe('History in every language (HS-21)', () => {
   it.each([
-    ['en', 'History', 'Back', 'Finished games will appear here.'],
-    ['uk', 'Історія', 'Назад', 'Тут з’являться завершені ігри.'],
-    ['de', 'Verlauf', 'Zurück', 'Beendete Spiele erscheinen hier.'],
-    ['fr', 'Historique', 'Retour', 'Les parties terminées apparaîtront ici.'],
-    ['it', 'Cronologia', 'Indietro', 'Le partite finite appariranno qui.'],
-    ['es', 'Historial', 'Atrás', 'Las partidas terminadas aparecerán aquí.'],
-  ] as const)('%s', async (locale, title, back, empty) => {
+    ['en', 'History', 'The last 20 games are kept.', 'Back', 'Finished games will appear here.'],
+    ['uk', 'Історія', 'Зберігаються останні 20 ігор.', 'Назад', 'Тут з’являться завершені ігри.'],
+    [
+      'de',
+      'Verlauf',
+      'Die letzten 20 Spiele werden gespeichert.',
+      'Zurück',
+      'Beendete Spiele erscheinen hier.',
+    ],
+    [
+      'fr',
+      'Historique',
+      'Les 20 dernières parties sont conservées.',
+      'Retour',
+      'Les parties terminées apparaîtront ici.',
+    ],
+    [
+      'it',
+      'Cronologia',
+      'Vengono conservate le ultime 20 partite.',
+      'Indietro',
+      'Le partite finite appariranno qui.',
+    ],
+    [
+      'es',
+      'Historial',
+      'Se guardan las últimas 20 partidas.',
+      'Atrás',
+      'Las partidas terminadas aparecerán aquí.',
+    ],
+  ] as const)('%s', async (locale, title, subtitle, back, empty) => {
     const page = await openGamePage()
     await page.switchLanguage(locale)
     // the button is named as the screen it opens (HS-8)
@@ -419,7 +445,7 @@ describe('History in every language (HS-21)', () => {
 
     await page.openHistory()
 
-    expect(page.historyScreen()).toEqual({ title, back, empty, rows: [] })
+    expect(page.historyScreen()).toEqual({ title, subtitle, back, empty, rows: [] })
   })
 
   it('shows the rows in the language too (HS-12, HS-13)', async () => {

@@ -141,6 +141,7 @@ const es: typeof en = {
   },
   history: {
     title: 'Historial',
+    subtitle: 'Se guardan las últimas {count} partidas.',
     back: 'Atrás',
     empty: 'Las partidas terminadas aparecerán aquí.',
     draw: 'Empate',

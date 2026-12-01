@@ -3,7 +3,8 @@ import { GAME_HISTORY } from '@/static/storage-keys'
 import { StorageService } from './storage.service'
 
 // how many results History keeps; the oldest goes when one more arrives (HS-3)
-const MAX_RESULTS = 20
+// how many results History keeps (HS-3); History says so under its title
+export const MAX_RESULTS = 20
 
 // a game that ended, kept for History: the whole final game and when it ended (HS-7)
 export interface GameHistoryEntry {

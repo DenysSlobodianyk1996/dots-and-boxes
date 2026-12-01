@@ -583,7 +583,8 @@ export class GamePage {
     await flushPromises()
   }
 
-  // what History shows, or null when it isn't open: its title, Back, the empty-state line (null
+  // what History shows, or null when it isn't open: its title, the line under it saying how many
+  // results are kept, Back, the empty-state line (null
   // when there are results) and each result's row, top to bottom (HS-10..HS-13)
   historyScreen() {
     const screen = this.wrapper.find('[data-history-screen]')
@@ -591,6 +592,7 @@ export class GamePage {
     const empty = screen.find('[data-history-empty]')
     return {
       title: screen.get('h1').text(),
+      subtitle: screen.get('[data-history-subtitle]').text(),
       back: screen.get('[data-history-back]').text(),
       empty: empty.exists() ? empty.text() : null,
       rows: screen.findAll('[data-history-row]').map(({ element: row }) => {

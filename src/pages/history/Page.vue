@@ -11,24 +11,32 @@
       class="mx-auto flex w-full flex-col gap-4"
       :style="{ maxWidth: `${HISTORY_MAX_WIDTH}px` }"
     >
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <!-- takes focus when History opens, as Welcome's and Settings' headings do (WL-11) -->
-        <h1
-          data-screen-heading
-          tabindex="-1"
-          class="rounded-lg text-2xl font-extrabold text-ink focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          {{ t('history.title') }}
-        </h1>
+      <!-- Back with its arrow next to the title (HS-9), and under the title how many results are
+           kept (HS-3) -->
+      <div class="flex items-center gap-3">
         <BaseButton
           data-history-back
           color="secondary"
           type="button"
-          class="min-h-11 sm:min-h-0"
+          class="min-h-11 shrink-0 gap-1.5 sm:min-h-0"
           @click="back"
         >
+          <ArrowBackIcon :size="20" />
           {{ t('history.back') }}
         </BaseButton>
+        <div class="min-w-0">
+          <!-- takes focus when History opens, as Welcome's and Settings' headings do (WL-11) -->
+          <h1
+            data-screen-heading
+            tabindex="-1"
+            class="rounded-lg text-2xl font-extrabold text-ink focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            {{ t('history.title') }}
+          </h1>
+          <p data-history-subtitle class="text-sm text-muted">
+            {{ t('history.subtitle', { count: MAX_RESULTS }) }}
+          </p>
+        </div>
       </div>
 
       <p v-if="results.length === 0" data-history-empty class="text-center text-muted">
@@ -88,9 +96,10 @@ import { useI18n } from 'vue-i18n'
 import GameBoard, { type BesideBoard } from '@/pages/dots-and-boxes/game/GameBoard.vue'
 import GameResult from '@/pages/dots-and-boxes/game/GameResult.vue'
 import { leaveScreen as back } from '@/router'
-import { GameHistory } from '@/services'
+import { GameHistory, MAX_RESULTS } from '@/services'
 import AppScreen from '@/shared/components/AppScreen.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
+import ArrowBackIcon from '@/shared/icons/ArrowBackIcon.vue'
 import { BOARD_MAX_CELL, BOARD_PADDING, MAX_SIZE } from '@/static'
 import HistoryRow from './HistoryRow.vue'
 

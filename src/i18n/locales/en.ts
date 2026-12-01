@@ -152,6 +152,7 @@ const en = {
   // the History screen and the header button that opens it (HS-8..HS-13, HS-21)
   history: {
     title: 'History',
+    subtitle: 'The last {count} games are kept.',
     back: 'Back',
     empty: 'Finished games will appear here.',
     draw: 'Draw',

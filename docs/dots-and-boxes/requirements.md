@@ -233,7 +233,7 @@ Spec: [Game history](../game-history/spec.md), issue #127. A **result** is a gam
 Saving results:
 
 - **HS-1, HS-2**: Every game that ends, completed or stopped with Stop, is saved as a result the moment it ends on the game screen. A game stopped before any line was drawn is not saved.
-- **HS-3**: Only the last 20 results are kept: a 21st drops the oldest. An entry that can't be read back as a finished game is skipped and dropped on the next save, so it never counts toward the 20.
+- **HS-3**: Only the last 20 results are kept: a 21st drops the oldest. An entry that can't be read back as a finished game is skipped and dropped on the next save, so it never counts toward the 20. History says so under its title ("The last 20 games are kept.").
 - **HS-4, HS-5**: Each Rematch's game is its own result. Reopening the app on a finished game's result card doesn't save it again.
 - **HS-6**: Results live in localStorage under `GAME_HISTORY` and survive reloads and app restarts. Missing or unreadable history reads as none, and a failed save is dropped: the game always goes on.
 - **HS-7**: A result keeps the whole final game (players and their colors, size, game mode, difficulty, every line and owned square, and why it ended) plus when it ended, so its board shows exactly as it was. The privacy policy names the last 20 results among what stays on the device (PV-1).
@@ -242,7 +242,7 @@ Opening History:
 
 - **HS-8**: On Welcome and Settings (not on the game screen) the header has a round history button (HD-1, HD-5), before the theme button and after Home on Settings. Its label is the screen's title, "History". It opens History at `/history`.
 - **HS-23**: With it, Settings' header has five 44 px buttons, so below 360 px wide Settings hides the game's name on screen (HD-2); nothing is clipped and the buttons keep their size.
-- **HS-9**: History's Back button, browser Back and the Android back button (AR-3) return to the screen it was opened from, like the privacy screen (PV-3); opened directly, Back leads to the start (Welcome, or the game when one is saved). History has no footer (FT-2). Opening and leaving History move focus to the new screen's heading (WL-11), but opening the app on `/history` leaves focus alone.
+- **HS-9**: History's Back button (with a back arrow, next to the title), browser Back and the Android back button (AR-3) return to the screen it was opened from, like the privacy screen (PV-3); opened directly, Back leads to the start (Welcome, or the game when one is saved). History has no footer (FT-2). Opening and leaving History move focus to the new screen's heading (WL-11), but opening the app on `/history` leaves focus alone.
 - **HS-10**: With no results, History shows one line: "Finished games will appear here."
 
 The list:
