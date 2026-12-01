@@ -82,8 +82,8 @@ describe('the prerendered Welcome', () => {
     expect(pages.firstElementChild?.getAttribute('lang')).toBe('en')
   })
 
-  it("keeps room for the header's three round buttons", () => {
-    expect(pages.querySelectorAll('header > span[aria-hidden="true"]:empty')).toHaveLength(3)
+  it("keeps room for the header's four round buttons on Welcome (HS-8)", () => {
+    expect(pages.querySelectorAll('header > span[aria-hidden="true"]:empty')).toHaveLength(4)
   })
 
   it('has the finished demo for reduced motion beside the first moment (WL-17)', () => {

@@ -127,6 +127,21 @@ export function watchFollowedSteps({ only }: { only?: 'welcome' } = {}) {
   return followed
 }
 
+// Records each time History brings the chosen result's board into view (HS-19): the scroll's
+// behavior ('smooth' or 'auto'). jsdom has no layout, so a scroll counts when the page asks the
+// browser for it; the real scroll is checked by eye.
+export function watchHistoryScrolls() {
+  const scrolls: (ScrollBehavior | undefined)[] = []
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+    this: Element,
+    options?: boolean | ScrollIntoViewOptions,
+  ) {
+    if (!this.matches('[data-history-detail]')) return
+    scrolls.push(typeof options === 'object' ? options.behavior : undefined)
+  })
+  return scrolls
+}
+
 // Opens the page, fills in the setup form and submits it.
 export async function startGame({
   mode = 'twoPlayers',
@@ -425,6 +440,26 @@ export class GamePage {
       .replace(/\u00ad/g, '')
   }
 
+  // the game name as a screen reader reads it, and the screen width (px) below which it is hidden
+  // on screen, or null when it always shows (HS-23). jsdom has no layout, so this reads the
+  // Tailwind classes.
+  headerTitleShown() {
+    const title = this.header.get('[data-app-title]').element
+    const hiding = [title, ...title.querySelectorAll('*')]
+      .flatMap((el) => [...el.classList])
+      .map((c) => /^max-\[(\d+)px\]:sr-only$/.exec(c))
+      .find((match) => match)
+    return {
+      text: accessibleText(title).replace(/­/g, ''),
+      hiddenBelow: hiding ? Number(hiding[1]) + 1 : null,
+    }
+  }
+
+  // the header's buttons by their accessible names, in order
+  headerButtonLabels() {
+    return this.header.findAll('button').map((button) => button.attributes('aria-label'))
+  }
+
   // the logo in the header: decorative (hidden from screen readers) and placed before the game name (VR-18)
   headerLogo() {
     const logo = this.header.find('[data-app-logo]')
@@ -530,6 +565,106 @@ export class GamePage {
   // router to finish that navigation, then for the screen it leads to to render
   async closePrivacy() {
     await this.afterNavigation(() => this.wrapper.get('[data-privacy-back]').trigger('click'))
+  }
+
+  // ---- History (HS-8..HS-13) ----
+
+  private get historyButton() {
+    return this.header.find('button[data-history-button]')
+  }
+
+  // the header's history button's accessible name, or null when the screen has none (HS-8)
+  historyButtonLabel() {
+    return this.historyButton.exists() ? this.historyButton.attributes('aria-label')! : null
+  }
+
+  async openHistory() {
+    await this.historyButton.trigger('click')
+    await flushPromises()
+  }
+
+  // what History shows, or null when it isn't open: its title, the line under it saying how many
+  // results are kept, Back, the empty-state line (null
+  // when there are results) and each result's row, top to bottom (HS-10..HS-13)
+  historyScreen() {
+    const screen = this.wrapper.find('[data-history-screen]')
+    if (!screen.exists()) return null
+    const empty = screen.find('[data-history-empty]')
+    return {
+      title: screen.get('h1').text(),
+      subtitle: screen.get('[data-history-subtitle]').text(),
+      back: screen.get('[data-history-back]').text(),
+      empty: empty.exists() ? empty.text() : null,
+      rows: screen.findAll('[data-history-row]').map(({ element: row }) => {
+        const tag = (name: string) => readText(row.querySelector(`[data-history-${name}]`))
+        const players = [...row.querySelectorAll('[data-history-player]')].map((player) => ({
+          name: accessibleText(player.querySelector('[data-history-name]')!),
+          color: swatchKeyOfRgb(
+            player.querySelector<HTMLElement>('[data-history-color]')?.style.backgroundColor,
+          ),
+          trophy: !!player.querySelector('svg[data-icon="trophy"]'),
+          robot: !!player.querySelector(ROBOT),
+        }))
+        return {
+          date: tag('date'),
+          player1: players[0],
+          score: tag('score'),
+          player2: players[1],
+          draw: tag('draw'),
+          size: tag('size'),
+          opponent: tag('opponent'),
+          stopped: tag('stopped'),
+        }
+      }),
+    }
+  }
+
+  private get historyRowButtons() {
+    return this.wrapper.findAll('[data-history-screen] button[data-history-choose]')
+  }
+
+  // the index of the row History marks as chosen (aria-pressed), or null (HS-15, HS-20)
+  selectedHistoryRow() {
+    const index = this.historyRowButtons.findIndex(
+      (row) => row.attributes('aria-pressed') === 'true',
+    )
+    return index === -1 ? null : index
+  }
+
+  // chooses a result in the list, top row 0, focusing its row first as a click or a key does (HS-16)
+  async chooseHistoryRow(index: number) {
+    const row = this.historyRowButtons[index]
+    if (!row) throw new Error(`No history row ${index}`)
+    ;(row.element as HTMLElement).focus()
+    await row.trigger('click')
+    await flushPromises()
+  }
+
+  // the index of the focused History row, or null when focus is elsewhere (HS-19)
+  focusedHistoryRow() {
+    const index = this.historyRowButtons.findIndex((row) => row.element === document.activeElement)
+    return index === -1 ? null : index
+  }
+
+  // the chosen result's detail, or null when none shows: the result card's headline, card and
+  // reason, the result panel's buttons, and its board's line count and whether it's locked (HS-16,
+  // HS-17). The board's lines and squares read through line() and square().
+  historyDetail() {
+    const detail = this.wrapper.find('[data-history-detail]')
+    if (!detail.exists()) return null
+    return {
+      headline: this.resultHeadline(),
+      card: this.resultCard(),
+      reason: readText(detail.element.querySelector('[data-result-reason]')),
+      buttons: this.resultButtons().map((button) => button.label),
+      lineCount: this.lineCount,
+      locked: this.isBoardLocked,
+    }
+  }
+
+  // History's Back: may step back in the browser history, so wait for that navigation (HS-9)
+  async closeHistory() {
+    await this.afterNavigation(() => this.wrapper.get('[data-history-back]').trigger('click'))
   }
 
   // runs an action that navigates, then waits for the navigation and the screen it leads to
@@ -1487,6 +1622,18 @@ export class GamePage {
 function swatchKeyOf(name: string | undefined): SwatchKey | null {
   const entry = Object.entries(SWATCHES).find(([, swatch]) => swatch.name === name)
   return (entry?.[0] as SwatchKey) ?? null
+}
+
+// a swatch's key from the color the page paints it in (CSS rgb()), or null
+function swatchKeyOfRgb(rgb: string | undefined): SwatchKey | null {
+  const entry = Object.entries(SWATCHES).find(([, swatch]) => swatch.rgb === rgb)
+  return (entry?.[0] as SwatchKey) ?? null
+}
+
+// an element's text with every kind of space as one plain space (dates use narrow no-break
+// spaces), or null when there is no element
+function readText(el: Element | null) {
+  return el ? el.textContent!.replace(/\s+/g, ' ').trim() : null
 }
 
 function buttonLabelsIn(el: Element) {

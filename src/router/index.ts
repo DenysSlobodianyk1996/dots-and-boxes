@@ -1,5 +1,7 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { nextTick } from 'vue'
+import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import DotsAndBoxesGamePage from '@/pages/dots-and-boxes'
+import HistoryPage from '@/pages/history'
 import PrivacyPage from '@/pages/privacy'
 
 const router = createRouter({
@@ -16,6 +18,8 @@ const router = createRouter({
       name: 'privacy',
       component: PrivacyPage,
     },
+    // the saved results, opened from the header on Welcome and Settings (HS-8)
+    { path: '/history', name: 'history', component: HistoryPage },
     {
       path: '/:pathMatch(.*)*',
       redirect: '/',
@@ -23,9 +27,22 @@ const router = createRouter({
   ],
 })
 
-// back to the screen the privacy page was opened from, or to the start on a direct visit, which
-// leads to the game when there is one (PV-3, WL-15)
-export function leavePrivacy() {
+// History's button and Back leave with the screen they're on, so focus moves to the new screen's
+// heading, as Start and Home move it (WL-11, HS-9). Not when the app opens (WL-1)
+router.afterEach(async (to, from, failure) => {
+  if (failure || from === START_LOCATION) return
+  if (to.name !== 'history' && from.name !== 'history') return
+  await nextTick()
+  document.querySelector<HTMLElement>('[data-screen-heading]')?.focus()
+})
+
+// the screens left with Back, browser Back or Android back for where they were opened from
+// (PV-3, HS-9)
+export const LEAVABLE_SCREENS: readonly string[] = ['privacy', 'history']
+
+// back to the screen the privacy page or History was opened from, or to the start on a direct
+// visit, which leads to the game when there is one (PV-3, WL-15, HS-9)
+export function leaveScreen() {
   if (window.history.state?.back) router.back()
   else void router.push({ name: 'welcome' })
 }

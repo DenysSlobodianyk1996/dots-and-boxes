@@ -137,4 +137,16 @@ describe('Android back button (AR-3)', () => {
     expect(page.footerLinks()?.map((link) => link.text)).toEqual(['Privacy', 'Contact'])
     expect(app.exitApp).not.toHaveBeenCalled()
   })
+
+  it('goes from History back to where it was opened instead of leaving (HS-9)', async () => {
+    const page = await openGamePage({ path: '/settings' })
+    await page.openHistory()
+    await startNative()
+
+    await page.afterNavigation(pressBack)
+
+    expect(page.historyScreen()).toBeNull()
+    expect(page.path).toBe('/settings')
+    expect(app.exitApp).not.toHaveBeenCalled()
+  })
 })

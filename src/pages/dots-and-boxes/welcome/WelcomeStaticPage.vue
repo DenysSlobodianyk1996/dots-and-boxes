@@ -7,9 +7,10 @@
        script hides it through data-prerendered where the app won't open Welcome
        (src/static/prerendered-welcome.ts) -->
   <div data-prerendered lang="en" class="flex h-app flex-col overflow-hidden p-safe-2">
-    <!-- room for the app's three round buttons: theme, rules and language (App.vue) -->
+    <!-- room for the app's four round buttons on Welcome: history, theme, rules and language
+         (App.vue, HS-8) -->
     <AppHeader>
-      <span v-for="n in 3" :key="n" aria-hidden="true" class="size-11 shrink-0 sm:size-9"></span>
+      <span v-for="n in 4" :key="n" aria-hidden="true" class="size-11 shrink-0 sm:size-9"></span>
     </AppHeader>
     <AppScreen>
       <div class="mx-auto flex h-full max-w-4xl flex-col gap-3">

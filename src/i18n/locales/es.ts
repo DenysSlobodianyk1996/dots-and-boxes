@@ -29,7 +29,7 @@ const es: typeof en = {
       'La aplicación no recopila ningún dato personal. No envía datos a ningún servidor, no los guarda de forma remota y no los comparte con nadie.',
     onDeviceTitle: 'Lo que se queda en tu dispositivo',
     onDevice:
-      'Para que puedas continuar más tarde, la aplicación guarda la partida actual, el idioma, el tema, el modo de juego y la dificultad solo en tu dispositivo. Al quitar la aplicación o borrar sus datos, se eliminan.',
+      'Para que puedas continuar más tarde y repasar tus partidas anteriores, la aplicación guarda la partida actual, los últimos 20 resultados de partidas, el idioma, el tema, el modo de juego y la dificultad solo en tu dispositivo. Al quitar la aplicación o borrar sus datos, se eliminan.',
     noAdsTitle: 'Sin anuncios, analítica, cuentas ni permisos',
     noAds:
       'La aplicación no muestra anuncios, no usa analítica ni seguimiento, no necesita una cuenta y no pide permisos del dispositivo.',
@@ -138,6 +138,16 @@ const es: typeof en = {
     title: 'Cómo jugar',
     open: 'Reglas',
     close: 'Cerrar las reglas',
+  },
+  history: {
+    title: 'Historial',
+    subtitle: 'Se guardan las últimas {count} partidas.',
+    back: 'Atrás',
+    empty: 'Las partidas terminadas aparecerán aquí.',
+    draw: 'Empate',
+    stopped: 'Parada',
+    vsComputer: 'contra el ordenador · {difficulty}',
+    size: '{size} × {size}',
   },
 }
 

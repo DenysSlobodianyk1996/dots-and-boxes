@@ -2,7 +2,15 @@
 export type StoreDevice = 'phone' | 'tablet-7' | 'tablet-10'
 
 /** The screenshots of a listing, in the order Play shows them: Welcome first (LG-19). */
-export const STORE_SCREENS = ['welcome', 'setup', 'game', 'result', 'rules', 'dark'] as const
+export const STORE_SCREENS = [
+  'welcome',
+  'setup',
+  'game',
+  'result',
+  'history',
+  'rules',
+  'dark',
+] as const
 export type StoreScreen = (typeof STORE_SCREENS)[number]
 
 export const deviceDir = (lang: string, device: StoreDevice) => `${lang}/${device}/`

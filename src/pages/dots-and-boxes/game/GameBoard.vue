@@ -52,6 +52,11 @@ import { BOARD_MAX_CELL, BOARD_PADDING } from '@/static'
 import { tint } from '@/utils'
 
 type DotState = 'idle' | 'start' | 'selected' | 'target'
+// what sits beside the board, gaps included, while a media query matches; the last match wins
+export interface BesideBoard {
+  query: string
+  width: number
+}
 
 const MAX_CELL = BOARD_MAX_CELL
 const MIN_CELL = 24
@@ -65,6 +70,9 @@ const APP_GUTTERS = 16
 // from Tailwind's sm breakpoint the side panel (GameStatus or GameResult, both w-53) and gap-6 sit beside the board
 const SIDE_PANEL_WITH_GAP = 212 + 24
 const SIDE_BY_SIDE_QUERY = '(min-width: 40rem)'
+const GAME_SCREEN_BESIDE: BesideBoard[] = [
+  { query: SIDE_BY_SIDE_QUERY, width: SIDE_PANEL_WITH_GAP },
+]
 const FALLBACK_COLOR = 'var(--color-ink)' // follows the theme, so it stays readable in dark (VR-17)
 
 const RING_CLASS: Record<DotState, string> = {
@@ -85,6 +93,8 @@ const props = defineProps<{
   dotsAndBoxesGame: DotsAndBoxesGame
   // the computer's turn: every dot idle and clicks ignored (CM-16)
   locked?: boolean
+  // the width taken beside the board, by breakpoint; the game screen's side panel by default
+  beside?: BesideBoard[]
 }>()
 
 const selectedDot = defineModel<Dot | null>('selectedDot', { default: null })
@@ -92,7 +102,14 @@ const selectedDot = defineModel<Dot | null>('selectedDot', { default: null })
 const { t } = useI18n()
 const displayName = useDisplayName()
 
-const sideBySideMedia = window.matchMedia(SIDE_BY_SIDE_QUERY)
+const besideMedia = (props.beside ?? GAME_SCREEN_BESIDE).map(({ query, width }) => ({
+  media: window.matchMedia(query),
+  width,
+}))
+// the width beside the board at the current screen size
+function besideWidth() {
+  return besideMedia.reduce((width, beside) => (beside.media.matches ? beside.width : width), 0)
+}
 // The width the app shell gives its content: its padding is p-safe-2, so on Android in landscape
 // it leaves out the navigation bar and the camera cutout as well as the gutters (MB-3).
 // clientWidth excludes a desktop scrollbar, unlike window.innerWidth.
@@ -104,11 +121,11 @@ function contentWidth() {
 }
 
 const availableWidth = ref(contentWidth())
-const isSideBySide = ref(sideBySideMedia.matches)
+const widthBeside = ref(besideWidth())
 
 function updateViewport() {
   availableWidth.value = contentWidth()
-  isSideBySide.value = sideBySideMedia.matches
+  widthBeside.value = besideWidth()
 }
 
 // the shell's padding can change without a window resize (Android reports the insets after
@@ -132,8 +149,7 @@ onBeforeUnmount(() => {
 // squares keep 48 px while the board fits and shrink on narrow screens (MB-3)
 const cell = computed(() => {
   const size = props.dotsAndBoxesGame.size || 1
-  const sidePanel = isSideBySide.value ? SIDE_PANEL_WITH_GAP : 0
-  const available = availableWidth.value - sidePanel - PADDING * 2 - BORDER * 2
+  const available = availableWidth.value - widthBeside.value - PADDING * 2 - BORDER * 2
   return Math.min(MAX_CELL, Math.max(MIN_CELL, Math.floor(available / size)))
 })
 

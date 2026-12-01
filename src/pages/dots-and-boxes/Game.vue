@@ -27,9 +27,9 @@
 
 <script setup lang="ts">
 import type { Dot, DotsAndBoxesGame } from '@/models'
-import { StorageService } from '@/services'
+import { GameHistory, StorageService } from '@/services'
 import { CURRENT_GAME } from '@/static'
-import { computed, onUnmounted, ref, watchEffect } from 'vue'
+import { computed, onUnmounted, ref, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import GameBoard from './game/GameBoard.vue'
 import GameResult from './game/GameResult.vue'
@@ -80,6 +80,15 @@ const isBoardLocked = computed(
 watchEffect(() => {
   StorageService.setItem(CURRENT_GAME, props.dotsAndBoxesGame)
 })
+
+// a game that ends here, completed or stopped, is kept for History (HS-1, HS-4). Not immediate:
+// a game restored already finished was kept when it ended (HS-5)
+watch(
+  () => props.dotsAndBoxesGame.isFinished,
+  (isFinished, wasFinished) => {
+    if (isFinished && !wasFinished) GameHistory.record(props.dotsAndBoxesGame)
+  },
+)
 
 function stop() {
   stopDialog.close()

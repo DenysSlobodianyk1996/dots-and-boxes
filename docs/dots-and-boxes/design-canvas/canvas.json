@@ -335,7 +335,7 @@
       "x": 0,
       "y": 0,
       "w": 920,
-      "h": 800
+      "h": 1112
     },
     {
       "file": "SwatchPicker.dc.html",
@@ -405,6 +405,32 @@
       "x": 1120,
       "y": 3940,
       "w": 1040,
+      "h": 800
+    },
+    {
+      "file": "MobileHistory.dc.html",
+      "title": "H1 · Mobile History, board above the list",
+      "page": "page-2",
+      "x": 0,
+      "y": 5300,
+      "w": 390,
+      "h": 1130
+    },
+    {
+      "file": "DarkMobileHistory.dc.html",
+      "title": "H2 · Mobile History, dark",
+      "page": "page-2",
+      "x": 470,
+      "y": 5300,
+      "w": 390,
+      "h": 1130
+    },
+    {
+      "file": "DesktopHistory.dc.html",
+      "title": "H3 · History, list left, board and result right",
+      "x": 0,
+      "y": 4900,
+      "w": 1280,
       "h": 800
     }
   ],

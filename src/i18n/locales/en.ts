@@ -37,7 +37,7 @@ const en = {
       'The app does not collect any personal data. It does not send data to any server, store data remotely or share data with anyone.',
     onDeviceTitle: 'What stays on your device',
     onDevice:
-      'To let you continue later, the app saves the current game, the language, the theme, the game mode and the difficulty on your device only. Removing the app or clearing its data deletes them.',
+      'To let you continue later and look back at your games, the app saves the current game, the last 20 game results, the language, the theme, the game mode and the difficulty on your device only. Removing the app or clearing its data deletes them.',
     noAdsTitle: 'No ads, analytics, accounts or permissions',
     noAds:
       'The app shows no ads, uses no analytics or tracking, needs no account and asks for no device permissions.',
@@ -148,6 +148,17 @@ const en = {
     title: 'How to play',
     open: 'Rules',
     close: 'Close rules',
+  },
+  // the History screen and the header button that opens it (HS-8..HS-13, HS-21)
+  history: {
+    title: 'History',
+    subtitle: 'The last {count} games are kept.',
+    back: 'Back',
+    empty: 'Finished games will appear here.',
+    draw: 'Draw',
+    stopped: 'Stopped',
+    vsComputer: 'vs Computer · {difficulty}',
+    size: '{size} × {size}',
   },
 }
 
