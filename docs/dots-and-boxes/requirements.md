@@ -242,7 +242,7 @@ Opening History:
 
 - **HS-8**: On Welcome and Settings (not on the game screen) the header has a round history button (HD-1, HD-5), before the theme button and after Home on Settings. Its label is the screen's title, "History". It opens History at `/history`.
 - **HS-23**: With it, Settings' header has five 44 px buttons, so below 360 px wide Settings hides the game's name on screen (HD-2); nothing is clipped and the buttons keep their size.
-- **HS-9**: History's Back button (with a back arrow, right of the title), browser Back and the Android back button (AR-3) return to the screen it was opened from, like the privacy screen (PV-3); opened directly, Back leads to the start (Welcome, or the game when one is saved). History has no footer (FT-2). Opening and leaving History move focus to the new screen's heading (WL-11), but opening the app on `/history` leaves focus alone.
+- **HS-9**: History's Back button (with a back arrow: at the right edge on phones, right after the title from 768 px), browser Back and the Android back button (AR-3) return to the screen it was opened from, like the privacy screen (PV-3); opened directly, Back leads to the start (Welcome, or the game when one is saved). History has no footer (FT-2). Opening and leaving History move focus to the new screen's heading (WL-11), but opening the app on `/history` leaves focus alone.
 - **HS-10**: With no results, History shows one line: "Finished games will appear here."
 
 The list:
