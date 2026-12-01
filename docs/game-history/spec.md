@@ -2,7 +2,7 @@
 
 Terms follow [GLOSSARY.md](../../GLOSSARY.md). User stories carry IDs **HS-n** for commits. Shipped rules this changes: HD-1 and HD-2 (header buttons and name; HD-5 unchanged), AR-3 (Android back order) and FT-1 (footer) in [requirements](../dots-and-boxes/requirements.md) and the [Android release spec](../android-release/spec.md).
 
-**Status**: agreed in a grilling session on 2026-12-01, with a UI prototype on the `prototype/game-history` branch (commit `590a9d8`). Not implemented. Parent issue #127, tasks #128–#130. When it ships, fold HS-n into [requirements](../dots-and-boxes/requirements.md); where they differ from this spec, they win.
+**Status**: Shipped (#127, tasks #128–#130). Agreed in a grilling session on 2026-12-01, with a UI prototype on the `prototype/game-history` branch (commit `590a9d8`). The shipped rules are HS-1..HS-23 in [requirements](../dots-and-boxes/requirements.md#hs-game-history); where they differ from this spec, they win (for example, on a wide screen History sits in a centred column).
 
 ## Problem Statement
 

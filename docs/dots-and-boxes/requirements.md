@@ -160,7 +160,7 @@ Spec: [Welcome and languages](../welcome-and-languages/spec.md), issue #89.
 - **WL-18**: The picture is hidden from assistive technology. The six steps are a normal ordered list, and the highlighted one is marked as the current step.
 - **WL-19**: Welcome fits a 320 × 568 screen with Start visible and no page scrolling; the demo and the list share the space and the list scrolls inside its area.
 - **WL-20, WL-21**: The demo is inline SVG in theme tokens, so it follows theme and language at once and needs no media files. Its only letters are the players' A and B, on the score chips and inside each claimed square. Its animation stops when the block closes.
-- The Android back button follows AR-3: language menu, then rules panel, then Stop dialog, then privacy screen back to where it was opened, then Settings to Welcome, then exit (SP-7). Home and Back are the ways from Settings to Welcome on screen.
+- The Android back button follows AR-3: language menu, then rules panel, then Stop dialog, then the privacy screen or History back to where it was opened (HS-9), then Settings to Welcome, then exit (SP-7). Home and Back are the ways from Settings to Welcome on screen.
 
 Acceptance:
 - Given a launch with no saved game, then Welcome shows the demo, a caption, Start and the footer, and no Home button.
@@ -187,22 +187,23 @@ Acceptance:
 
 ## HD: Header and logo
 
-- **HD-1**: Every screen has a header: the logo and the game's name on the left; on Settings the Home button (WL-12), then the theme button (TH-5), the info button (RL-2) and the language button (I18N-3) on the right (VR-18, VR-23).
-- **HD-2**: The game's name follows the language, in the header and the browser tab (APP-1): Dots and Boxes, Крапки й квадрати, Käsekästchen, Pipopipette, Punti e quadrati or Puntos y cuadrados. On a 320 px phone it takes at most two lines and is never clipped; the German name breaks with a hyphen (VR-22, UP-15, NG-11, LG-11, LG-12).
+- **HD-1**: Every screen has a header: the logo and the game's name on the left; on Settings the Home button (WL-12), on Welcome and Settings the history button (HS-8), then the theme button (TH-5), the info button (RL-2) and the language button (I18N-3) on the right (VR-18, VR-23).
+- **HD-2**: The game's name follows the language, in the header and the browser tab (APP-1): Dots and Boxes, Крапки й квадрати, Käsekästchen, Pipopipette, Punti e quadrati or Puntos y cuadrados. On a 320 px phone it takes at most two lines and is never clipped; the German name breaks with a hyphen (VR-22, UP-15, NG-11, LG-11, LG-12). On Settings only, whose five buttons leave it no room, the name is hidden on screen below 360 px wide and stays in the header as screen-reader text; the logo stays (HS-23).
 - **HD-3**: The logo shows the game in one picture: four dots in a square, a coral line on top, a teal line on the left and a dashed sunflower line on the right "waiting" to close the square, with a soft halo on the dot it starts from. Its dots take the text color (cocoa in light, cream in dark). It is decorative; the game's name is the accessible text (VR-18).
 - **HD-4**: In the header, the dashed line moves gently. When the device asks for reduced motion, it stays still (VR-19, VR-20).
-- **HD-5**: The Home, theme, info and language buttons are round and never shrink: below 640 px wide each is a 44×44 px circle, whatever the length of the game's name (VR-21, NG-2).
+- **HD-5**: The Home, history, theme, info and language buttons are round and never shrink: below 640 px wide each is a 44×44 px circle, whatever the length of the game's name (VR-21, NG-2).
 - **HD-6**: The favicon is the logo on a transparent background, with cocoa dots on light tab bars and cream dots on dark ones; browsers without SVG favicons get an `.ico` version (VR-40, VR-41).
 
 Acceptance:
 - Given any screen, then the header shows the logo, the game's name, the theme button, the info button and the language button (its current key, such as УК or EN).
 - Given the language is English, then the header and the browser tab read "Dots and Boxes".
 - Given a 390 px wide phone, then the theme, info and language buttons are 44×44 px circles.
+- Given Settings on a 320 px phone, then the header shows the logo and five 44×44 px buttons, nothing clipped, and the game's name is read by screen readers only; at 360 px the name shows.
 
 ## FT: Footer
 
 - **FT-1**: Welcome and the setup screen end with a footer, pinned to the bottom of the screen (MB-11), holding two links and nothing else, as in teach-clock: Privacy, which opens the privacy policy (AR-15), and Contact, which opens an email to the developer with the subject "Contact support from Dots and Boxes".
-- **FT-2**: The footer belongs to Welcome and the setup screen only. The game screen, in progress or finished, has none.
+- **FT-2**: The footer belongs to Welcome and the setup screen only. The game screen, in progress or finished, and History (HS-9) have none.
 - **FT-3**: The links follow the language ("Конфіденційність" and "Зв’язатися" in Ukrainian). Below 640 px wide each link is at least 44 px tall.
 - **FT-4**: Privacy opens the in-app privacy screen (PV-2), so it works offline and in the Android app (AR-2).
 
@@ -224,6 +225,56 @@ Acceptance:
 - Given the privacy screen, when the player taps "Back to the game" or the Android back button, then the setup screen is back.
 - Given the static page with JavaScript off, then all six languages show, styled, in the device's theme, with links to each at the top.
 - Given a build of the commit 7 merges after 1.0.0, then both privacy pages read "Version: 1.0.7", on the web and in the Android app built from it.
+
+## HS: Game history
+
+Spec: [Game history](../game-history/spec.md), issue #127. A **result** is a game that ended, kept with the time it ended; **History** is the screen that lists them (GLOSSARY).
+
+Saving results:
+
+- **HS-1, HS-2**: Every game that ends, completed or stopped with Stop, is saved as a result the moment it ends on the game screen. A game stopped before any line was drawn is not saved.
+- **HS-3**: Only the last 20 results are kept: a 21st drops the oldest. An entry that can't be read back as a finished game is skipped and dropped on the next save, so it never counts toward the 20.
+- **HS-4, HS-5**: Each Rematch's game is its own result. Reopening the app on a finished game's result card doesn't save it again.
+- **HS-6**: Results live in localStorage under `GAME_HISTORY` and survive reloads and app restarts. Missing or unreadable history reads as none, and a failed save is dropped: the game always goes on.
+- **HS-7**: A result keeps the whole final game (players and their colors, size, game mode, difficulty, every line and owned square, and why it ended) plus when it ended, so its board shows exactly as it was. The privacy policy names the last 20 results among what stays on the device (PV-1).
+
+Opening History:
+
+- **HS-8**: On Welcome and Settings (not on the game screen) the header has a round history button (HD-1, HD-5), before the theme button and after Home on Settings. Its label is the screen's title, "History". It opens History at `/history`.
+- **HS-23**: With it, Settings' header has five 44 px buttons, so below 360 px wide Settings hides the game's name on screen (HD-2); nothing is clipped and the buttons keep their size.
+- **HS-9**: History's Back button, browser Back and the Android back button (AR-3) return to the screen it was opened from, like the privacy screen (PV-3); opened directly, Back leads to the start (Welcome, or the game when one is saved). History has no footer (FT-2). Opening and leaving History move focus to the new screen's heading (WL-11), but opening the app on `/history` leaves focus alone.
+- **HS-10**: With no results, History shows one line: "Finished games will appear here."
+
+The list:
+
+- **HS-11**: Results are listed newest first.
+- **HS-12**: Each row shows, on its top line, the date and time in the interface language (medium date, short time), the size ("5 × 5") and, for a computer game, "vs Computer · Easy/Normal", separated by "·" with no line starting or ending on one when it wraps, plus a "Draw" tag for a draw and a "Stopped" tag for a stopped game; below, both players with their color dots around the score ("5 : 3", player 1 first), the winner in bold with a trophy.
+- **HS-13**: The computer player shows under its translated name with the robot icon, as in a game.
+- **HS-14**: The list is at most 448 px tall and scrolls inside itself.
+
+Viewing a result:
+
+- **HS-15**: The newest result is chosen when History opens.
+- **HS-16**: The chosen result's final board is the game board, locked: its lines and owned squares in the players' colors, no start highlights, taps ignored.
+- **HS-17**: Next to the board, the chosen result's result card (trophy or robot, the winner or Draw, the score, completed or stopped) and its score list, without Rematch or Settings.
+- **HS-18**: On phones the board and result card sit above the list. From 640 px wide the list is on the left and the board to its right, with the result card under the board and, from 1024 px, beside it; the board takes the rest of the width, so the list doesn't move whichever board size is chosen. On a wide screen it all sits in a centred column just wide enough for the list, a 10 × 10 board at full size and the result card (1094 px), with the board and card centred in the room right of the list.
+- **HS-19**: Choosing a row shows its result and scrolls its board into view, smoothly unless the device asks for reduced motion. Focus stays on the row.
+- **HS-20**: Each row is a button, and the chosen one is marked pressed (`aria-pressed`).
+
+Languages and look:
+
+- **HS-21**: Every History text is in all six languages: the title (also the button's label), Back, the empty line, Draw, Stopped, "vs Computer" with its difficulty and the size.
+- **HS-22**: History follows the light and dark themes.
+
+Acceptance (English UI):
+- Given I win a computer game 15 : 10, when I open History from Welcome, then the top row reads the date, "5 × 5" and "vs Computer · Normal", "Sofia" with a trophy, "15 : 10" and "Computer" with the robot, and the board and "You won!" card show beside it without Rematch or Settings.
+- Given I press Stop and confirm before drawing any line, then History gets no new result; given I stop after one line, then its row has "Stopped".
+- Given 20 results, when another game ends, then History still lists 20 and the oldest is gone.
+- Given a finished game on its result card, when I reload, then History has it once.
+- Given History's stored value is corrupt, then History shows "Finished games will appear here." and a new game plays and is saved.
+- Given History opened from Settings, when I press Back (or Android back), then Settings shows with what I filled in.
+- Given a game in progress, then the header has no history button.
+- Given a phone, then the board is above the list; given a 1280 px window, then the list is on the left and stays put when I choose a 3 × 3 or a 10 × 10 result.
 
 ## APP: App
 
@@ -252,7 +303,7 @@ Acceptance (checked on a build with `BASE_PATH=/dots-and-boxes/` and by hand, no
 Spec: [Search visibility](../search-visibility/spec.md), issue #117. One English page, the root, is indexed; the app still opens in the player's language (I18N-2).
 
 - **SV-1**: The game has a translated **description**, each language's Play short description ("The classic dots and boxes game: draw lines, close squares, beat the computer."). The page's `<meta name="description">` is the English one in the built HTML and follows the language once the app runs.
-- **SV-2**: The published root page's first HTML, before any JavaScript, holds an English Welcome (`lang="en"`): the game's name, the welcome heading, the goal, "How to play" and the six steps, laid out like Welcome with room kept for the header's three round buttons, Start and the footer, so the swap to the app barely moves anything. Under reduced motion it shows the finished demo with the last step highlighted, as WL-17. The app replaces it when it mounts. Only the Pages build has it; the Android app doesn't.
+- **SV-2**: The published root page's first HTML, before any JavaScript, holds an English Welcome (`lang="en"`): the game's name, the welcome heading, the goal, "How to play" and the six steps, laid out like Welcome with room kept for the header's four round buttons (history, theme, rules, language), Start and the footer, so the swap to the app barely moves anything. Under reduced motion it shows the finished demo with the last step highlighted, as WL-17. The app replaces it when it mounts. Only the Pages build has it; the Android app doesn't.
 - **SV-3**: The root page has exactly one `<h1>`: Welcome's heading ("Welcome to Dots and Boxes"), in the prerendered page and in the app, with no visual change. The header's game name is not a heading.
 - **SV-4**: The Pages build names the root page as canonical and carries a JSON-LD `WebApplication` (free, `operatingSystem` "Web", `inLanguage` `en`, all six languages in `availableLanguage`), a `sitemap.xml` listing the root and the static privacy page, and a `robots.txt` that allows everything and names the sitemap. The static privacy page has a description and its canonical address. A web build whose base is `/` (no `BASE_PATH`) emits none of the absolute URLs (canonical, Open Graph URL and image, JSON-LD, crawl files, privacy canonical) and warns, rather than naming the owner's user site.
 - **SV-5**: A shared link shows a preview: Open Graph (`og:title`, `og:description`, `og:url`, `og:image` with its size, `og:locale` `en_US`, `og:site_name`) and `twitter:card` `summary_large_image`. The image is the English Play feature graphic (1024 × 500), emitted only in the Pages build and left out of the offline precache.
