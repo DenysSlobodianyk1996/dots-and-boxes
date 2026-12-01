@@ -11,9 +11,9 @@
       class="mx-auto flex w-full flex-col gap-4"
       :style="{ maxWidth: `${HISTORY_MAX_WIDTH}px` }"
     >
-      <!-- the title, with how many results are kept under it (HS-3), and Back with its arrow on its
-           right (HS-9) -->
-      <div class="flex items-center justify-between gap-3">
+      <!-- the title, with how many results are kept under it (HS-3), and Back with its arrow right
+           after it, both in the top-left corner (HS-9) -->
+      <div class="flex items-center gap-4">
         <div class="min-w-0">
           <!-- takes focus when History opens, as Welcome's and Settings' headings do (WL-11) -->
           <h1
