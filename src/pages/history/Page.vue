@@ -2,9 +2,15 @@
   <!-- History (HS-8..HS-20): the saved results, newest first, and the chosen one's final board and
        result. Phones: the detail above the list; from sm (where the game screen puts its side
        panel beside the board) the list on the left and the detail to its right, taking the rest
-       of the width, so the list stays put whatever the board's size (HS-18) -->
+       of the width, so the list stays put whatever the board's size (HS-18). On a wide screen it all
+       sits in a centred column just wide enough for the list, the largest board and the result
+       panel side by side, so the list isn't pushed against the far left edge -->
   <AppScreen>
-    <div data-history-screen class="flex flex-col gap-4">
+    <div
+      data-history-screen
+      class="mx-auto flex w-full flex-col gap-4"
+      :style="{ maxWidth: `${HISTORY_MAX_WIDTH}px` }"
+    >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <!-- takes focus when History opens, as Welcome's and Settings' headings do (WL-11) -->
         <h1
@@ -30,12 +36,13 @@
       </p>
       <div v-else class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
         <!-- the chosen result: the locked board, then (lg: beside it) the read-only result panel
-             (HS-16, HS-17). scroll-mt keeps a little room above it when it's scrolled to -->
+             (HS-16, HS-17), centred in the room the largest board would take. scroll-mt keeps a
+             little room above it when it's scrolled to -->
         <div
           v-if="selected"
           ref="detail"
           data-history-detail
-          class="flex min-w-0 scroll-mt-2 flex-col gap-4 sm:flex-1 lg:flex-row lg:items-start lg:gap-6"
+          class="flex min-w-0 scroll-mt-2 flex-col gap-4 sm:flex-1 lg:flex-row lg:items-start lg:justify-center lg:gap-6"
         >
           <GameBoard :dots-and-boxes-game="selected.game" :beside="BESIDE_BOARD" locked />
           <GameResult
@@ -84,14 +91,21 @@ import { leaveScreen as back } from '@/router'
 import { GameHistory } from '@/services'
 import AppScreen from '@/shared/components/AppScreen.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
+import { BOARD_MAX_CELL, BOARD_PADDING, MAX_SIZE } from '@/static'
 import HistoryRow from './HistoryRow.vue'
 
 // beside the board, gaps included: from sm the list (w-80) and gap-6; from lg the result panel
 // (w-53) and its gap-6 as well
+const LIST_WITH_GAP = 320 + 24
+const RESULT_WITH_GAP = 212 + 24
 const BESIDE_BOARD: BesideBoard[] = [
-  { query: '(min-width: 40rem)', width: 320 + 24 },
-  { query: '(min-width: 64rem)', width: 320 + 24 + 212 + 24 },
+  { query: '(min-width: 40rem)', width: LIST_WITH_GAP },
+  { query: '(min-width: 64rem)', width: LIST_WITH_GAP + RESULT_WITH_GAP },
 ]
+// the list, the largest board at full size (1 px border on each side) and the result panel side
+// by side: History's widest layout, and so the width of its centred column (1094 px)
+const HISTORY_MAX_WIDTH =
+  LIST_WITH_GAP + MAX_SIZE * BOARD_MAX_CELL + BOARD_PADDING * 2 + 2 + RESULT_WITH_GAP
 
 const { t } = useI18n()
 
