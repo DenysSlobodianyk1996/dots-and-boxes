@@ -486,11 +486,15 @@ describe('viewing a result', () => {
     return page
   }
 
-  it('selects the newest result on open and shows its board read-only with its result (HS-15..HS-17)', async () => {
+  it('expands the newest result on open, its board read-only with its result, in a region named by its header (HS-16, HS-17, HS-25, HS-33)', async () => {
+    setClock(new Date(2026, 2, 5, 14, 30))
     const page = await twoResults()
 
-    expect(page.selectedHistoryRow()).toBe(0)
-    expect(page.historyDetail()).toEqual({
+    expect(page.expandedHistoryResult()).toBe(0)
+    expect(page.expandedHistoryContent()).toEqual({
+      name: expect.stringContaining('Mar 5, 2026, 2:30 PM'),
+      namedByExpandedHeader: true,
+      controlledByExpandedHeader: true,
       headline: 'Bohdan wins',
       card: { icon: 'trophy', score: '1 : 0', entrance: 'motion-safe' },
       reason: 'The game was stopped.',
@@ -501,47 +505,81 @@ describe('viewing a result', () => {
     expect(page.square([0, 0])).toEqual({ initial: 'B', color: 'rgb(79, 147, 209)' })
   })
 
-  it("shows the chosen row's board and result, and its board ignores clicks (HS-16, HS-17, HS-20)", async () => {
+  it('expands the newest result again after leaving History with none expanded (HS-25)', async () => {
+    const page = await twoResults()
+    await page.toggleHistoryResult(0)
+    expect(page.expandedHistoryResult()).toBeNull()
+
+    await page.closeHistory()
+    await page.openHistory()
+
+    expect(page.expandedHistoryResult()).toBe(0)
+  })
+
+  it("expands a tapped result's board and result and collapses the other; its board ignores clicks (HS-16, HS-17, HS-24, HS-26)", async () => {
     const page = await twoResults()
 
-    await page.chooseHistoryRow(1)
+    await page.toggleHistoryResult(1)
 
-    expect(page.selectedHistoryRow()).toBe(1)
-    expect(page.historyDetail()).toEqual({
-      headline: 'Draw',
-      card: { icon: null, score: '2 : 2', entrance: 'motion-safe' },
-      reason: 'All squares are filled.',
-      buttons: [],
-      lineCount: 12,
-      locked: true,
-    })
+    expect(page.expandedHistoryResult()).toBe(1)
+    expect(page.expandedHistoryContent()).toEqual(
+      expect.objectContaining({
+        namedByExpandedHeader: true,
+        controlledByExpandedHeader: true,
+        headline: 'Draw',
+        card: { icon: null, score: '2 : 2', entrance: 'motion-safe' },
+        reason: 'All squares are filled.',
+        buttons: [],
+        lineCount: 12,
+        locked: true,
+      }),
+    )
     expect(page.square([1, 0])).toEqual({ initial: 'A', color: 'rgb(232, 115, 90)' })
     expect(page.line([0, 0], [0, 1])).toEqual({ color: 'rgb(232, 115, 90)' })
 
     await page.clickDot([0, 0])
-    expect(page.historyDetail()?.locked).toBe(true)
+    expect(page.expandedHistoryContent()?.locked).toBe(true)
     expect(page.dotsIn('selected')).toEqual([])
   })
 
-  it('scrolls smoothly to the board when a row is chosen, keeping focus on the row (HS-19)', async () => {
+  it('collapses the expanded result when its header is tapped, leaving none expanded (HS-28)', async () => {
+    const page = await twoResults()
+
+    await page.toggleHistoryResult(0)
+
+    expect(page.expandedHistoryResult()).toBeNull()
+    expect(page.expandedHistoryContent()).toBeNull()
+  })
+
+  it('scrolls the expanded header smoothly into view, keeping focus on it (HS-30)', async () => {
     const scrolls = watchHistoryScrolls()
     const page = await twoResults()
     expect(scrolls).toEqual([])
 
-    await page.chooseHistoryRow(1)
+    await page.toggleHistoryResult(1)
 
     expect(scrolls).toEqual(['smooth'])
-    expect(page.focusedHistoryRow()).toBe(1)
+    expect(page.focusedHistoryResult()).toBe(1)
   })
 
-  it('scrolls without animation when the device asks for reduced motion (HS-19)', async () => {
+  it('scrolls without animation when the device asks for reduced motion (HS-30)', async () => {
     stubReducedMotion()
     const scrolls = watchHistoryScrolls()
     const page = await twoResults()
 
-    await page.chooseHistoryRow(1)
+    await page.toggleHistoryResult(1)
 
     expect(scrolls).toEqual(['auto'])
+  })
+
+  it('scrolls nothing when a result collapses (HS-30)', async () => {
+    const scrolls = watchHistoryScrolls()
+    const page = await twoResults()
+
+    await page.toggleHistoryResult(0)
+
+    expect(scrolls).toEqual([])
+    expect(page.focusedHistoryResult()).toBe(0)
   })
 
   it('words a computer game for the person, as the game did (HS-17)', async () => {
@@ -580,7 +618,7 @@ describe('viewing a result', () => {
 
     await page.openHistory()
 
-    expect(page.historyDetail()).toEqual(
+    expect(page.expandedHistoryContent()).toEqual(
       expect.objectContaining({
         headline: 'Computer won',
         card: expect.objectContaining({ icon: 'robot' }),

@@ -227,17 +227,17 @@ const SCREEN_SETUP: Record<StoreScreen, Screen> = {
   },
   game: { theme: 'light', game: midGame },
   result: { theme: 'light', game: wonGame },
-  // the second result chosen, so History shows a board other than the one on the result shot
+  // the second result expanded, so History shows a board other than the one on the result shot
   history: {
     theme: 'light',
     history,
     prepare: async (page) => {
       await page.locator('[data-history-button]').click()
-      const row = page.locator('[data-history-choose]').nth(1)
-      await row.click()
-      await page.locator('[data-history-choose][aria-pressed="true"]').nth(0).waitFor()
-      await row.blur()
-      // choosing scrolls the board into view; back to the top, so the title shows too
+      const header = page.locator('[data-history-header]').nth(1)
+      await header.click()
+      await page.locator('li:nth-child(2) > [data-history-header][aria-expanded="true"]').waitFor()
+      await header.blur()
+      // expanding scrolls its header into view; back to the top, so the title shows too
       await page.locator('main').evaluate((main) => main.scrollTo(0, 0))
     },
   },
