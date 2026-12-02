@@ -409,12 +409,12 @@
     },
     {
       "file": "MobileHistory.dc.html",
-      "title": "H1 · Mobile History, board above the list",
+      "title": "H1 · Mobile History, newest result expanded",
       "page": "page-2",
       "x": 0,
       "y": 5300,
       "w": 390,
-      "h": 1130
+      "h": 1160
     },
     {
       "file": "DarkMobileHistory.dc.html",
@@ -423,15 +423,15 @@
       "x": 470,
       "y": 5300,
       "w": 390,
-      "h": 1130
+      "h": 1160
     },
     {
       "file": "DesktopHistory.dc.html",
-      "title": "H3 · History, list left, board and result right",
+      "title": "H3 · History, one column, result card beside the board",
       "x": 0,
       "y": 4900,
       "w": 1280,
-      "h": 800
+      "h": 860
     }
   ],
   "annotations": [

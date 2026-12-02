@@ -112,7 +112,7 @@ Nothing leaves the device: results live in the browser's or app's own storage, l
 
 ## Change: History as an accordion (2026-12-02)
 
-**Status**: agreed in a grilling session on 2026-12-02. Not implemented. Stories **HS-24..HS-34** replace the shipped HS-14, HS-15, HS-18, HS-19 and HS-20 in [requirements](../dots-and-boxes/requirements.md#hs-game-history); HS-16 and HS-17 keep their wording with "chosen" read as "expanded". Fold them into requirements when the change ships. Terms: **Expanded** in [GLOSSARY.md](../../GLOSSARY.md).
+**Status**: Shipped (#136). Agreed in a grilling session on 2026-12-02; HS-34 (the sticky top section) was added during implementation. Stories **HS-24..HS-34** replace the shipped HS-14, HS-15, HS-18, HS-19 and HS-20 and are folded into [requirements](../dots-and-boxes/requirements.md#hs-game-history), where HS-16 and HS-17 now say "expanded" instead of "chosen"; where they differ from this section, they win. Terms: **Expanded** in [GLOSSARY.md](../../GLOSSARY.md).
 
 ### Problem Statement
 
@@ -134,7 +134,7 @@ History becomes an accordion. Each result in the list is a header (today's row p
 8. **HS-31**: As a player, I want a chevron at the end of each header that points down when the result is collapsed and up when it is expanded, so that I know the header opens something.
 9. **HS-32**: As a player on any screen size, I want History as one column in the centred column, with the list uncapped and scrolling with the page and the expanded content never scrolling on its own, so that there is one scroll area; on a wide screen the result card sits beside the board inside the content, as today.
 10. **HS-33**: As a player using a keyboard or screen reader, I want each header to be a button that says whether its result is expanded and which content it controls, and the content to be a region named by its header, so that I can move through History without a mouse.
-11. **HS-34**: As a player scrolling through History, I want its top section (the title, the line under it and Back) to stay at the top of the screen on an opaque background, with a tapped result's header scrolled to just below it, so that I can always leave History and the header I tapped is never hidden.
+11. **HS-34**: As a player scrolling a long History, I want the title, the subtitle and Back to stay at the top of the screen, so that I can always see where I am and leave without scrolling back up.
 12. As a player who taps several headers quickly, I want the last tap to win, so that the result I tapped last is the one that ends up expanded (part of HS-27).
 13. As a player who leaves History with everything collapsed, I want the newest result expanded again when I come back, since which result was expanded is not saved (part of HS-25).
 14. As a player, I want the expanded header to keep the chosen style (accent border on the soft accent fill), so that the expanded result stands out in the list (part of HS-31).
@@ -146,8 +146,8 @@ History becomes an accordion. Each result in the list is a header (today's row p
 - **State**: the page holds the expanded result's id (newest on arrival, nothing saved) and, during a switch, the id waiting to expand. A tap while a switch runs replaces the waiting id (last tap wins); tapping the expanded header collapses it with nothing waiting.
 - **Animation, no library**: collapse the expanded content's height to 0 (about 200 ms), then expand the tapped one from 0 to its measured height (about 200 ms), then let it size itself again. Each step ends on `transitionend`, with a timer of the same length as a fallback so a missed event never strands the list. `grid-template-rows` transitions are not used: the Android floor is Chrome 88 (AR-21), which can't animate them. Reduced motion: no transition, the switch is instant. Transforms only, no `scale`/`translate` utilities (AR-21); the chevron turns 180° with `transform`.
 - **Scroll**: after the tapped result has expanded, its header is scrolled into view at the top of the screen's scroll area, smooth unless reduced motion. Collapsing (with nothing waiting) scrolls nothing. Focus stays on the header.
-- **Sticky top section** (HS-34): the title, the line under it and Back are `sticky` at the top of the screen's scroll area, on the paper background and above the boards, so nothing shows through; that area stays the only scroll area. Right before a header is scrolled to, its scroll margin is set to the top section's height plus a little room, so it lands just below the section.
 - **Layout**: one column at every width inside the existing centred column. The list loses its 448 px cap and its own scroll, so the screen's main area is the only scroll area. The board's "beside" widths shrink to the result card from 1024 px only (no list beside the board any more), and the centred column's width is recomputed from the largest board plus the result card. Inside the content the board is centred in the row at every width, and below 1024 px the result card under it spans the row's width.
+- **Sticky top section** (HS-34): the title, subtitle and Back stay at the top of the screen's scroll area (`sticky`), on the page's opaque background so the list passes under it unseen. HS-30's scroll lands the tapped header just below this section, not under it.
 - **Accessibility**: the header button has `aria-expanded` and `aria-controls` pointing at its content; the content is a `region` with `aria-labelledby` pointing at its header. `aria-pressed` goes. The expanded header keeps today's chosen style.
 - **Icon**: a new inline icon component for Material Symbols Rounded "expand_more", like the other icons. Decorative (`aria-hidden`); the button's state is given by `aria-expanded`.
 - **No new strings**: the header's accessible name is the row's text as today.
@@ -169,4 +169,4 @@ History becomes an accordion. Each result in the list is a header (today's row p
 
 ### Further Notes
 
-- At the end, rewrite HS-14, HS-15, HS-18, HS-19 and HS-20 in requirements with HS-24..HS-34, update the History boards H1–H3 in `design.md` and the design canvas (local and remote), and regenerate the store images (History's shot: five results seeded; the expanded one replaces "the second one chosen", LG-19).
+- At the end, rewrite HS-14, HS-15, HS-18, HS-19 and HS-20 in requirements with HS-24..HS-33, update the History boards H1–H3 in `design.md` and the design canvas (local and remote), and regenerate the store images (History's shot: five results seeded; the expanded one replaces "the second one chosen", LG-19).
