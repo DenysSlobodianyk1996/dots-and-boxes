@@ -632,6 +632,16 @@ export class GamePage {
     return index === -1 ? null : index
   }
 
+  // what each History header's aria-controls points at, top result first: 'content' for rendered
+  // content, 'missing' for an id nothing on the page has, null when it has none (HS-33)
+  historyHeaderControls() {
+    return this.historyHeaders.map((header) => {
+      const id = header.attributes('aria-controls')
+      if (!id) return null
+      return document.getElementById(id) ? 'content' : 'missing'
+    })
+  }
+
   // taps a result's header, top result 0, focusing it first as a click or a key does: expands the
   // result, or collapses it when it is the expanded one (HS-24, HS-28)
   async toggleHistoryResult(index: number) {

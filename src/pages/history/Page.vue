@@ -44,8 +44,8 @@
       <!-- uncapped, scrolling with the page (HS-32) -->
       <ul v-else ref="list" data-history-list class="flex w-full flex-col gap-2">
         <li v-for="(entry, index) in results" :key="entry.id" class="flex flex-col">
-          <!-- the header: a button that says whether its result is expanded and which content it
-               controls (HS-33); the expanded one keeps the accent style. scroll-mt keeps a little
+          <!-- the header: a button that says whether its result is expanded and, while that content
+               is rendered, which content it controls (HS-33); the expanded one keeps the accent style. scroll-mt keeps a little
                room above it when it's scrolled to (HS-30) -->
           <button
             :id="headerId(index)"
@@ -59,7 +59,7 @@
                 : 'border-border bg-surface hover:bg-surface-strong'
             "
             :aria-expanded="entry.id === expandedId"
-            :aria-controls="contentId(index)"
+            :aria-controls="entry.id === expandedId ? contentId(index) : undefined"
             @click="toggle(entry.id)"
           >
             <HistoryRow :entry class="min-w-0 flex-1" />
@@ -157,15 +157,19 @@ const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)')
 
 // tapping the expanded header collapses it, leaving none expanded and nothing waiting (HS-28);
 // tapping another collapses the expanded one, then expands the tapped one (HS-24, HS-26, HS-27).
-// During a switch a tap only replaces what waits to expand: the last tap wins
+// While a result collapses, any tap, its own header's too (its chevron already points down), only
+// replaces what waits to expand: the last tap wins (HS-27)
 function toggle(id: string) {
+  if (collapsing.value) {
+    waitingId.value = id
+    return
+  }
   if (id === expandedId.value) {
     waitingId.value = undefined
-    if (!collapsing.value) collapse()
+    collapse()
     return
   }
   waitingId.value = id
-  if (collapsing.value) return
   if (expandedId.value === undefined) expandWaiting()
   else collapse()
 }
@@ -268,12 +272,23 @@ async function expandWaiting() {
   await nextTick()
   if (step !== stepCount) return
   const el = contents.get(id)
-  startStep(el, 0, el?.scrollHeight ?? 0, () => {
+  grow(el, 0, () => {
     release(el)
     releaseList()
     headers
       .get(id)
       ?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' })
+  })
+}
+
+// animates the content from its height to its full height; should the content resize during the
+// step (the board sizing itself), it carries on to the new height rather than snap to it when it
+// is released
+function grow(el: HTMLElement | undefined, from: number, end: () => void) {
+  const to = el?.scrollHeight ?? 0
+  startStep(el, from, to, () => {
+    if (el && !reduceMotion() && el.scrollHeight !== to) grow(el, el.offsetHeight, end)
+    else end()
   })
 }
 </script>

@@ -554,6 +554,18 @@ describe('viewing a result', () => {
     expect(page.expandedHistoryContent()).toBeNull()
   })
 
+  it("points only the expanded header's aria-controls at its content, as only that content is rendered (HS-33)", async () => {
+    stubReducedMotion()
+    const page = await twoResults()
+    expect(page.historyHeaderControls()).toEqual(['content', null])
+
+    await page.toggleHistoryResult(1)
+    expect(page.historyHeaderControls()).toEqual([null, 'content'])
+
+    await page.toggleHistoryResult(1)
+    expect(page.historyHeaderControls()).toEqual([null, null])
+  })
+
   it('switches instantly and scrolls without animation when the device asks for reduced motion (HS-29, HS-30)', async () => {
     stubReducedMotion()
     const scrolls = watchHistoryScrolls()
@@ -693,17 +705,32 @@ describe('switching results with motion (HS-27, HS-30)', () => {
     expect(scrolls).toEqual(['smooth'])
   })
 
-  it('leaves none expanded when the collapsing header is tapped mid-switch (HS-27, HS-28)', async () => {
+  it('expands the collapsing result again when its header is tapped mid-switch, the last tap winning (HS-27)', async () => {
     const scrolls = watchHistoryScrolls()
     const page = await threeResults()
 
     await page.toggleHistoryResult(1)
     await page.toggleHistoryResult(0)
     await page.finishHistoryStep()
+    expect(page.expandedHistoryResult()).toBe(0)
+
+    await page.finishHistoryStep()
+    expect(page.expandedHistoryResult()).toBe(0)
+    expect(page.expandedHistoryContent()?.headline).not.toBeNull()
+    expect(scrolls).toEqual(['smooth'])
+  })
+
+  it('expands the collapsing result again when its header is tapped a second time (HS-27, HS-28)', async () => {
+    const scrolls = watchHistoryScrolls()
+    const page = await threeResults()
+
+    await page.toggleHistoryResult(0)
+    await page.toggleHistoryResult(0)
+    await page.finishHistoryStep()
     await page.finishHistoryStep()
 
-    expect(page.expandedHistoryResult()).toBeNull()
-    expect(scrolls).toEqual([])
+    expect(page.expandedHistoryResult()).toBe(0)
+    expect(scrolls).toEqual(['smooth'])
   })
 
   it('leaves none expanded when the expanding header is tapped mid-switch (HS-27, HS-28)', async () => {
