@@ -109,3 +109,62 @@ Nothing leaves the device: results live in the browser's or app's own storage, l
 
 - At the end of this scope, sync the design canvas (local boards in `docs/dots-and-boxes/design-canvas/` and the remote canvas) with the History screen and the new header button on Welcome and Settings. Then run `npm run store:screenshots`, since Welcome's and Settings' headers change in their shots and History gets its own shot after the result (seeded with five results, the second one chosen; LG-19), and review and commit the images.
 - After it ships, delete the `prototype/game-history` branch (see Prototype above).
+
+## Change: History as an accordion (2026-12-02)
+
+**Status**: agreed in a grilling session on 2026-12-02. Not implemented. Stories **HS-24..HS-33** replace the shipped HS-14, HS-15, HS-18, HS-19 and HS-20 in [requirements](../dots-and-boxes/requirements.md#hs-game-history); HS-16 and HS-17 keep their wording with "chosen" read as "expanded". Fold them into requirements when the change ships. Terms: **Expanded** in [GLOSSARY.md](../../GLOSSARY.md).
+
+### Problem Statement
+
+History shows one board in a detail area that is apart from the list: above it on a phone, to its right on a wide screen. On a phone the player picks a row low in the list and the page jumps back up to a board far from the row they tapped; the list itself is boxed into 448 px and scrolls inside the page, so there are two scroll areas on one small screen. Which board belongs to which row is only told by a highlight.
+
+### Solution
+
+History becomes an accordion. Each result in the list is a header (today's row plus a chevron); below a header sits that result's content, the read-only board and result card exactly as the detail shows them today. One result at a time is **expanded**: the newest on arrival. Tapping another header collapses the expanded one, then expands the tapped one and scrolls its header to the top. Tapping the expanded header collapses it, leaving none expanded. The list is one column at every width, has no height cap, and scrolls with the page.
+
+### User Stories
+
+1. **HS-24**: As a player, I want each result in History to be a header that I tap to expand its final board and result card right below it, so that the board sits next to the result it belongs to.
+2. **HS-25**: As a player, I want the newest result expanded every time History opens, so that I see a board straight away.
+3. **HS-26**: As a player, I want only one result expanded at a time, so that the list stays short enough to scan.
+4. **HS-27**: As a player, I want tapping another header to collapse the expanded result first and then expand the tapped one, so that I can follow what changed.
+5. **HS-28**: As a player, I want tapping the expanded result's header to collapse it, leaving none expanded, so that I can fold the list away and scan all results.
+6. **HS-29**: As a player whose device asks for reduced motion, I want results to collapse and expand instantly, so that nothing slides on screen.
+7. **HS-30**: As a player, I want the tapped result's header scrolled to the top of the screen once it has expanded (smoothly unless the device asks for reduced motion), with focus left on the header, so that its board is in view even after the result above it collapsed.
+8. **HS-31**: As a player, I want a chevron at the end of each header that points down when the result is collapsed and up when it is expanded, so that I know the header opens something.
+9. **HS-32**: As a player on any screen size, I want History as one column in the centred column, with the list uncapped and scrolling with the page and the expanded content never scrolling on its own, so that there is one scroll area; on a wide screen the result card sits beside the board inside the content, as today.
+10. **HS-33**: As a player using a keyboard or screen reader, I want each header to be a button that says whether its result is expanded and which content it controls, and the content to be a region named by its header, so that I can move through History without a mouse.
+11. As a player who taps several headers quickly, I want the last tap to win, so that the result I tapped last is the one that ends up expanded (part of HS-27).
+12. As a player who leaves History with everything collapsed, I want the newest result expanded again when I come back, since which result was expanded is not saved (part of HS-25).
+13. As a player, I want the expanded header to keep the chosen style (accent border on the soft accent fill), so that the expanded result stands out in the list (part of HS-31).
+14. As a player, I want History to stay in all six languages and both themes (HS-21, HS-22 unchanged), so that the change adds no untranslated text.
+
+### Implementation Decisions
+
+- **Page**: the History page drops its separate detail area and its two-column layout. The list holds one item per result: a header button (the existing row component plus a chevron) and, below it, the content. The content is the same locked game board and read-only result panel the detail shows today, laid out as today (result card under the board, beside it from 1024 px). Only the expanded result renders its content, so twenty boards are never mounted.
+- **State**: the page holds the expanded result's id (newest on arrival, nothing saved) and, during a switch, the id waiting to expand. A tap while a switch runs replaces the waiting id (last tap wins); tapping the expanded header collapses it with nothing waiting.
+- **Animation, no library**: collapse the expanded content's height to 0 (about 200 ms), then expand the tapped one from 0 to its measured height (about 200 ms), then let it size itself again. Each step ends on `transitionend`, with a timer of the same length as a fallback so a missed event never strands the list. `grid-template-rows` transitions are not used: the Android floor is Chrome 88 (AR-21), which can't animate them. Reduced motion: no transition, the switch is instant. Transforms only, no `scale`/`translate` utilities (AR-21); the chevron turns 180° with `transform`.
+- **Scroll**: after the tapped result has expanded, its header is scrolled into view at the top of the screen's scroll area, smooth unless reduced motion. Collapsing (with nothing waiting) scrolls nothing. Focus stays on the header.
+- **Layout**: one column at every width inside the existing centred column. The list loses its 448 px cap and its own scroll, so the screen's main area is the only scroll area. The board's "beside" widths shrink to the result card from 1024 px only (no list beside the board any more), and the centred column's width is recomputed from the largest board plus the result card.
+- **Accessibility**: the header button has `aria-expanded` and `aria-controls` pointing at its content; the content is a `region` with `aria-labelledby` pointing at its header. `aria-pressed` goes. The expanded header keeps today's chosen style.
+- **Icon**: a new inline icon component for Material Symbols Rounded "expand_more", like the other icons. Decorative (`aria-hidden`); the button's state is given by `aria-expanded`.
+- **No new strings**: the header's accessible name is the row's text as today.
+
+### Testing Decisions
+
+- One seam, the existing one: the whole app through `mountGamePage`, driven by the page driver, which stays the only place that knows History's DOM. Its "choose a row" / "which row is chosen" helpers become "toggle a result" / "which result is expanded" (by `aria-expanded`), plus a reader for the expanded content (board and result card) and for the region's name.
+- Specs run with reduced motion where they only check which result is expanded, so the switch is instant. The collapse-then-expand order and last-tap-wins run without reduced motion under faked `setTimeout`/`clearTimeout` (the timer fallback drives each step; jsdom fires no `transitionend`), checking after each step which result is expanded.
+- The existing scroll watcher records scrolls of the expanded header instead of the detail: one scroll after a switch, its behavior smooth or auto by reduced motion; none after a collapse.
+- Cases: newest expanded on arrival and again after leaving and coming back (HS-25); tapping another header collapses then expands (HS-26, HS-27); tapping the expanded header leaves none expanded (HS-28); reduced motion switches instantly (HS-29); the scroll after expanding (HS-30); `aria-expanded`, `aria-controls` and the region's name (HS-33); the expanded content still shows the locked board and read-only result card without Rematch or Settings (HS-16, HS-17).
+- Not checkable in jsdom: the height animation itself, the chevron turn, the one-column layout and the absence of a nested scroll (HS-31, HS-32). Check by eye at 320 × 568, 360 × 640 and a desktop width, in both themes, in German, and on an Android build (Chrome 88 floor).
+- Prior art: the existing History spec and its scroll watcher, the reduced-motion toggles in the page driver, the computer-turn specs' faked timers.
+
+### Out of Scope
+
+- Several results expanded at once, or remembering which result was expanded.
+- Any change to what a header shows (HS-12, HS-13) or to the result card.
+- Swipe gestures, keyboard arrow-key navigation between headers.
+
+### Further Notes
+
+- At the end, rewrite HS-14, HS-15, HS-18, HS-19 and HS-20 in requirements with HS-24..HS-33, update the History boards H1–H3 in `design.md` and the design canvas (local and remote), and regenerate the store images (History's shot: five results seeded; the expanded one replaces "the second one chosen", LG-19).

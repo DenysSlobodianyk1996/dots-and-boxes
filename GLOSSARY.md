@@ -102,8 +102,12 @@ A game that ended (completed or stopped, with at least one line), saved on the d
 _Avoid_: record, log entry, match
 
 **History**:
-The screen listing the saved results, newest first, with the chosen result's final board (read-only) and result card. Opened from the history button in the header on Welcome and Settings.
+The screen listing the saved results, newest first. One result at a time can be expanded to show its final board (read-only) and result card; the newest is expanded on arrival. Opened from the history button in the header on Welcome and Settings.
 _Avoid_: archive, past games, statistics
+
+**Expanded** (result in History):
+The one result whose final board and result card are showing. Expanding another collapses it first; collapsing it leaves none expanded.
+_Avoid_: chosen, selected, open
 
 ## App
 
