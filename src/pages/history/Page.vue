@@ -1,5 +1,5 @@
 <template>
-  <!-- History (HS-8..HS-13, HS-24..HS-33): the saved results, newest first, as an accordion. Each
+  <!-- History (HS-8..HS-13, HS-24..HS-34): the saved results, newest first, as an accordion. Each
        result is a header (its row and a chevron); the expanded one shows its final board and
        result right below it. One column at every width (HS-32), in a centred column just wide
        enough for the largest board and the result panel side by side, so the list isn't pushed
@@ -11,8 +11,14 @@
       :style="{ maxWidth: `${HISTORY_MAX_WIDTH}px` }"
     >
       <!-- the title, with how many results are kept under it (HS-3), and Back with its arrow: on
-           the right below md, right after the title from md (768 px) (HS-9) -->
-      <div class="flex items-center justify-between gap-4 md:justify-start">
+           the right below md, right after the title from md (768 px) (HS-9). It stays at the top
+           of the screen's scroll area as the list scrolls, opaque and above the boards (HS-34);
+           <main>'s top padding would leave a gap above it where the list shows through, so it
+           sticks at -top-2 and fills that padding with -mt-2 and its own pt-2 -->
+      <div
+        ref="top"
+        class="sticky -top-2 z-10 -mt-2 flex items-center justify-between gap-4 bg-paper py-2 md:justify-start"
+      >
         <div class="min-w-0">
           <!-- takes focus when History opens, as Welcome's and Settings' headings do (WL-11) -->
           <h1
@@ -45,14 +51,14 @@
       <ul v-else ref="list" data-history-list class="flex w-full flex-col gap-2">
         <li v-for="(entry, index) in results" :key="entry.id" class="flex flex-col">
           <!-- the header: a button that says whether its result is expanded and, while that content
-               is rendered, which content it controls (HS-33); the expanded one keeps the accent style. scroll-mt keeps a little
-               room above it when it's scrolled to (HS-30) -->
+               is rendered, which content it controls (HS-33); the expanded one keeps the accent
+               style -->
           <button
             :id="headerId(index)"
             :ref="(el) => setHeader(entry.id, el)"
             data-history-header
             type="button"
-            class="flex w-full cursor-pointer scroll-mt-2 items-center gap-2 rounded-xl border px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+            class="flex w-full cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
             :class="
               entry.id === expandedId
                 ? 'border-accent bg-accent-soft'
@@ -275,10 +281,19 @@ async function expandWaiting() {
   grow(el, 0, () => {
     release(el)
     releaseList()
-    headers
-      .get(id)
-      ?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' })
+    scrollToHeader(id)
   })
+}
+
+// scrolls a header to just below the sticky top section (HS-30, HS-34): its scroll margin is the
+// section's height, measured now as it wraps differently by width and language, plus a little room
+const SCROLL_ROOM = 8
+const top = useTemplateRef('top')
+function scrollToHeader(id: string) {
+  const header = headers.get(id)
+  if (!header) return
+  header.style.scrollMarginTop = `${(top.value?.offsetHeight ?? 0) + SCROLL_ROOM}px`
+  header.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' })
 }
 
 // animates the content from its height to its full height; should the content resize during the
