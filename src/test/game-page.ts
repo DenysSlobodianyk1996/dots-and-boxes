@@ -642,6 +642,13 @@ export class GamePage {
     await flushPromises()
   }
 
+  // lets History's running collapse or expand step end (HS-27). Needs faked setTimeout: jsdom
+  // fires no transitionend, so the step's fallback timer ends it
+  async finishHistoryStep() {
+    vi.runOnlyPendingTimers()
+    await flushPromises()
+  }
+
   // the index of the focused History header, or null when focus is elsewhere (HS-30)
   focusedHistoryResult() {
     const index = this.historyHeaders.findIndex(

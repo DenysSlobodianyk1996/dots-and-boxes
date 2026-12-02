@@ -506,6 +506,7 @@ describe('viewing a result', () => {
   })
 
   it('expands the newest result again after leaving History with none expanded (HS-25)', async () => {
+    stubReducedMotion()
     const page = await twoResults()
     await page.toggleHistoryResult(0)
     expect(page.expandedHistoryResult()).toBeNull()
@@ -517,6 +518,7 @@ describe('viewing a result', () => {
   })
 
   it("expands a tapped result's board and result and collapses the other; its board ignores clicks (HS-16, HS-17, HS-24, HS-26)", async () => {
+    stubReducedMotion()
     const page = await twoResults()
 
     await page.toggleHistoryResult(1)
@@ -543,6 +545,7 @@ describe('viewing a result', () => {
   })
 
   it('collapses the expanded result when its header is tapped, leaving none expanded (HS-28)', async () => {
+    stubReducedMotion()
     const page = await twoResults()
 
     await page.toggleHistoryResult(0)
@@ -551,35 +554,16 @@ describe('viewing a result', () => {
     expect(page.expandedHistoryContent()).toBeNull()
   })
 
-  it('scrolls the expanded header smoothly into view, keeping focus on it (HS-30)', async () => {
-    const scrolls = watchHistoryScrolls()
-    const page = await twoResults()
-    expect(scrolls).toEqual([])
-
-    await page.toggleHistoryResult(1)
-
-    expect(scrolls).toEqual(['smooth'])
-    expect(page.focusedHistoryResult()).toBe(1)
-  })
-
-  it('scrolls without animation when the device asks for reduced motion (HS-30)', async () => {
+  it('switches instantly and scrolls without animation when the device asks for reduced motion (HS-29, HS-30)', async () => {
     stubReducedMotion()
     const scrolls = watchHistoryScrolls()
     const page = await twoResults()
 
     await page.toggleHistoryResult(1)
 
+    expect(page.expandedHistoryResult()).toBe(1)
     expect(scrolls).toEqual(['auto'])
-  })
-
-  it('scrolls nothing when a result collapses (HS-30)', async () => {
-    const scrolls = watchHistoryScrolls()
-    const page = await twoResults()
-
-    await page.toggleHistoryResult(0)
-
-    expect(scrolls).toEqual([])
-    expect(page.focusedHistoryResult()).toBe(0)
+    expect(page.focusedHistoryResult()).toBe(1)
   })
 
   it('words a computer game for the person, as the game did (HS-17)', async () => {
@@ -625,5 +609,115 @@ describe('viewing a result', () => {
         buttons: [],
       }),
     )
+  })
+})
+
+describe('switching results with motion (HS-27, HS-30)', () => {
+  // three results, newest first: 0 and 1 are stopped games, 2 the drawn 2x2 game; the steps'
+  // fallback timers are faked, as jsdom fires no transitionend
+  async function threeResults() {
+    const page = await startGame()
+    await page.drawLines(FULL_GAME_DRAW)
+    await page.rematch()
+    await page.drawLines(BOHDAN_OWNS_ONE)
+    await page.stopGame()
+    await page.rematch()
+    await page.drawLine([0, 0], [0, 1])
+    await page.stopGame()
+    await page.openSettings()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    await page.openHistory()
+    return page
+  }
+
+  it('collapses the expanded result, then expands the tapped one, then scrolls its header smoothly into view (HS-27, HS-30)', async () => {
+    const scrolls = watchHistoryScrolls()
+    const page = await threeResults()
+
+    await page.toggleHistoryResult(2)
+    expect(page.expandedHistoryResult()).toBe(0)
+
+    await page.finishHistoryStep()
+    expect(page.expandedHistoryResult()).toBe(2)
+    expect(page.expandedHistoryContent()?.headline).toBe('Draw')
+    expect(scrolls).toEqual([])
+
+    await page.finishHistoryStep()
+    expect(page.expandedHistoryResult()).toBe(2)
+    expect(scrolls).toEqual(['smooth'])
+    expect(page.focusedHistoryResult()).toBe(2)
+  })
+
+  it('collapses the expanded result when its header is tapped, scrolling nothing (HS-27, HS-28, HS-30)', async () => {
+    const scrolls = watchHistoryScrolls()
+    const page = await threeResults()
+
+    await page.toggleHistoryResult(0)
+    expect(page.expandedHistoryResult()).toBe(0)
+
+    await page.finishHistoryStep()
+    expect(page.expandedHistoryResult()).toBeNull()
+    expect(page.expandedHistoryContent()).toBeNull()
+    expect(scrolls).toEqual([])
+    expect(page.focusedHistoryResult()).toBe(0)
+  })
+
+  it('expands the result tapped last during a collapse (HS-27)', async () => {
+    const scrolls = watchHistoryScrolls()
+    const page = await threeResults()
+
+    await page.toggleHistoryResult(1)
+    await page.toggleHistoryResult(2)
+    await page.finishHistoryStep()
+    expect(page.expandedHistoryResult()).toBe(2)
+
+    await page.finishHistoryStep()
+    expect(page.expandedHistoryResult()).toBe(2)
+    expect(scrolls).toEqual(['smooth'])
+  })
+
+  it('collapses the expanding result and expands the one tapped during its expand (HS-27)', async () => {
+    const scrolls = watchHistoryScrolls()
+    const page = await threeResults()
+    await page.toggleHistoryResult(1)
+    await page.finishHistoryStep()
+    expect(page.expandedHistoryResult()).toBe(1)
+
+    await page.toggleHistoryResult(2)
+    expect(page.expandedHistoryResult()).toBe(1)
+    await page.finishHistoryStep()
+    expect(page.expandedHistoryResult()).toBe(2)
+    await page.finishHistoryStep()
+
+    expect(page.expandedHistoryResult()).toBe(2)
+    expect(scrolls).toEqual(['smooth'])
+  })
+
+  it('leaves none expanded when the collapsing header is tapped mid-switch (HS-27, HS-28)', async () => {
+    const scrolls = watchHistoryScrolls()
+    const page = await threeResults()
+
+    await page.toggleHistoryResult(1)
+    await page.toggleHistoryResult(0)
+    await page.finishHistoryStep()
+    await page.finishHistoryStep()
+
+    expect(page.expandedHistoryResult()).toBeNull()
+    expect(scrolls).toEqual([])
+  })
+
+  it('leaves none expanded when the expanding header is tapped mid-switch (HS-27, HS-28)', async () => {
+    const scrolls = watchHistoryScrolls()
+    const page = await threeResults()
+    await page.toggleHistoryResult(1)
+    await page.finishHistoryStep()
+
+    await page.toggleHistoryResult(1)
+    expect(page.expandedHistoryResult()).toBe(1)
+    await page.finishHistoryStep()
+    await page.finishHistoryStep()
+
+    expect(page.expandedHistoryResult()).toBeNull()
+    expect(scrolls).toEqual([])
   })
 })
