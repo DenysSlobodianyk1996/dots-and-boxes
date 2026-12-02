@@ -1,10 +1,9 @@
 <template>
-  <!-- History (HS-8..HS-20): the saved results, newest first, and the chosen one's final board and
-       result. Phones: the detail above the list; from sm (where the game screen puts its side
-       panel beside the board) the list on the left and the detail to its right, taking the rest
-       of the width, so the list stays put whatever the board's size (HS-18). On a wide screen it all
-       sits in a centred column just wide enough for the list, the largest board and the result
-       panel side by side, so the list isn't pushed against the far left edge -->
+  <!-- History (HS-8..HS-13, HS-24..HS-34): the saved results, newest first, as an accordion. Each
+       result is a header (its row and a chevron); the expanded one shows its final board and
+       result right below it. One column at every width (HS-32), in a centred column just wide
+       enough for the largest board and the result panel side by side, so the list isn't pushed
+       against the far left edge; the screen's main area is the only scroll area -->
   <AppScreen>
     <div
       data-history-screen
@@ -12,8 +11,14 @@
       :style="{ maxWidth: `${HISTORY_MAX_WIDTH}px` }"
     >
       <!-- the title, with how many results are kept under it (HS-3), and Back with its arrow: on
-           the right below md, right after the title from md (768 px) (HS-9) -->
-      <div class="flex items-center justify-between gap-4 md:justify-start">
+           the right below md, right after the title from md (768 px) (HS-9). It stays at the top
+           of the screen's scroll area as the list scrolls, opaque and above the boards (HS-34);
+           <main>'s top padding would leave a gap above it where the list shows through, so it
+           sticks at -top-2 and fills that padding with -mt-2 and its own pt-2 -->
+      <div
+        ref="top"
+        class="sticky -top-2 z-10 -mt-2 flex items-center justify-between gap-4 bg-paper py-2 md:justify-start"
+      >
         <div class="min-w-0">
           <!-- takes focus when History opens, as Welcome's and Settings' headings do (WL-11) -->
           <h1
@@ -42,56 +47,70 @@
       <p v-if="results.length === 0" data-history-empty class="text-center text-muted">
         {{ t('history.empty') }}
       </p>
-      <div v-else class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
-        <!-- the chosen result: the locked board, then (lg: beside it) the read-only result panel
-             (HS-16, HS-17), centred in the room the largest board would take. scroll-mt keeps a
-             little room above it when it's scrolled to -->
-        <div
-          v-if="selected"
-          ref="detail"
-          data-history-detail
-          class="flex min-w-0 scroll-mt-2 flex-col gap-4 sm:flex-1 lg:flex-row lg:items-start lg:justify-center lg:gap-6"
-        >
-          <GameBoard :dots-and-boxes-game="selected.game" :beside="BESIDE_BOARD" locked />
-          <GameResult
-            :key="selected.id"
-            :dots-and-boxes-game="selected.game"
-            read-only
-            class="sm:max-w-md sm:min-w-53 lg:w-53 lg:shrink-0"
-          />
-        </div>
-
-        <!-- capped at 448 px and scrolling inside itself, so the board and the list fit together
-             (HS-14); each row a button that says whether it's the chosen one (HS-20). First from
-             sm, though it follows the detail in the page (HS-18) -->
-        <ul
-          data-history-list
-          class="flex max-h-112 w-full flex-col gap-2 overflow-y-auto overscroll-contain rounded-xl p-0.5 sm:order-first sm:w-80 sm:shrink-0"
-        >
-          <li v-for="entry in results" :key="entry.id">
-            <button
-              data-history-choose
-              type="button"
-              class="w-full cursor-pointer rounded-xl border px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
-              :class="
-                entry.id === selectedId
-                  ? 'border-accent bg-accent-soft'
-                  : 'border-border bg-surface hover:bg-surface-strong'
+      <!-- uncapped, scrolling with the page (HS-32) -->
+      <ul v-else ref="list" data-history-list class="flex w-full flex-col gap-2">
+        <li v-for="(entry, index) in results" :key="entry.id" class="flex flex-col">
+          <!-- the header: a button that says whether its result is expanded and, while that content
+               is rendered, which content it controls (HS-33); the expanded one keeps the accent
+               style -->
+          <button
+            :id="headerId(index)"
+            :ref="(el) => setHeader(entry.id, el)"
+            data-history-header
+            type="button"
+            class="flex w-full cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+            :class="
+              entry.id === expandedId
+                ? 'border-accent bg-accent-soft'
+                : 'border-border bg-surface hover:bg-surface-strong'
+            "
+            :aria-expanded="entry.id === expandedId"
+            :aria-controls="entry.id === expandedId ? contentId(index) : undefined"
+            @click="toggle(entry.id)"
+          >
+            <HistoryRow :entry class="min-w-0 flex-1" />
+            <!-- down when collapsed, up when expanded, turned with transform as the content's height
+                 changes, so it turns down as soon as its result starts collapsing (HS-27, HS-31,
+                 AR-21) -->
+            <ExpandMoreIcon
+              data-history-chevron
+              class="shrink-0 text-ink-soft motion-safe:transition-transform motion-safe:duration-200"
+              :style="
+                entry.id === expandedId && !collapsing ? { transform: 'rotate(180deg)' } : undefined
               "
-              :aria-pressed="entry.id === selectedId"
-              @click="choose(entry.id)"
+            />
+          </button>
+          <!-- the expanded result only, so twenty boards are never mounted: the locked board, then
+               (lg: beside it) the read-only result panel (HS-16, HS-17, HS-24), a region named by
+               its header (HS-33). Its height is what animates (HS-27), so the space above the board
+               is padding inside it, not a gap that would jump when it unmounts -->
+          <div
+            v-if="entry.id === expandedId"
+            :id="contentId(index)"
+            :ref="(el) => setContent(entry.id, el)"
+            role="region"
+            :aria-labelledby="headerId(index)"
+            @transitionend="onTransitionEnd"
+          >
+            <div
+              class="flex min-w-0 flex-col gap-4 pt-3 lg:flex-row lg:items-start lg:justify-center lg:gap-6"
             >
-              <HistoryRow :entry />
-            </button>
-          </li>
-        </ul>
-      </div>
+              <!-- the board centred in the row at every width (it puts itself at the start from
+                   sm, as on the game screen); below lg the result card under it spans the row -->
+              <div class="flex min-w-0 justify-center">
+                <GameBoard :dots-and-boxes-game="entry.game" :beside="BESIDE_BOARD" locked />
+              </div>
+              <GameResult :dots-and-boxes-game="entry.game" read-only class="lg:w-53 lg:shrink-0" />
+            </div>
+          </div>
+        </li>
+      </ul>
     </div>
   </AppScreen>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { nextTick, onBeforeUnmount, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import GameBoard, { type BesideBoard } from '@/pages/dots-and-boxes/game/GameBoard.vue'
 import GameResult from '@/pages/dots-and-boxes/game/GameResult.vue'
@@ -100,38 +119,191 @@ import { GameHistory, MAX_RESULTS } from '@/services'
 import AppScreen from '@/shared/components/AppScreen.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
 import ArrowBackIcon from '@/shared/icons/ArrowBackIcon.vue'
+import ExpandMoreIcon from '@/shared/icons/ExpandMoreIcon.vue'
 import { BOARD_MAX_CELL, BOARD_PADDING, MAX_SIZE } from '@/static'
 import HistoryRow from './HistoryRow.vue'
 
-// beside the board, gaps included: from sm the list (w-80) and gap-6; from lg the result panel
-// (w-53) and its gap-6 as well
-const LIST_WITH_GAP = 320 + 24
+// beside the board, gap included: from lg the result panel (w-53) and its gap-6; nothing else,
+// since the list sits above and below it (HS-32)
 const RESULT_WITH_GAP = 212 + 24
-const BESIDE_BOARD: BesideBoard[] = [
-  { query: '(min-width: 40rem)', width: LIST_WITH_GAP },
-  { query: '(min-width: 64rem)', width: LIST_WITH_GAP + RESULT_WITH_GAP },
-]
-// the list, the largest board at full size (1 px border on each side) and the result panel side
-// by side: History's widest layout, and so the width of its centred column (1094 px)
-const HISTORY_MAX_WIDTH =
-  LIST_WITH_GAP + MAX_SIZE * BOARD_MAX_CELL + BOARD_PADDING * 2 + 2 + RESULT_WITH_GAP
+const BESIDE_BOARD: BesideBoard[] = [{ query: '(min-width: 64rem)', width: RESULT_WITH_GAP }]
+// the largest board at full size (1 px border on each side) and the result panel side by side:
+// History's widest content, and so the width of its centred column (750 px)
+const HISTORY_MAX_WIDTH = MAX_SIZE * BOARD_MAX_CELL + BOARD_PADDING * 2 + 2 + RESULT_WITH_GAP
 
 const { t } = useI18n()
 
 // read once: nothing ends while History is open
 const results = GameHistory.results()
 
-// the newest result is chosen on open (HS-15)
-const selectedId = ref(results[0]?.id)
-const selected = computed(() => results.find((entry) => entry.id === selectedId.value))
+// the DOM ids tying each header to its content (HS-33); by position, as saved ids may hold any text
+const headerId = (index: number) => `history-header-${index}`
+const contentId = (index: number) => `history-content-${index}`
 
-const detail = useTemplateRef<HTMLElement>('detail')
+// the expanded result: the newest every time History opens, nothing saved (HS-25); and, during a
+// switch, the one waiting to expand, which a later tap replaces (HS-27). The expanded result's
+// content stays mounted while it collapses, so it stays the expanded one until the collapse ends
+const expandedId = ref(results[0]?.id)
+const waitingId = ref<string>()
+// whether the expanded result's content is collapsing, which turns its chevron down already
+const collapsing = ref(false)
 
-// choosing a row shows its result and brings the board into view, smoothly unless the device
-// asks for reduced motion; focus stays on the row (HS-19)
-function choose(id: string) {
-  selectedId.value = id
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  detail.value?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+const headers = new Map<string, HTMLElement>()
+function setHeader(id: string, el: unknown) {
+  if (el instanceof HTMLElement) headers.set(id, el)
+  else headers.delete(id)
+}
+const contents = new Map<string, HTMLElement>()
+function setContent(id: string, el: unknown) {
+  if (el instanceof HTMLElement) contents.set(id, el)
+  else contents.delete(id)
+}
+
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// tapping the expanded header collapses it, leaving none expanded and nothing waiting (HS-28);
+// tapping another collapses the expanded one, then expands the tapped one (HS-24, HS-26, HS-27).
+// While a result collapses, any tap, its own header's too (its chevron already points down), only
+// replaces what waits to expand: the last tap wins (HS-27)
+function toggle(id: string) {
+  if (collapsing.value) {
+    waitingId.value = id
+    return
+  }
+  if (id === expandedId.value) {
+    waitingId.value = undefined
+    collapse()
+    return
+  }
+  waitingId.value = id
+  if (expandedId.value === undefined) expandWaiting()
+  else collapse()
+}
+
+// ---- the height animation (HS-27, HS-29) ----
+// Each step animates the content's height for STEP_MS; no grid-template-rows, which Chrome 88
+// can't animate (AR-21). A step ends on transitionend, or on a fallback timer a little longer than
+// the transition, so a missed event never strands the list. With reduced motion nothing animates
+// and each step ends at once. A new step drops the one running.
+const STEP_MS = 200
+const FALLBACK_MS = STEP_MS + 50
+let stepEnd: (() => void) | undefined
+let stepTimer: ReturnType<typeof setTimeout> | undefined
+// counts the steps, so a step's late callbacks (after nextTick) know they were dropped
+let stepCount = 0
+
+function startStep(el: HTMLElement | undefined, from: number, to: number, end: () => void) {
+  dropStep()
+  const step = ++stepCount
+  const finish = () => {
+    if (step !== stepCount) return
+    dropStep()
+    end()
+  }
+  if (!el || reduceMotion()) {
+    finish()
+    return
+  }
+  el.style.overflow = 'hidden'
+  // the browser keeps what's on screen in place as heights change (scroll anchoring); an element
+  // inside the animating content would make the tapped header drift, so anchor outside it
+  el.style.overflowAnchor = 'none'
+  el.style.transition = 'none'
+  el.style.height = `${from}px`
+  // applies the start height before the transition, so it animates from there
+  void el.offsetHeight
+  el.style.transition = `height ${STEP_MS}ms ease`
+  el.style.height = `${to}px`
+  stepEnd = finish
+  stepTimer = setTimeout(finish, FALLBACK_MS)
+}
+
+function dropStep() {
+  stepEnd = undefined
+  clearTimeout(stepTimer)
+  stepTimer = undefined
+}
+onBeforeUnmount(dropStep)
+
+function onTransitionEnd(event: TransitionEvent) {
+  if (event.target === event.currentTarget && event.propertyName === 'height') stepEnd?.()
+}
+
+// the content sizes itself again once no step holds its height
+function release(el: HTMLElement | undefined) {
+  if (!el) return
+  el.style.height = ''
+  el.style.overflow = ''
+  el.style.overflowAnchor = ''
+  el.style.transition = ''
+}
+
+// the list keeps its height through a switch: were it to shrink as a result collapses, the
+// browser would pull the scroll position up with it and push it back as the next one expands,
+// and the tapped header would jump
+const list = useTemplateRef('list')
+function holdList() {
+  if (list.value) list.value.style.minHeight = `${list.value.offsetHeight}px`
+}
+function releaseList() {
+  if (list.value) list.value.style.minHeight = ''
+}
+
+// collapses the expanded content from its current height (mid-expand too) to 0, then expands
+// whatever waits
+function collapse() {
+  const id = expandedId.value
+  if (id === undefined) return
+  const el = contents.get(id)
+  collapsing.value = true
+  holdList()
+  startStep(el, el?.offsetHeight ?? 0, 0, () => {
+    release(el)
+    collapsing.value = false
+    expandedId.value = undefined
+    if (waitingId.value === undefined) releaseList()
+    else expandWaiting()
+  })
+}
+
+// expands the waiting result from 0 to its measured height; once it has expanded, its header is
+// scrolled to the top of the screen, smoothly unless the device asks for reduced motion; focus
+// stays on the header (HS-30)
+async function expandWaiting() {
+  const id = waitingId.value
+  if (id === undefined) return
+  expandedId.value = id
+  waitingId.value = undefined
+  const step = ++stepCount
+  await nextTick()
+  if (step !== stepCount) return
+  const el = contents.get(id)
+  grow(el, 0, () => {
+    release(el)
+    releaseList()
+    scrollToHeader(id)
+  })
+}
+
+// scrolls a header to just below the sticky top section (HS-30, HS-34): its scroll margin is the
+// section's height, measured now as it wraps differently by width and language, plus a little room
+const SCROLL_ROOM = 8
+const top = useTemplateRef('top')
+function scrollToHeader(id: string) {
+  const header = headers.get(id)
+  if (!header) return
+  header.style.scrollMarginTop = `${(top.value?.offsetHeight ?? 0) + SCROLL_ROOM}px`
+  header.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' })
+}
+
+// animates the content from its height to its full height; should the content resize during the
+// step (the board sizing itself), it carries on to the new height rather than snap to it when it
+// is released
+function grow(el: HTMLElement | undefined, from: number, end: () => void) {
+  const to = el?.scrollHeight ?? 0
+  startStep(el, from, to, () => {
+    if (el && !reduceMotion() && el.scrollHeight !== to) grow(el, el.offsetHeight, end)
+    else end()
+  })
 }
 </script>

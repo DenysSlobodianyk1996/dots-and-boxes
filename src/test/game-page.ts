@@ -127,7 +127,7 @@ export function watchFollowedSteps({ only }: { only?: 'welcome' } = {}) {
   return followed
 }
 
-// Records each time History brings the chosen result's board into view (HS-19): the scroll's
+// Records each time History brings an expanded result's header into view (HS-30): the scroll's
 // behavior ('smooth' or 'auto'). jsdom has no layout, so a scroll counts when the page asks the
 // browser for it; the real scroll is checked by eye.
 export function watchHistoryScrolls() {
@@ -136,7 +136,7 @@ export function watchHistoryScrolls() {
     this: Element,
     options?: boolean | ScrollIntoViewOptions,
   ) {
-    if (!this.matches('[data-history-detail]')) return
+    if (!this.matches('[data-history-header]')) return
     scrolls.push(typeof options === 'object' ? options.behavior : undefined)
   })
   return scrolls
@@ -619,43 +619,75 @@ export class GamePage {
     }
   }
 
-  private get historyRowButtons() {
-    return this.wrapper.findAll('[data-history-screen] button[data-history-choose]')
+  private get historyHeaders() {
+    return this.wrapper.findAll('[data-history-screen] button[data-history-header]')
   }
 
-  // the index of the row History marks as chosen (aria-pressed), or null (HS-15, HS-20)
-  selectedHistoryRow() {
-    const index = this.historyRowButtons.findIndex(
-      (row) => row.attributes('aria-pressed') === 'true',
+  // the index of the result History shows expanded (its header's aria-expanded), or null when
+  // none is (HS-25, HS-26, HS-28)
+  expandedHistoryResult() {
+    const index = this.historyHeaders.findIndex(
+      (header) => header.attributes('aria-expanded') === 'true',
     )
     return index === -1 ? null : index
   }
 
-  // chooses a result in the list, top row 0, focusing its row first as a click or a key does (HS-16)
-  async chooseHistoryRow(index: number) {
-    const row = this.historyRowButtons[index]
-    if (!row) throw new Error(`No history row ${index}`)
-    ;(row.element as HTMLElement).focus()
-    await row.trigger('click')
+  // what each History header's aria-controls points at, top result first: 'content' for rendered
+  // content, 'missing' for an id nothing on the page has, null when it has none (HS-33)
+  historyHeaderControls() {
+    return this.historyHeaders.map((header) => {
+      const id = header.attributes('aria-controls')
+      if (!id) return null
+      return document.getElementById(id) ? 'content' : 'missing'
+    })
+  }
+
+  // taps a result's header, top result 0, focusing it first as a click or a key does: expands the
+  // result, or collapses it when it is the expanded one (HS-24, HS-28)
+  async toggleHistoryResult(index: number) {
+    const header = this.historyHeaders[index]
+    if (!header) throw new Error(`No history result ${index}`)
+    ;(header.element as HTMLElement).focus()
+    await header.trigger('click')
     await flushPromises()
   }
 
-  // the index of the focused History row, or null when focus is elsewhere (HS-19)
-  focusedHistoryRow() {
-    const index = this.historyRowButtons.findIndex((row) => row.element === document.activeElement)
+  // lets History's running collapse or expand step end (HS-27). Needs faked setTimeout: jsdom
+  // fires no transitionend, so the step's fallback timer ends it
+  async finishHistoryStep() {
+    vi.runOnlyPendingTimers()
+    await flushPromises()
+  }
+
+  // the index of the focused History header, or null when focus is elsewhere (HS-30)
+  focusedHistoryResult() {
+    const index = this.historyHeaders.findIndex(
+      (header) => header.element === document.activeElement,
+    )
     return index === -1 ? null : index
   }
 
-  // the chosen result's detail, or null when none shows: the result card's headline, card and
-  // reason, the result panel's buttons, and its board's line count and whether it's locked (HS-16,
-  // HS-17). The board's lines and squares read through line() and square().
-  historyDetail() {
-    const detail = this.wrapper.find('[data-history-detail]')
-    if (!detail.exists()) return null
+  // the expanded result's content, or null when none shows: the region's accessible name (from
+  // the header that names it) and whether that header's aria-controls points at it (HS-33), the
+  // result card's headline, card and reason, the result panel's buttons, and its board's line
+  // count and whether it's locked (HS-16, HS-17). A second rendered content fails the read (HS-26).
+  // The board's lines and squares read through line() and square().
+  expandedHistoryContent() {
+    const regions = this.wrapper.findAll('[data-history-screen] [role="region"]')
+    if (regions.length === 0) return null
+    if (regions.length > 1) throw new Error(`${regions.length} History results show their content`)
+    const region = regions[0]!.element
+    const labelledBy = region.getAttribute('aria-labelledby')
+    const header = labelledBy ? document.getElementById(labelledBy) : null
+    const expanded = this.historyHeaders[this.expandedHistoryResult() ?? -1]?.element
     return {
+      name: header ? accessibleText(header).replace(/\s+/g, ' ') : null,
+      namedByExpandedHeader: !!header && header === expanded,
+      controlledByExpandedHeader:
+        !!region.id && expanded?.getAttribute('aria-controls') === region.id,
       headline: this.resultHeadline(),
       card: this.resultCard(),
-      reason: readText(detail.element.querySelector('[data-result-reason]')),
+      reason: readText(region.querySelector('[data-result-reason]')),
       buttons: this.resultButtons().map((button) => button.label),
       lineCount: this.lineCount,
       locked: this.isBoardLocked,
