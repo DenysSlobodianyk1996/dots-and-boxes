@@ -95,12 +95,12 @@
             <div
               class="flex min-w-0 flex-col gap-4 pt-3 lg:flex-row lg:items-start lg:justify-center lg:gap-6"
             >
-              <GameBoard :dots-and-boxes-game="entry.game" :beside="BESIDE_BOARD" locked />
-              <GameResult
-                :dots-and-boxes-game="entry.game"
-                read-only
-                class="sm:max-w-md sm:min-w-53 lg:w-53 lg:shrink-0"
-              />
+              <!-- the board centred in the row at every width (it puts itself at the start from
+                   sm, as on the game screen); below lg the result card under it spans the row -->
+              <div class="flex min-w-0 justify-center">
+                <GameBoard :dots-and-boxes-game="entry.game" :beside="BESIDE_BOARD" locked />
+              </div>
+              <GameResult :dots-and-boxes-game="entry.game" read-only class="lg:w-53 lg:shrink-0" />
             </div>
           </div>
         </li>
