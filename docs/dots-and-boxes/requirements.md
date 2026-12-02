@@ -250,16 +250,22 @@ The list:
 - **HS-11**: Results are listed newest first.
 - **HS-12**: Each row shows, on its top line, the date and time in the interface language (medium date, short time), the size ("5 × 5") and, for a computer game, "vs Computer · Easy/Normal", separated by "·" with no line starting or ending on one when it wraps, plus a "Draw" tag for a draw and a "Stopped" tag for a stopped game; below, both players with their color dots around the score ("5 : 3", player 1 first), the winner in bold with a trophy.
 - **HS-13**: The computer player shows under its translated name with the robot icon, as in a game.
-- **HS-14**: The list is at most 448 px tall and scrolls inside itself.
+- **HS-32**: History is one column at every width, in a centred column just wide enough for a 10 × 10 board at full size and the result card side by side (750 px). The list has no height cap and scrolls with the page; the expanded content never scrolls on its own, so the screen's main area is the only scroll area.
 
-Viewing a result:
+Viewing a result (an accordion; HS-24..HS-34 replace the earlier HS-14, HS-15, HS-18, HS-19 and HS-20):
 
-- **HS-15**: The newest result is chosen when History opens.
-- **HS-16**: The chosen result's final board is the game board, locked: its lines and owned squares in the players' colors, no start highlights, taps ignored.
-- **HS-17**: Next to the board, the chosen result's result card (trophy or robot, the winner or Draw, the score, completed or stopped) and its score list, without Rematch or Settings.
-- **HS-18**: On phones the board and result card sit above the list. From 640 px wide the list is on the left and the board to its right, with the result card under the board and, from 1024 px, beside it; the board takes the rest of the width, so the list doesn't move whichever board size is chosen. On a wide screen it all sits in a centred column just wide enough for the list, a 10 × 10 board at full size and the result card (1094 px), with the board and card centred in the room right of the list.
-- **HS-19**: Choosing a row shows its result and scrolls its board into view, smoothly unless the device asks for reduced motion. Focus stays on the row.
-- **HS-20**: Each row is a button, and the chosen one is marked pressed (`aria-pressed`).
+- **HS-24**: Each result is a header (its row from HS-12 plus a chevron); tapping it expands the result's final board and result card right below it. Only the expanded result's content is rendered.
+- **HS-25**: The newest result is expanded every time History opens. Which result was expanded isn't saved, so leaving History with everything collapsed and coming back expands the newest again.
+- **HS-26**: Only one result is expanded at a time.
+- **HS-27**: Tapping another header collapses the expanded result (its height to 0, about 200 ms), then expands the tapped one (0 to its height, about 200 ms). A tap during a switch replaces the one waiting to expand: the last tap wins.
+- **HS-28**: Tapping the expanded result's header collapses it, leaving none expanded.
+- **HS-29**: When the device asks for reduced motion, results collapse and expand instantly.
+- **HS-30**: Once the tapped result has expanded, its header is scrolled to the top of the screen's scroll area, smoothly unless the device asks for reduced motion. Focus stays on the header. Collapsing scrolls nothing.
+- **HS-31**: Each header ends with a chevron (Material Symbols Rounded "expand_more") that points down when its result is collapsed and up when it is expanded, turned with `transform` (AR-21). The expanded header has the `accent` border on `accent-soft`.
+- **HS-16**: The expanded result's final board is the game board, locked: its lines and owned squares in the players' colors, no start highlights, taps ignored.
+- **HS-17**: With the board, the expanded result's result card (trophy or robot, the winner or Draw, the score, completed or stopped) and its score list, without Rematch or Settings: under the board, and beside it from 1024 px.
+- **HS-33**: Each header is a button with `aria-expanded` and `aria-controls` pointing at its content; the content is a `region` named by its header (`aria-labelledby`).
+- **HS-34**: History's top section (the title, the subtitle and Back) stays at the top of the screen while the page scrolls, on an opaque background so the list passes under it unseen. HS-30's scroll lands the tapped header just below it.
 
 Languages and look:
 
@@ -267,7 +273,7 @@ Languages and look:
 - **HS-22**: History follows the light and dark themes.
 
 Acceptance (English UI):
-- Given I win a computer game 15 : 10, when I open History from Welcome, then the top row reads the date, "5 × 5" and "vs Computer · Normal", "Sofia" with a trophy, "15 : 10" and "Computer" with the robot, and the board and "You won!" card show beside it without Rematch or Settings.
+- Given I win a computer game 15 : 10, when I open History from Welcome, then the top row reads the date, "5 × 5" and "vs Computer · Normal", "Sofia" with a trophy, "15 : 10" and "Computer" with the robot, and it is expanded, with its board and the "You won!" card below its header without Rematch or Settings.
 - Given I press Stop and confirm before drawing any line, then History gets no new result; given I stop after one line, then its row has "Stopped".
 - Given 20 results, when another game ends, then History still lists 20 and the oldest is gone.
 - Given a finished game on its result card, when I reload, then History has it once.
