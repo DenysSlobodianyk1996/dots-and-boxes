@@ -144,7 +144,6 @@ const fr: typeof en = {
   history: {
     title: 'Historique',
     subtitle: 'Les {count} dernières parties sont conservées.',
-    back: 'Retour',
     empty: 'Les parties terminées apparaîtront ici.',
     draw: 'Égalité',
     stopped: 'Arrêtée',

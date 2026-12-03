@@ -2,7 +2,7 @@
 
 Terms follow [GLOSSARY.md](../../GLOSSARY.md). User stories carry IDs **UP-n** for commits. Shipped rules this touches: GS-1..GS-5, END-4..END-6, MB-6, MB-8, MB-9, RL-1, VC-18, VC-19, PWA-1..PWA-6, APP-1 and I18N in [requirements](../dots-and-boxes/requirements.md).
 
-**Status**: agreed in a grilling session on 2026-11-18, not started. Issue: see the parent issue "UI polish and rename to Dots and Boxes: Connected". The Android release ([spec](../android-release/spec.md)) waits for this one, because its store screenshots show the new result card and the new name.
+**Status**: agreed in a grilling session on 2026-11-18, not started. Issue: see the parent issue "UI polish and rename to Dots and Boxes: Connected". The Android release ([spec](./android-release.md)) waits for this one, because its store screenshots show the new result card and the new name.
 
 ## Problem Statement
 
@@ -126,7 +126,7 @@ The app is also called "Dots & Lines" / «Точки й лінії», a made-up 
 - Confetti or sounds.
 - A redirect from the old Pages URL.
 - Renaming the `/game` route or the storage keys.
-- Anything Android (see the [Android release spec](../android-release/spec.md)).
+- Anything Android (see the [Android release spec](./android-release.md)).
 
 ## Further Notes
 

@@ -10,7 +10,7 @@
       class="mx-auto flex w-full flex-col gap-4"
       :style="{ maxWidth: `${HISTORY_MAX_WIDTH}px` }"
     >
-      <!-- the title, with how many results are kept under it (HS-3), and Back with its arrow: on
+      <!-- the title, with how many results are kept under it (HS-3), and the Settings button: on
            the right below md, right after the title from md (768 px) (HS-9). It stays at the top
            of the screen's scroll area as the list scrolls, opaque and above the boards (HS-34);
            <main>'s top padding would leave a gap above it where the list shows through, so it
@@ -32,15 +32,16 @@
             {{ t('history.subtitle', { count: MAX_RESULTS }) }}
           </p>
         </div>
+        <!-- always to Settings, wherever History was opened from (RP-16); browser and Android back
+             still step back there (RP-17) -->
         <BaseButton
-          data-history-back
+          data-history-settings
           color="secondary"
           type="button"
-          class="min-h-11 shrink-0 gap-1.5 sm:min-h-0"
-          @click="back"
+          class="min-h-11 shrink-0 sm:min-h-0"
+          @click="openSettings"
         >
-          <ArrowBackIcon :size="20" />
-          {{ t('history.back') }}
+          {{ t('result.settings') }}
         </BaseButton>
       </div>
 
@@ -49,10 +50,12 @@
       </p>
       <!-- uncapped, scrolling with the page (HS-32) -->
       <ul v-else ref="list" data-history-list class="flex w-full flex-col gap-2">
-        <li v-for="(entry, index) in results" :key="entry.id" class="flex flex-col">
+        <li v-for="(entry, index) in results" :key="entry.id" class="relative flex flex-col">
           <!-- the header: a button that says whether its result is expanded and, while that content
-               is rendered, which content it controls (HS-33); the expanded one keeps the accent
-               style -->
+               is rendered, which content it controls (HS-33). The expanded one is the top of a
+               card (HS-31): it keeps its accent-soft fill, its sides and top give way to the card's
+               outline and its bottom border is the divider above the content. Its box is the same
+               either way, so nothing moves as a result expands or finishes collapsing -->
           <button
             :id="headerId(index)"
             :ref="(el) => setHeader(entry.id, el)"
@@ -61,7 +64,7 @@
             class="flex w-full cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
             :class="
               entry.id === expandedId
-                ? 'border-accent bg-accent-soft'
+                ? 'rounded-b-none border-transparent border-b-border bg-accent-soft'
                 : 'border-border bg-surface hover:bg-surface-strong'
             "
             :aria-expanded="entry.id === expandedId"
@@ -90,10 +93,12 @@
             :ref="(el) => setContent(entry.id, el)"
             role="region"
             :aria-labelledby="headerId(index)"
+            class="rounded-b-xl bg-surface"
             @transitionend="onTransitionEnd"
           >
+            <!-- the card's padding (CARD_INSET), inside the height that animates -->
             <div
-              class="flex min-w-0 flex-col gap-4 pt-3 lg:flex-row lg:items-start lg:justify-center lg:gap-6"
+              class="flex min-w-0 flex-col gap-4 p-3 lg:flex-row lg:items-start lg:justify-center lg:gap-6"
             >
               <!-- the board centred in the row at every width (it puts itself at the start from
                    sm, as on the game screen); below lg the result card under it spans the row -->
@@ -103,6 +108,15 @@
               <GameResult :dots-and-boxes-game="entry.game" read-only class="lg:w-53 lg:shrink-0" />
             </div>
           </div>
+          <!-- the card's one accent outline, round the expanded header and its content, no shadow
+               (HS-31). Drawn over them rather than as a border, it takes no room: it wraps whatever
+               height the content has as it animates and is gone once the result has collapsed -->
+          <div
+            v-if="entry.id === expandedId"
+            data-history-card
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 rounded-xl border border-accent"
+          />
         </li>
       </ul>
     </div>
@@ -112,26 +126,41 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import GameBoard, { type BesideBoard } from '@/pages/dots-and-boxes/game/GameBoard.vue'
 import GameResult from '@/pages/dots-and-boxes/game/GameResult.vue'
-import { leaveScreen as back } from '@/router'
 import { GameHistory, MAX_RESULTS } from '@/services'
 import AppScreen from '@/shared/components/AppScreen.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
-import ArrowBackIcon from '@/shared/icons/ArrowBackIcon.vue'
 import ExpandMoreIcon from '@/shared/icons/ExpandMoreIcon.vue'
 import { BOARD_MAX_CELL, BOARD_PADDING, MAX_SIZE } from '@/static'
 import HistoryRow from './HistoryRow.vue'
 
-// beside the board, gap included: from lg the result panel (w-53) and its gap-6; nothing else,
-// since the list sits above and below it (HS-32)
+// the expanded result's card round the board at every width: its p-3 padding and its 1 px outline
+// on each side (HS-31)
+const CARD_INSET = 2 * (12 + 1)
+// beside the board, gap included: the card, and from lg the result panel (w-53) and its gap-6;
+// nothing else, since the list sits above and below it (HS-32)
 const RESULT_WITH_GAP = 212 + 24
-const BESIDE_BOARD: BesideBoard[] = [{ query: '(min-width: 64rem)', width: RESULT_WITH_GAP }]
-// the largest board at full size (1 px border on each side) and the result panel side by side:
-// History's widest content, and so the width of its centred column (750 px)
-const HISTORY_MAX_WIDTH = MAX_SIZE * BOARD_MAX_CELL + BOARD_PADDING * 2 + 2 + RESULT_WITH_GAP
+const BESIDE_BOARD: BesideBoard[] = [
+  { width: CARD_INSET },
+  { query: '(min-width: 64rem)', width: CARD_INSET + RESULT_WITH_GAP },
+]
+// the largest board at full size (1 px border on each side) and the result panel side by side in
+// the card: History's widest content, and so the width of its centred column (776 px)
+const HISTORY_MAX_WIDTH =
+  MAX_SIZE * BOARD_MAX_CELL + BOARD_PADDING * 2 + 2 + RESULT_WITH_GAP + CARD_INSET
 
 const { t } = useI18n()
+const router = useRouter()
+
+// a new entry, unless History was opened from Settings: then a step back to it, so Settings'
+// way back to Welcome (Home, Back) still steps back and leaves no way forward to Settings (SP-6)
+function openSettings() {
+  const settings = router.resolve({ name: 'settings' }).fullPath
+  if (window.history.state?.back === settings) router.back()
+  else void router.push({ name: 'settings' })
+}
 
 // read once: nothing ends while History is open
 const results = GameHistory.results()

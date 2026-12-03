@@ -12,6 +12,7 @@
         :dots-and-boxes-game="dotsAndBoxesGame"
         @new-game-settings="newGameSettings"
         @rematch="rematch"
+        @history="openHistory"
       />
       <GameStatus
         v-else
@@ -41,6 +42,11 @@ import { useComputerTurn } from './useComputerTurn'
 
 const props = defineProps<{
   dotsAndBoxesGame: DotsAndBoxesGame
+}>()
+
+const emit = defineEmits<{
+  // the result's History button: the game is ended, History is for the page to open (RP-12)
+  history: []
 }>()
 
 const selectedDot = ref<Dot | null>(null)
@@ -107,6 +113,13 @@ function newGameSettings() {
   computerTurn.cancel()
   StorageService.removeItem(CURRENT_GAME)
   props.dotsAndBoxesGame.reset()
+}
+
+// History in place of the game (RP-12..RP-14, END-10): the game ends as Settings ends it (it's
+// already in History), and the page opens History on top of the Settings that replaces /game
+function openHistory() {
+  newGameSettings()
+  emit('history')
 }
 </script>
 

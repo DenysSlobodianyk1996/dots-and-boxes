@@ -123,7 +123,7 @@
       "x": 560,
       "y": 940,
       "w": 520,
-      "h": 500
+      "h": 540
     },
     {
       "file": "ResultDraw.dc.html",
@@ -131,7 +131,7 @@
       "x": 1120,
       "y": 940,
       "w": 520,
-      "h": 460
+      "h": 464
     },
     {
       "file": "SetupEnglish.dc.html",
@@ -179,7 +179,7 @@
       "x": 2400,
       "y": 1900,
       "w": 520,
-      "h": 472
+      "h": 512
     },
     {
       "file": "ComputerResultComputerWon.dc.html",
@@ -187,7 +187,7 @@
       "x": 2960,
       "y": 1900,
       "w": 520,
-      "h": 500
+      "h": 540
     },
     {
       "file": "MobileComputerSetup.dc.html",
@@ -273,7 +273,7 @@
       "x": 1840,
       "y": 2960,
       "w": 520,
-      "h": 500
+      "h": 540
     },
     {
       "file": "DarkGameRules.dc.html",
@@ -335,7 +335,7 @@
       "x": 0,
       "y": 0,
       "w": 920,
-      "h": 1112
+      "h": 1118
     },
     {
       "file": "SwatchPicker.dc.html",
@@ -414,7 +414,7 @@
       "x": 0,
       "y": 5300,
       "w": 390,
-      "h": 1160
+      "h": 1162
     },
     {
       "file": "DarkMobileHistory.dc.html",
@@ -423,7 +423,7 @@
       "x": 470,
       "y": 5300,
       "w": 390,
-      "h": 1160
+      "h": 1162
     },
     {
       "file": "DesktopHistory.dc.html",
@@ -431,7 +431,7 @@
       "x": 0,
       "y": 4900,
       "w": 1280,
-      "h": 860
+      "h": 872
     }
   ],
   "annotations": [
@@ -440,7 +440,7 @@
       "x": 2660,
       "y": 0,
       "w": 300,
-      "text": "Dot states\n• Small idle dot (dot token): not clickable\n• Coral accent ring: valid start (MV-2, MV-4)\n• Solid dot in the current player's color: selected Dot1\n• Dashed ring in the current player's color: valid Dot2 neighbor (MV-3, MV-5)\n\nBoard shown at N=4, 48 px squares, on the lighter surface. Sample players: Оля (coral) and Богдан (teal) on Ukrainian screens, Ann and Bob on English ones.\n\nHeader on every screen: logo and game name, then theme, info (rules panel) and the language menu (VR-18, I18N-3). Boards show Ukrainian, screen 15 shows English; the app has six languages.\nWarm cream light here; dark versions of the main screens are in the D row.\nAll text comes from src/i18n/locales.\nSpec: docs/dots-and-boxes/requirements.md, docs/visual-refresh/spec.md"
+      "text": "Dot states\n• Small idle dot (dot token): not clickable\n• Coral accent ring: valid start (MV-2, MV-4)\n• Solid dot in the current player's color: selected Dot1\n• Dashed ring in the current player's color: valid Dot2 neighbor (MV-3, MV-5)\n\nBoard shown at N=4, 48 px squares, on the lighter surface. Sample players: Оля (coral) and Богдан (teal) on Ukrainian screens, Ann and Bob on English ones.\n\nHeader on every screen: logo and game name, then theme, info (rules panel) and the language menu (VR-18, I18N-3). Boards show Ukrainian, screen 15 shows English; the app has six languages.\nWarm cream light here; dark versions of the main screens are in the D row.\nAll text comes from src/i18n/locales.\nSpec: docs/dots-and-boxes/requirements.md, docs/features/visual-refresh.md"
     },
     {
       "id": "mobile-notes",
@@ -455,7 +455,7 @@
       "x": 3520,
       "y": 1900,
       "w": 320,
-      "text": "Versus computer mode (spec: docs/computer-opponent/spec.md, issue #6)\n• Game mode switch at the top of setup: Versus computer (default) | Two players (CM-1, CM-2, CM-6)\n• Difficulty switch Easy | Normal, only in Versus computer, Normal by default (CM-5..7)\n• Versus computer: the person enters name, color and size; the Opponent fieldset is read-only: robot + Computer with its automatic color (CM-4, CM-9)\n• Robot icon: Material Symbols smart_toy as inline SVG, currentColor, aria-hidden (CM-13, CM-37)\n• Computer's turn: robot + Computer in Turn, pulsing \"Thinking…\" in place of the hint, every dot idle (board locked), Stop still works (CM-14, CM-16, CM-17)\n• Person's turn: \"Your turn\"; the computer's last line keeps a 4 px halo in its color until the person draws (CM-18, CM-19)\n• Result: \"You won!\" or robot + \"Computer won\", winner first in the scores (CM-27)\n• Sample person: Ярослава Петрук / Alexandra Brown, 15 characters, never cut; names wrap when space runs out (GS-1, GB-5)\n• New text uses the proposed message keys listed in design.md"
+      "text": "Versus computer mode (spec: docs/features/computer-opponent.md, issue #6)\n• Game mode switch at the top of setup: Versus computer (default) | Two players (CM-1, CM-2, CM-6)\n• Difficulty switch Easy | Normal, only in Versus computer, Normal by default (CM-5..7)\n• Versus computer: the person enters name, color and size; the Opponent fieldset is read-only: robot + Computer with its automatic color (CM-4, CM-9)\n• Robot icon: Material Symbols smart_toy as inline SVG, currentColor, aria-hidden (CM-13, CM-37)\n• Computer's turn: robot + Computer in Turn, pulsing \"Thinking…\" in place of the hint, every dot idle (board locked), Stop still works (CM-14, CM-16, CM-17)\n• Person's turn: \"Your turn\"; the computer's last line keeps a 4 px halo in its color until the person draws (CM-18, CM-19)\n• Result: \"You won!\" or robot + \"Computer won\", winner first in the scores (CM-27)\n• Sample person: Ярослава Петрук / Alexandra Brown, 15 characters, never cut; names wrap when space runs out (GS-1, GB-5)\n• New text uses the proposed message keys listed in design.md"
     },
     {
       "id": "computer-mode-mobile",
@@ -463,7 +463,7 @@
       "x": 2820,
       "y": 1400,
       "w": 320,
-      "text": "Versus computer mode (spec: docs/computer-opponent/spec.md, issue #6)\n• Game mode switch at the top of setup: Versus computer (default) | Two players (CM-1, CM-2, CM-6)\n• Difficulty switch Easy | Normal, only in Versus computer, Normal by default (CM-5..7)\n• Versus computer: the person enters name, color and size; the Opponent fieldset is read-only: robot + Computer with its automatic color (CM-4, CM-9)\n• Robot icon: Material Symbols smart_toy as inline SVG, currentColor, aria-hidden (CM-13, CM-37)\n• Computer's turn: robot + Computer in Turn, pulsing \"Thinking…\" in place of the hint, every dot idle (board locked), Stop still works (CM-14, CM-16, CM-17)\n• Person's turn: \"Your turn\"; the computer's last line keeps a 4 px halo in its color until the person draws (CM-18, CM-19)\n• Result: \"You won!\" or robot + \"Computer won\", winner first in the scores (CM-27)\n• Sample person: Ярослава Петрук / Alexandra Brown, 15 characters, never cut; names wrap when space runs out (GS-1, GB-5)\n• New text uses the proposed message keys listed in design.md\n• Phones: switches and buttons at least 44 px tall (CM-38, MB-8)"
+      "text": "Versus computer mode (spec: docs/features/computer-opponent.md, issue #6)\n• Game mode switch at the top of setup: Versus computer (default) | Two players (CM-1, CM-2, CM-6)\n• Difficulty switch Easy | Normal, only in Versus computer, Normal by default (CM-5..7)\n• Versus computer: the person enters name, color and size; the Opponent fieldset is read-only: robot + Computer with its automatic color (CM-4, CM-9)\n• Robot icon: Material Symbols smart_toy as inline SVG, currentColor, aria-hidden (CM-13, CM-37)\n• Computer's turn: robot + Computer in Turn, pulsing \"Thinking…\" in place of the hint, every dot idle (board locked), Stop still works (CM-14, CM-16, CM-17)\n• Person's turn: \"Your turn\"; the computer's last line keeps a 4 px halo in its color until the person draws (CM-18, CM-19)\n• Result: \"You won!\" or robot + \"Computer won\", winner first in the scores (CM-27)\n• Sample person: Ярослава Петрук / Alexandra Brown, 15 characters, never cut; names wrap when space runs out (GS-1, GB-5)\n• New text uses the proposed message keys listed in design.md\n• Phones: switches and buttons at least 44 px tall (CM-38, MB-8)"
     },
     {
       "id": "visual-refresh",
@@ -471,14 +471,14 @@
       "x": 3000,
       "y": 0,
       "w": 320,
-      "text": "Visual refresh (spec: docs/visual-refresh/spec.md, issues #22, #23)\n• Warm cream palette: semantic tokens with light and dark values, listed in design.md (VR-1, VR-12)\n• Nunito, rounded corners (12 px controls, 20 px cards, 24 px rules panel edge) (VR-2, VR-3)\n• Header: logo + name, theme, info, УК / EN; 44 px tap targets on phones (VR-18, VR-21)\n• Rules panel replaces the Show/Hide rules toggle (VR-23..VR-29)\n• Swatch picker replaces the color input; the computer takes the most different swatch (VR-32..VR-37)\n• Logo combo 1, scheme-aware SVG favicon, install icons on a cream tile (VR-40..VR-43)\nApproved prototype: game layout A, logo combo 1 (prototype branch deleted after the build)."
+      "text": "Visual refresh (spec: docs/features/visual-refresh.md, issues #22, #23)\n• Warm cream palette: semantic tokens with light and dark values, listed in design.md (VR-1, VR-12)\n• Nunito, rounded corners (12 px controls, 20 px cards, 24 px rules panel edge) (VR-2, VR-3)\n• Header: logo + name, theme, info, УК / EN; 44 px tap targets on phones (VR-18, VR-21)\n• Rules panel replaces the Show/Hide rules toggle (VR-23..VR-29)\n• Swatch picker replaces the color input; the computer takes the most different swatch (VR-32..VR-37)\n• Logo combo 1, scheme-aware SVG favicon, install icons on a cream tile (VR-40..VR-43)\nApproved prototype: game layout A, logo combo 1 (prototype branch deleted after the build)."
     },
     {
       "id": "welcome-review",
       "x": 2240,
       "y": 3940,
       "w": 340,
-      "text": "Welcome and review adjustments (spec: docs/welcome-and-languages/spec.md, #98..#105)\n• Addresses: / Welcome, /settings Settings, /game the game\n• Welcome: title, goal, demo on the left, numbered steps on the right (stacked on phones)\n• The step the demo shows is highlighted; a step can be tapped to jump to it\n• Players are A and B, on the chips and inside claimed squares\n• Rules panel: same goal, demo and steps, smaller; the storyboard is gone\n• In-game hint: bold, in a tinted box with an accent border\n• Mode and Difficulty: the selected option has the switch's 12 px corners and slides between options\nBoards are stills: the demo is shown on its finished frame."
+      "text": "Welcome and review adjustments (spec: docs/features/welcome-and-languages.md, #98..#105)\n• Addresses: / Welcome (Settings on a launch once Start was pressed, RP-1), /settings Settings, /game the game\n• Welcome: title, goal, demo on the left, numbered steps on the right (stacked on phones)\n• The step the demo shows is highlighted; a step can be tapped to jump to it\n• Players are A and B, on the chips and inside claimed squares\n• Rules panel: same goal, demo and steps, smaller; the storyboard is gone\n• In-game hint: bold, in a tinted box with an accent border\n• Mode and Difficulty: the selected option has the switch's 12 px corners and slides between options\nBoards are stills: the demo is shown on its finished frame."
     },
     {
       "id": "welcome-review-mobile",

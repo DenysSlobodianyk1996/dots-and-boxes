@@ -2,7 +2,7 @@
 
 Two players take turns drawing lines between neighboring dots on a square grid. Closing a square makes the player who closed it its owner. Whoever owns more squares wins. The two players are either two people on one device (**Two players**) or one person and the computer player (**Versus computer**, see [VC](#vc-versus-computer)).
 
-Domain terms (Dot, Line, Square, Owned square, Dot1/Dot2, Turn, Swatch, Rules panel, Theme, …) are defined in [GLOSSARY.md](../../GLOSSARY.md). Decisions behind the rules are in [docs/adr/](../adr/). The look, the header, the rules panel, the swatches and the installable app came with the visual refresh ([visual-refresh/spec.md](../visual-refresh/spec.md), stories VR-n); each rule names the stories it covers.
+Domain terms (Dot, Line, Square, Owned square, Dot1/Dot2, Turn, Swatch, Rules panel, Theme, …) are defined in [GLOSSARY.md](../../GLOSSARY.md). Decisions behind the rules are in [docs/adr/](../adr/). The look, the header, the rules panel, the swatches and the installable app came with the visual refresh ([features/visual-refresh.md](../features/visual-refresh.md), stories VR-n); each rule names the stories it covers.
 
 ## GS: Game setup (existing screen)
 
@@ -76,12 +76,13 @@ Acceptance:
 - **END-1**: The game ends automatically when all N² squares are owned.
 - **END-2**: A **Stop** button ends the game early, after the player confirms.
 - **END-3**: The winner is the player with more owned squares. Equal scores (including 0–0) are a **Draw**.
-- **END-4**: When the game ends, the final board stays visible and a result panel shows the winner (name and color), or "Draw", plus both scores. Its Settings and Rematch buttons sit at the top of the panel, exactly where Stop was during the game (UP-6). Below them a **result card** (accent-tinted) shows, top to bottom: a trophy for the winner (the robot when the computer won, nothing on a draw), the heading, the score as `5 : 3` in large type with the winner first and each number on its player's color chip, and why the game ended (all squares filled, or stopped). The Score list with names and colors stays below the card. The card fades and grows in once, and not at all when the device asks for reduced motion (UP-10..UP-14).
+- **END-4**: When the game ends, the final board stays visible and a result panel shows the winner (name and color), or "Draw", plus both scores. Its Rematch, Settings and History buttons sit at the top of the panel, exactly where Stop was during the game (UP-6, RP-11). Below them a **result card** (accent-tinted) shows, top to bottom: a trophy for the winner (the robot when the computer won, nothing on a draw), the heading, the score as `5 : 3` in large type with the winner first and each number on its player's color chip, and why the game ended (all squares filled, or stopped). The Score list with names and colors stays below the card. The card fades and grows in once, and not at all when the device asks for reduced motion (UP-10..UP-14).
 - **END-8**: During the game, Stop sits at the top of the side panel, above the turn, the score and the hint. The text below it keeps its height: the line under the turn ("Thinking…" or the computer's last line) always takes one line even when empty, and the hint area is as tall as the longest hint in the current language and is only hidden, not removed, while the computer thinks. So Stop never moves while you play (UP-4, UP-5). The hint telling the player what to do next stands out: bold text in an accent-outlined, tinted box, which is hidden with the hint while the computer thinks.
-- **END-9**: From 640 px wide, the result buttons (Rematch and Settings, NG-10) stack at the panel's full width with Rematch on top, so a label never wraps raggedly (UP-8). Below 640 px see MB-6.
+- **END-9**: From 640 px wide, the result buttons (Rematch, Settings (NG-10) and History) stack at the panel's full width with Rematch on top and History last, so a label never wraps raggedly (UP-8, RP-11). Below 640 px see MB-6.
 - **END-5**: **Settings** («Налаштування», NG-10) in the result panel clears the saved game and opens the setup screen.
 - **END-6**: **Rematch** in the result panel keeps both players, the size, the game mode and the difficulty, clears all lines and owned squares, and picks a new random first player (VC-18).
 - **END-7**: No moves are possible after the game ends.
+- **END-10**: **History** in the result panel, a secondary button with the history icon labelled as the History screen («Історія», HS-8), ends the finished game the way Settings does (the saved game is cleared, so a relaunch doesn't reopen it; it is already kept in History, HS-1) and shows History in place of the game: `/settings` replaces `/game`, as after Settings, and `/history` goes on top of it, so browser and Android back from History lead to Settings, the screen before the game, however the app was launched. History opens with that game on top and expanded (HS-25). The read-only result in History has no such button (HS-17; RP-11..RP-14).
 
 Acceptance:
 - Given N=2 and the last line closes the last square, then the result panel appears immediately.
@@ -108,7 +109,7 @@ Acceptance:
 - **MB-3**: Squares are 48 px when the board fits the screen. On narrower screens they shrink so the board fits the available width, down to 24 px. The available width leaves out the gutters and whatever the system bars and a camera cutout cover (a phone's navigation bar on the side in landscape), so the board is never cut off.
 - **MB-4**: Each dot's tap area is a square the size of one board square (at most 44 px), centered on the dot, so neighboring dots never share a tap area.
 - **MB-5**: The Stop confirmation dialog fits the screen with at least 16 px on each side.
-- **MB-6**: Below 640 px wide, the result panel sits below the board at full width, with Settings and Rematch side by side at equal width at the top of the panel (Settings on the left, UP-7). A label that does not fit wraps onto more lines; it is never cut off.
+- **MB-6**: Below 640 px wide, the result panel sits below the board at full width, with Settings and Rematch side by side at equal width at the top of the panel (Settings on the left, UP-7) and History under them at full width (RP-11). The three fit at 320 px in every language (RP-15). A label that does not fit wraps onto more lines; it is never cut off.
 - **MB-7**: Below 640 px wide, the setup form shows Player 1 above Player 2.
 - **MB-8**: Below 640 px wide, buttons on the game screen are at least 44 px tall.
 - **MB-9**: On every screen width, the setup form and the game screen (the board with its panel, in progress or finished, side by side or stacked) are centered horizontally below the header, in the content column (MB-12). They stay top-aligned: nothing is centered vertically, so validation messages, the mode switch or the result replacing the status never move the content up or down.
@@ -147,20 +148,20 @@ Acceptance:
 
 ## WL: Welcome
 
-Spec: [Welcome and languages](../welcome-and-languages/spec.md), issue #89.
+Spec: [Welcome and languages](../features/welcome-and-languages.md), issue #89.
 
-- **WL-1, WL-2**: Each screen has its own address: `/` is **Welcome**, `/settings` is Settings and `/game` is the game. A launch at `/` without a saved game opens Welcome, and reloading a page keeps its address. `/game` without a game leads to Welcome, and any unknown address leads to `/`.
+- **WL-1, WL-2**: Each screen has its own address: `/` is **Welcome**, `/settings` is Settings and `/game` is the game. A launch at `/` without a saved game opens Welcome until Start has been pressed once; after that it opens Settings, replacing `/` with `/settings`, so browser Back doesn't show Welcome (RP-1, RP-2, RP-7). Only the launch is redirected: Home and Back still open Welcome (RP-4), and launches at other addresses open as before (RP-9). Reloading a page keeps its address. `/game` without a game leads to Welcome, and any unknown address leads to `/`.
 - **WL-3**: A saved game, finished or not, always opens at `/game`: `/` and `/settings` lead there while a game exists.
 - **WL-4..WL-9**: The **How-to-play demo** is a watch-only, looping 2 × 2 game of 12 legal lines played on a real game: two dots are picked, the line grows, later lines start from a drawn dot, a fourth side claims a square, the turn passes even after a claim (TR-1), and Coral wins 3 : 1 on a full board with the winner marked.
 - **WL-10**: Welcome is titled "Welcome to" plus the game's name (the page's only `<h1>`, SV-3), in the current language, with the game's **goal** directly under it ("Whoever owns more squares when the board is full wins."). From 640 px wide the demo is on the left and, under a "How to play" heading, a numbered list of all six steps on the right; below that width the list sits under the demo. The step the demo is showing is highlighted, and every step stays readable at any time. Each step holds about 2 seconds longer, and the finished board about 6 seconds, so it can be read. Tapping or pressing a step shows that moment of the demo, which plays on from there. Wherever the steps scroll (inside the list, Welcome's screen or the rules panel's content), the highlighted step is brought into view with the least scrolling, and only when it isn't fully visible, clear of the pinned footer and the Start button (SP-8, SP-9). Only the player's own scrolling (wheel, touch, scroll keys, a drag of a scrollbar) of the list or the area around it pauses this for a short while, not a tap on a step; when the pause ends the view catches up with the current step at once, and it follows again once the layout settles: on opening, when the rules panel opens and in the reduced-motion still picture (SP-10). Welcome doesn't follow behind the open rules panel; it catches up when the panel closes.
-- **WL-11, WL-12**: Start leads to Settings. On Settings only, a round Home button in the header (HD-5) returns to Welcome, and so does the form's Back button (SP-5, SP-6). What's filled in on Settings (game mode, difficulty, names, colors, size) is still there on coming back, including through the privacy screen. This draft is in memory only: a new launch starts fresh, and starting a game clears it. Start, Home and Back move focus to the new screen's heading, with a focus ring only for keyboard use. Home and Back (and Android back, SP-7) step back in the browser history when Start opened Settings, so browser Back from Welcome doesn't reopen Settings; when Settings was opened directly they replace its address with Welcome's.
+- **WL-11, WL-12**: Start leads to Settings and is remembered (`WELCOME_SEEN` in localStorage, never cleared), so later launches at `/` skip Welcome (WL-1). On Settings only, a round Home button in the header (HD-5) returns to Welcome, and so does the form's Back button (SP-5, SP-6). What's filled in on Settings (game mode, difficulty, names, colors, size) is still there on coming back, including through the privacy screen. This draft is in memory only: a new launch starts fresh, and starting a game clears it. Start, Home and Back move focus to the new screen's heading, with a focus ring only for keyboard use. Home and Back (and Android back, SP-7) step back in the browser history when Start opened Settings, so browser Back from Welcome doesn't reopen Settings; when Settings was opened directly they replace its address with Welcome's.
 - **WL-13, WL-14**: Settings has no goal sentence or "How to play" link. The rules panel repeats Welcome's demo and steps (RL-1).
 - **WL-15, WL-16**: Coming back from the privacy screen returns to the screen it was opened from. Leaving a finished game through Settings doesn't reopen Welcome.
 - **WL-17**: With reduced motion, the demo is the still finished board with the winning step highlighted. Choosing a step shows that step as a still picture.
 - **WL-18**: The picture is hidden from assistive technology. The six steps are a normal ordered list, and the highlighted one is marked as the current step.
 - **WL-19**: Welcome fits a 320 × 568 screen with Start visible and no page scrolling; the demo and the list share the space and the list scrolls inside its area.
 - **WL-20, WL-21**: The demo is inline SVG in theme tokens, so it follows theme and language at once and needs no media files. Its only letters are the players' A and B, on the score chips and inside each claimed square. Its animation stops when the block closes.
-- The Android back button follows AR-3: language menu, then rules panel, then Stop dialog, then the privacy screen or History back to where it was opened (HS-9), then Settings to Welcome, then exit (SP-7). Home and Back are the ways from Settings to Welcome on screen.
+- The Android back button follows AR-3: language menu, then rules panel, then Stop dialog, then the privacy screen or History back to where it was opened (HS-9), then Settings to Welcome, then exit (SP-7). On a Settings the launch skipped Welcome for, back exits the app, until Welcome has been shown in this session (through Home or Back); from then on it goes to Welcome again (RP-5, RP-6). Home and Back are the ways from Settings to Welcome on screen.
 
 Acceptance:
 - Given a launch with no saved game, then Welcome shows the demo, a caption, Start and the footer, and no Home button.
@@ -228,7 +229,7 @@ Acceptance:
 
 ## HS: Game history
 
-Spec: [Game history](../game-history/spec.md), issue #127. A **result** is a game that ended, kept with the time it ended; **History** is the screen that lists them (GLOSSARY).
+Spec: [Game history](../features/game-history.md), issue #127. A **result** is a game that ended, kept with the time it ended; **History** is the screen that lists them (GLOSSARY).
 
 Saving results:
 
@@ -242,7 +243,7 @@ Opening History:
 
 - **HS-8**: On Welcome and Settings (not on the game screen) the header has a round history button (HD-1, HD-5), before the theme button and after Home on Settings. Its label is the screen's title, "History". It opens History at `/history`.
 - **HS-23**: With it, Settings' header has five 44 px buttons, so below 360 px wide Settings hides the game's name on screen (HD-2); nothing is clipped and the buttons keep their size.
-- **HS-9**: History's Back button (with a back arrow: at the right edge on phones, right after the title from 768 px), browser Back and the Android back button (AR-3) return to the screen it was opened from, like the privacy screen (PV-3); opened directly, Back leads to the start (Welcome, or the game when one is saved). History has no footer (FT-2). Opening and leaving History move focus to the new screen's heading (WL-11), but opening the app on `/history` leaves focus alone.
+- **HS-9**: History's Settings button (a secondary button with the result panel's Settings label: at the right edge on phones, right after the title from 768 px) always opens Settings, wherever History was opened from (RP-16): a step back in the browser history when the entry before History is Settings (opened from Settings or from a finished game, END-10), so Settings' way back to Welcome (SP-6) still leaves no way forward to Settings; a new entry otherwise. Browser Back and the Android back button (AR-3) return to the screen it was opened from, like the privacy screen (PV-3); opened directly, they lead to the start (Welcome, or the game when one is saved) (RP-17). History has no footer (FT-2). Opening and leaving History move focus to the new screen's heading (WL-11), but opening the app on `/history` leaves focus alone.
 - **HS-10**: With no results, History shows one line: "Finished games will appear here."
 
 The list:
@@ -250,7 +251,7 @@ The list:
 - **HS-11**: Results are listed newest first.
 - **HS-12**: Each row shows, on its top line, the date and time in the interface language (medium date, short time), the size ("5 × 5") and, for a computer game, "vs Computer · Easy/Normal", separated by "·" with no line starting or ending on one when it wraps, plus a "Draw" tag for a draw and a "Stopped" tag for a stopped game; below, both players with their color dots around the score ("5 : 3", player 1 first), the winner in bold with a trophy.
 - **HS-13**: The computer player shows under its translated name with the robot icon, as in a game.
-- **HS-32**: History is one column at every width, in a centred column just wide enough for a 10 × 10 board at full size and the result card side by side (750 px). The list has no height cap and scrolls with the page; the expanded content never scrolls on its own, so the screen's main area is the only scroll area.
+- **HS-32**: History is one column at every width, in a centred column just wide enough for a 10 × 10 board at full size and the result card side by side, plus the expanded card's inset (776 px). The list has no height cap and scrolls with the page; the expanded content never scrolls on its own, so the screen's main area is the only scroll area.
 
 Viewing a result (an accordion; HS-24..HS-34 replace the earlier HS-14, HS-15, HS-18, HS-19 and HS-20):
 
@@ -261,9 +262,9 @@ Viewing a result (an accordion; HS-24..HS-34 replace the earlier HS-14, HS-15, H
 - **HS-28**: Tapping the expanded result's header collapses it, leaving none expanded.
 - **HS-29**: When the device asks for reduced motion, results collapse and expand instantly.
 - **HS-30**: Once the tapped result has expanded, its header is scrolled to the top of the screen's scroll area, smoothly unless the device asks for reduced motion. Focus stays on the header. Collapsing scrolls nothing.
-- **HS-31**: Each header ends with a chevron (Material Symbols Rounded "expand_more") that points down when its result is collapsed and up when it is expanded, turned with `transform` (AR-21). The expanded header has the `accent` border on `accent-soft`.
+- **HS-31**: Each header ends with a chevron (Material Symbols Rounded "expand_more") that points down when its result is collapsed and up when it is expanded, turned with `transform` (AR-21). The expanded result is a card (RP-18..RP-20): one 1 px `accent` outline, rounded like the headers and without a shadow, wraps the expanded header and its content; the header keeps its `accent-soft` fill, a thin `border` divider separates it from the content, and the content sits on `surface` (a collapsed header's color), padded off the outline. The outline grows and shrinks with the content's height as it animates (HS-27, HS-29), and the board leaves room for the card's padding and outline, so a 10 × 10 board fits at 320 px without scrolling sideways.
 - **HS-16**: The expanded result's final board is the game board, locked: its lines and owned squares in the players' colors, no start highlights, taps ignored.
-- **HS-17**: With the board, the expanded result's result card (trophy or robot, the winner or Draw, the score, completed or stopped) and its score list, without Rematch or Settings: under the board, spanning the row's width, and beside it from 1024 px. The board is centred in the row.
+- **HS-17**: With the board, the expanded result's result card (trophy or robot, the winner or Draw, the score, completed or stopped) and its score list, without Rematch, Settings or History: under the board, spanning the row's width, and beside it from 1024 px. The board is centred in the row.
 - **HS-33**: Each header is a button with `aria-expanded` and `aria-controls` pointing at its content while that content is rendered; the content is a `region` named by its header (`aria-labelledby`).
 - **HS-34**: History's top section (the title, the subtitle and Back) stays at the top of the screen while the page scrolls, on an opaque background so the list passes under it unseen. HS-30's scroll lands the tapped header just below it.
 
@@ -306,14 +307,14 @@ Acceptance (checked on a build with `BASE_PATH=/dots-and-boxes/` and by hand, no
 
 ## SV: Search visibility
 
-Spec: [Search visibility](../search-visibility/spec.md), issue #117. One English page, the root, is indexed; the app still opens in the player's language (I18N-2).
+Spec: [Search visibility](../features/search-visibility.md), issue #117. One English page, the root, is indexed; the app still opens in the player's language (I18N-2).
 
 - **SV-1**: The game has a translated **description**, each language's Play short description ("The classic dots and boxes game: draw lines, close squares, beat the computer."). The page's `<meta name="description">` is the English one in the built HTML and follows the language once the app runs.
 - **SV-2**: The published root page's first HTML, before any JavaScript, holds an English Welcome (`lang="en"`): the game's name, the welcome heading, the goal, "How to play" and the six steps, laid out like Welcome with room kept for the header's four round buttons (history, theme, rules, language), Start and the footer, so the swap to the app barely moves anything. Under reduced motion it shows the finished demo with the last step highlighted, as WL-17. The app replaces it when it mounts. Only the Pages build has it; the Android app doesn't.
 - **SV-3**: The root page has exactly one `<h1>`: Welcome's heading ("Welcome to Dots and Boxes"), in the prerendered page and in the app, with no visual change. The header's game name is not a heading.
 - **SV-4**: The Pages build names the root page as canonical and carries a JSON-LD `WebApplication` (free, `operatingSystem` "Web", `inLanguage` `en`, all six languages in `availableLanguage`), a `sitemap.xml` listing the root and the static privacy page, and a `robots.txt` that allows everything and names the sitemap. The static privacy page has a description and its canonical address. A web build whose base is `/` (no `BASE_PATH`) emits none of the absolute URLs (canonical, Open Graph URL and image, JSON-LD, crawl files, privacy canonical) and warns, rather than naming the owner's user site.
 - **SV-5**: A shared link shows a preview: Open Graph (`og:title`, `og:description`, `og:url`, `og:image` with its size, `og:locale` `en_US`, `og:site_name`) and `twitter:card` `summary_large_image`. The image is the English Play feature graphic (1024 × 500), emitted only in the Pages build and left out of the offline precache.
-- **SV-6**: Language behavior doesn't change: the app opens in the saved language, else the device's (I18N-2). Before the app loads, the English Welcome may briefly show, but only where the app will open Welcome: a script before the first paint hides it when a game is saved or the address isn't the root page (`/game`, `/settings`, `/privacy-policy`, `404.html`), so no other screen starts with a flash of Welcome. Without JavaScript, or with no storage on the root page (a crawler), it stays visible.
+- **SV-6**: Language behavior doesn't change: the app opens in the saved language, else the device's (I18N-2). Before the app loads, the English Welcome may briefly show, but only where the app will open Welcome: a script before the first paint hides it when a game is saved, when Start has been pressed before (`WELCOME_SEEN`, read from the app's storage keys; the launch opens Settings, RP-8) or the address isn't the root page (`/game`, `/settings`, `/privacy-policy`, `404.html`), so no other screen starts with a flash of Welcome. Without JavaScript, or with no storage on the root page (a crawler), it stays visible.
 - **SV-7**: Each language's install manifest has that language's description.
 - **SV-8**: The site is verified in Google Search Console by meta tag and the sitemap is submitted there. There are no analytics (PV-1..PV-4).
 - **SV-9**: Once the Android app is in production (one flag), Welcome shows a translated "Get it on Google Play" link, except inside the Android app, and the JSON-LD adds the app as a `MobileApplication` (`operatingSystem` "Android") with its Play listing. Until then neither appears.
@@ -366,7 +367,7 @@ Acceptance:
 
 ## VC: Versus computer
 
-One person plays against the **computer player**. Stories CM-1..40 and the decisions behind them are in [computer-opponent/spec.md](../computer-opponent/spec.md); each rule names the stories it covers.
+One person plays against the **computer player**. Stories CM-1..40 and the decisions behind them are in [features/computer-opponent.md](../features/computer-opponent.md); each rule names the stories it covers.
 
 Setup:
 

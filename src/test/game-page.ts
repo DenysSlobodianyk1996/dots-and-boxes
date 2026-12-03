@@ -584,7 +584,7 @@ export class GamePage {
   }
 
   // what History shows, or null when it isn't open: its title, the line under it saying how many
-  // results are kept, Back, the empty-state line (null
+  // results are kept, the Settings button, the empty-state line (null
   // when there are results) and each result's row, top to bottom (HS-10..HS-13)
   historyScreen() {
     const screen = this.wrapper.find('[data-history-screen]')
@@ -593,7 +593,7 @@ export class GamePage {
     return {
       title: screen.get('h1').text(),
       subtitle: screen.get('[data-history-subtitle]').text(),
-      back: screen.get('[data-history-back]').text(),
+      settings: screen.get('[data-history-settings]').text(),
       empty: empty.exists() ? empty.text() : null,
       rows: screen.findAll('[data-history-row]').map(({ element: row }) => {
         const tag = (name: string) => readText(row.querySelector(`[data-history-${name}]`))
@@ -694,9 +694,9 @@ export class GamePage {
     }
   }
 
-  // History's Back: may step back in the browser history, so wait for that navigation (HS-9)
-  async closeHistory() {
-    await this.afterNavigation(() => this.wrapper.get('[data-history-back]').trigger('click'))
+  // presses History's Settings button, which opens Settings, and waits for it (HS-9, RP-16)
+  async openSettingsFromHistory() {
+    await this.afterNavigation(() => this.wrapper.get('[data-history-settings]').trigger('click'))
   }
 
   // runs an action that navigates, then waits for the navigation and the screen it leads to
@@ -721,6 +721,12 @@ export class GamePage {
 
   get canGoBack() {
     return !!(window.history.state as { back?: unknown } | null)?.back
+  }
+
+  // the address browser Back leads to, or null when it leaves the app
+  get previousPath() {
+    const back = (window.history.state as { back?: unknown } | null)?.back
+    return typeof back === 'string' ? back : null
   }
 
   // the address the app shows, e.g. '/settings' (WL-1)
@@ -1619,6 +1625,13 @@ export class GamePage {
   // the result panel's Settings button: back to setup (END-5, NG-10)
   async openSettings() {
     await this.click('Settings')
+  }
+
+  // the result panel's History button: History in place of the game (RP-11, RP-14)
+  async openHistoryFromResult() {
+    await this.afterNavigation(() =>
+      this.wrapper.get('[data-result-panel] button[data-result-history]').trigger('click'),
+    )
   }
 
   // ---- names (GB-5) ----
