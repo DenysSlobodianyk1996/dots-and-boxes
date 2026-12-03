@@ -723,6 +723,12 @@ export class GamePage {
     return !!(window.history.state as { back?: unknown } | null)?.back
   }
 
+  // the address browser Back leads to, or null when it leaves the app
+  get previousPath() {
+    const back = (window.history.state as { back?: unknown } | null)?.back
+    return typeof back === 'string' ? back : null
+  }
+
   // the address the app shows, e.g. '/settings' (WL-1)
   get path() {
     return this.wrapper.vm.$router.currentRoute.value.path
@@ -1619,6 +1625,13 @@ export class GamePage {
   // the result panel's Settings button: back to setup (END-5, NG-10)
   async openSettings() {
     await this.click('Settings')
+  }
+
+  // the result panel's History button: History in place of the game (RP-11, RP-14)
+  async openHistoryFromResult() {
+    await this.afterNavigation(() =>
+      this.wrapper.get('[data-result-panel] button[data-result-history]').trigger('click'),
+    )
   }
 
   // ---- names (GB-5) ----

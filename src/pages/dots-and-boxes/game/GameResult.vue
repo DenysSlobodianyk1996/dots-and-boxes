@@ -5,7 +5,7 @@
     class="flex w-full flex-col gap-4"
     :class="{ 'sm:w-53 sm:shrink-0': !readOnly }"
   >
-    <!-- read-only (History, HS-17): the same card and score list, without Rematch and Settings.
+    <!-- read-only (History, HS-17): the same card and score list, without the buttons.
          Where Stop was (UP-6). sm+: a full-width stack with Rematch on top, so nothing wraps
          raggedly (UP-8); DOM (and Tab) order follows that stack. Phones: two equal 44 px columns
          with Settings on the left, by `order` (MB-6, MB-8, UP-7) -->
@@ -25,6 +25,17 @@
       >
         <SettingsIcon :size="20" class="shrink-0" />
         {{ t('result.settings') }}
+      </BaseButton>
+      <!-- the finished game in History (RP-11): last in the stack, full width under the two
+           columns on phones; named as the screen it opens, like the header's button (HS-8) -->
+      <BaseButton
+        color="secondary"
+        data-result-history
+        class="order-last col-span-2 min-h-11 w-full gap-2 sm:order-none sm:min-h-0"
+        @click="emit('history')"
+      >
+        <HistoryIcon :size="20" class="shrink-0" />
+        {{ t('history.title') }}
       </BaseButton>
     </div>
 
@@ -84,18 +95,20 @@ import TrophyIcon from '@/shared/icons/TrophyIcon.vue'
 import PlayerScore from './PlayerScore.vue'
 import RefreshIcon from '@/shared/icons/RefreshIcon.vue'
 import SettingsIcon from '@/shared/icons/SettingsIcon.vue'
+import HistoryIcon from '@/shared/icons/HistoryIcon.vue'
 import { useDisplayName } from '@/shared/composables/useDisplayName'
 import { tint } from '@/utils'
 
 const props = defineProps<{
   dotsAndBoxesGame: DotsAndBoxesGame
-  // a past result (History): no Rematch or Settings, and the panel takes its container's width
+  // a past result (History): no buttons, and the panel takes its container's width
   readOnly?: boolean
 }>()
 
 const emit = defineEmits<{
   newGameSettings: []
   rematch: []
+  history: []
 }>()
 
 const { t } = useI18n()

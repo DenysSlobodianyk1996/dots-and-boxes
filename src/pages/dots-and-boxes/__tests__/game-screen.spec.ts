@@ -214,14 +214,14 @@ describe('game screen: side panel layout (UP-4..UP-6)', () => {
     expect(page.sidePanelOrder()).toEqual(['Stop', 'Turn', 'Score', 'hint'])
   })
 
-  it('shows Settings and Rematch in the slot Stop used (UP-6)', async () => {
+  it('shows Rematch, Settings and History in the slot Stop used (UP-6, RP-11)', async () => {
     const page = await startGame()
     expect(page.sidePanelActions()).toEqual(['Stop'])
 
     await page.stopGame()
 
     // DOM (and Tab) order matches the stack from 640 px up: Rematch on top (UP-8)
-    expect(page.sidePanelActions()).toEqual(['Rematch', 'Settings'])
+    expect(page.sidePanelActions()).toEqual(['Rematch', 'Settings', 'History'])
   })
 })
 
@@ -351,18 +351,20 @@ describe('game screen: result (END-3..6)', () => {
     expect(page.scores()).toEqual({ [ANNA.name]: 0, [BOHDAN.name]: 0 })
   })
 
-  it('offers Settings and Rematch, shown in full in both languages (END-5, MB-6)', async () => {
+  it('offers Settings, Rematch and History, shown in full in both languages (END-5, MB-6, RP-11)', async () => {
     const page = await startGame()
     await page.stopGame()
 
     expect(page.resultButtons()).toEqual([
       { label: 'Rematch', shownInFull: true },
       { label: 'Settings', shownInFull: true },
+      { label: 'History', shownInFull: true },
     ])
     await page.switchLanguage('uk')
     expect(page.resultButtons()).toEqual([
       { label: 'Реванш', shownInFull: true },
       { label: 'Налаштування', shownInFull: true },
+      { label: 'Історія', shownInFull: true },
     ])
   })
 

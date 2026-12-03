@@ -12,6 +12,7 @@
         :dots-and-boxes-game="dotsAndBoxesGame"
         @new-game-settings="newGameSettings"
         @rematch="rematch"
+        @history="openHistory"
       />
       <GameStatus
         v-else
@@ -31,6 +32,7 @@ import { GameHistory, StorageService } from '@/services'
 import { CURRENT_GAME } from '@/static'
 import { computed, onUnmounted, ref, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import GameBoard from './game/GameBoard.vue'
 import GameResult from './game/GameResult.vue'
 import GameStatus from './game/GameStatus.vue'
@@ -44,6 +46,7 @@ const props = defineProps<{
 }>()
 
 const selectedDot = ref<Dot | null>(null)
+const router = useRouter()
 
 const { t } = useI18n()
 
@@ -107,6 +110,15 @@ function newGameSettings() {
   computerTurn.cancel()
   StorageService.removeItem(CURRENT_GAME)
   props.dotsAndBoxesGame.reset()
+}
+
+// History in place of the game (RP-12..RP-14): replacing /game, so back leads to the screen before
+// it. The game ends as Settings ends it (it's already in History), once the address has moved, so
+// the page doesn't send the emptied /game on to Settings or Welcome first
+async function openHistory() {
+  computerTurn.cancel()
+  await router.replace({ name: 'history' })
+  newGameSettings()
 }
 </script>
 
