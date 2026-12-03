@@ -124,7 +124,7 @@ The panel with the "How to play" rules, opened from the info button in the heade
 _Avoid_: rules drawer, rules modal, rules toggle
 
 **Welcome**:
-The screen that opens on every launch unless a saved game is restored: the How-to-play demo, its caption and Start, which leads to Setup.
+The screen that opens on launch until Start has been pressed once (later launches skip it for Setup, still reachable through Home and Back), and never when a saved game is restored: the How-to-play demo, its caption and Start, which leads to Setup.
 _Avoid_: onboarding, intro, landing page
 
 **How-to-play demo**:
