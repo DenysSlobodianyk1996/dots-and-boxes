@@ -6,6 +6,7 @@ import {
   startComputerGame,
   startGame,
   stubReducedMotion,
+  stubScreen,
   watchHistoryScrolls,
   type DotPosition,
 } from '@/test/game-page'
@@ -576,6 +577,21 @@ describe('viewing a result', () => {
     expect(page.expandedHistoryResult()).toBe(1)
     expect(scrolls).toEqual(['auto'])
     expect(page.focusedHistoryResult()).toBe(1)
+  })
+
+  it('fits a 10 × 10 board inside the expanded result card on a 320 px phone (HS-31, RP-18)', async () => {
+    stubScreen({ width: 320, sideBySide: false })
+    const page = await startGame({ size: 10 })
+    await page.drawLine([0, 0], [0, 1])
+    await page.stopGame()
+    await page.openSettings()
+
+    await page.openHistory()
+
+    // 320 px less the shell's 8 px gutters, then the card's 1 px outline and 12 px padding on
+    // each side: 278 px for the board, border included
+    expect(page.boardSize().width).toBeLessThanOrEqual(278)
+    expect(page.boardSize().cell).toBe(24)
   })
 
   it('words a computer game for the person, as the game did (HS-17)', async () => {
