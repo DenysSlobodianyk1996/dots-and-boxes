@@ -138,7 +138,7 @@ describe('Android back button (AR-3)', () => {
     expect(app.exitApp).not.toHaveBeenCalled()
   })
 
-  it('goes from History back to where it was opened instead of leaving (HS-9)', async () => {
+  it('goes from History back to where it was opened instead of leaving (HS-9, RP-17)', async () => {
     const page = await openGamePage({ path: '/settings' })
     await page.openHistory()
     await startNative()
