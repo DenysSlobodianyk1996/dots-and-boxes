@@ -3,7 +3,8 @@ import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import DotsAndBoxesGamePage from '@/pages/dots-and-boxes'
 import HistoryPage from '@/pages/history'
 import PrivacyPage from '@/pages/privacy'
-import { WELCOME_SEEN } from '@/static/storage-keys'
+import { DotsAndBoxesGame } from '@/models'
+import { CURRENT_GAME, WELCOME_SEEN } from '@/static/storage-keys'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -33,10 +34,11 @@ let welcomeSkipped = false
 
 // A launch at / opens Settings once Start was pressed on Welcome (RP-1, RP-7, RP-9, WL-1). Only
 // the first navigation: Home and Back still reach Welcome (RP-4). The first navigation replaces
-// the address, so browser Back doesn't show Welcome. A saved game still wins (Page.vue; RP-3)
+// the address, so browser Back doesn't show Welcome. A launch with a saved game opens the game
+// instead (Page.vue; RP-3), so Welcome wasn't skipped for Settings then (RP-5)
 router.beforeEach((to, from) => {
   if (to.name === 'welcome') {
-    if (from === START_LOCATION && hasSeenWelcome()) {
+    if (from === START_LOCATION && hasSeenWelcome() && !hasSavedGame()) {
       welcomeSkipped = true
       return { name: 'settings' }
     }
@@ -47,6 +49,16 @@ router.beforeEach((to, from) => {
 function hasSeenWelcome() {
   try {
     return localStorage.getItem(WELCOME_SEEN) !== null
+  } catch {
+    return false
+  }
+}
+
+// whether a started game is saved, which the launch opens (Page.vue)
+function hasSavedGame() {
+  try {
+    const saved = localStorage.getItem(CURRENT_GAME)
+    return !!saved && new DotsAndBoxesGame(JSON.parse(saved)).isGameStarted
   } catch {
     return false
   }

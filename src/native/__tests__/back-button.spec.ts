@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
-import { openGamePage, startGame } from '@/test/game-page'
+import { ANNA, BOHDAN, openGamePage, savedPlayer, startGame } from '@/test/game-page'
 
 // The Capacitor App plugin, faked at the module boundary: it remembers the back-button listener so
 // a test can press the Android back button, and records exitApp()
@@ -114,6 +114,31 @@ describe('Android back button (AR-3)', () => {
 
     expect(page.isSetupShown).toBe(true)
     expect(app.exitApp).toHaveBeenCalledOnce()
+  })
+
+  it('goes from Settings to Welcome when the launch opened a saved game, not Settings (RP-3, RP-5, SP-7)', async () => {
+    const page = await openGamePage({
+      onWelcome: true,
+      storage: {
+        WELCOME_SEEN: 'true',
+        CURRENT_GAME: {
+          player1: savedPlayer(ANNA),
+          player2: savedPlayer(BOHDAN),
+          size: 2,
+          currentPlayerName: ANNA.name,
+          status: 'playing',
+        },
+      },
+    })
+    expect(page.path).toBe('/game')
+    await page.stopGame()
+    await page.openSettings()
+    await startNative()
+
+    await page.afterNavigation(pressBack)
+
+    expect(page.isWelcomeShown).toBe(true)
+    expect(app.exitApp).not.toHaveBeenCalled()
   })
 
   it('goes to Welcome again once Welcome was shown after the skip (RP-6, SP-7)', async () => {
