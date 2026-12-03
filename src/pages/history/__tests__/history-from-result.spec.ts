@@ -159,4 +159,38 @@ describe("History from a finished game's result panel (RP-11..RP-15)", () => {
     expect(page.path).not.toBe('/game')
     expect(page.isResultShown).toBe(false)
   })
+
+  it.each([
+    ['a launch that skipped Welcome', { onWelcome: true, storage: { WELCOME_SEEN: 'true' } }],
+    ['a launch on Welcome, then Start', { onWelcome: true }],
+  ] as const)(
+    'steps back from History to Settings, the screen before the game, after %s (RP-14, END-10)',
+    async (launch, options) => {
+      const page = await openGamePage(options)
+      if (launch.includes('Start')) await page.clickStart()
+      await page.submitSetup(TWO_PLAYERS_2X2)
+      await page.drawLines(FULL_GAME_DRAW)
+      await page.openHistoryFromResult()
+      expect(page.previousPath).toBe('/settings')
+
+      await page.afterNavigation(() => window.history.back())
+
+      expect(page.historyScreen()).toBeNull()
+      expect(page.isSetupShown).toBe(true)
+      expect(page.path).toBe('/settings')
+    },
+  )
+
+  it("opens Settings with History's Settings button (RP-16)", async () => {
+    const page = await startGame()
+    await page.drawLines(FULL_GAME_DRAW)
+    await page.openHistoryFromResult()
+
+    await page.openSettingsFromHistory()
+
+    expect(page.historyScreen()).toBeNull()
+    expect(page.isResultShown).toBe(false)
+    expect(page.isSetupShown).toBe(true)
+    expect(page.path).toBe('/settings')
+  })
 })

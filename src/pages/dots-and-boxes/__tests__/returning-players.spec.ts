@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ANNA, BOHDAN, openGamePage, savedPlayer } from '@/test/game-page'
 
 const seen = { WELCOME_SEEN: 'true' }
@@ -64,5 +64,17 @@ describe('Returning players', () => {
     const page = await openGamePage({ onWelcome: true, storage: { GAME_MODE: 'computer' } })
 
     expect(page.isWelcomeShown).toBe(true)
+  })
+
+  it('opens Settings on Start even when the device refuses to save (RP-1, WL-11)', async () => {
+    const page = await openGamePage({ onWelcome: true })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+
+    await page.clickStart()
+
+    expect(page.isSetupShown).toBe(true)
+    expect(page.path).toBe('/settings')
   })
 })

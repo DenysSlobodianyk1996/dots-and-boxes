@@ -46,6 +46,8 @@ const router = useRouter()
 
 // the game was left on this page, so /game is on its way to Settings, not Welcome (WL-16)
 const hasLeftGame = ref(false)
+// the game was left with the result's History button: History follows Settings (RP-14)
+let historyAfterGame = false
 
 // a started game always shows, whatever the address; otherwise the address picks (WL-1..WL-3)
 const screen = computed(() => {
@@ -63,7 +65,14 @@ watch(
     if (isStarted && (name === 'welcome' || name === 'settings')) {
       void router.replace({ name: 'game' })
     } else if (!isStarted && name === 'game') {
-      void router.replace({ name: hasLeftGame.value ? 'settings' : 'welcome' })
+      const replaced = router.replace({ name: hasLeftGame.value ? 'settings' : 'welcome' })
+      // History on top of the Settings that replaced /game, so back from History leads to
+      // Settings, the screen before the game (RP-14, END-10). In the same task, so Settings
+      // never paints in between
+      if (historyAfterGame) {
+        historyAfterGame = false
+        void replaced.then(() => router.push({ name: 'history' }))
+      }
     }
   },
   { immediate: true },
@@ -87,7 +96,11 @@ const componentConfig = computed(() => {
       props: {
         dotsAndBoxesGame,
       },
-      listeners: {},
+      listeners: {
+        history: () => {
+          historyAfterGame = true
+        },
+      },
     }
   }
   if (screen.value === 'welcome') {
@@ -95,9 +108,14 @@ const componentConfig = computed(() => {
       component: Welcome,
       props: {},
       listeners: {
-        // later launches at / skip Welcome (RP-1, WL-11)
+        // later launches at / skip Welcome (RP-1, WL-11); a device that can't save still opens
+        // Settings, and shows Welcome again on the next launch
         play: () => {
-          StorageService.setItem(WELCOME_SEEN, 'true')
+          try {
+            StorageService.setItem(WELCOME_SEEN, 'true')
+          } catch {
+            // nothing to do: only the skip is lost
+          }
           return router.push({ name: 'settings' })
         },
       },
