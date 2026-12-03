@@ -144,7 +144,6 @@ const uk: typeof en = {
   history: {
     title: 'Історія',
     subtitle: 'Зберігаються останні {count} ігор.',
-    back: 'Назад',
     empty: 'Тут з’являться завершені ігри.',
     draw: 'Нічия',
     stopped: 'Зупинено',

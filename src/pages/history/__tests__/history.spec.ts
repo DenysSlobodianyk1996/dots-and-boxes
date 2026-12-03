@@ -114,7 +114,7 @@ describe('game history', () => {
     expect(page.historyScreen()).toEqual({
       title: 'History',
       subtitle: 'The last 20 games are kept.',
-      back: 'Back',
+      settings: 'Settings',
       empty: null,
       rows: [
         {
@@ -160,7 +160,7 @@ describe('game history', () => {
     expect(page.historyScreen()).toEqual({
       title: 'History',
       subtitle: 'The last 20 games are kept.',
-      back: 'Back',
+      settings: 'Settings',
       empty: 'Finished games will appear here.',
       rows: [],
     })
@@ -204,7 +204,7 @@ describe('game history', () => {
     const page = await openGamePage({ storage: { GAME_HISTORY: saved } })
     await page.openHistory()
     expect(page.historyScreen()?.empty).toBe('Finished games will appear here.')
-    await page.closeHistory()
+    await page.openSettingsFromHistory()
 
     await page.submitSetup({
       mode: 'twoPlayers',
@@ -320,18 +320,18 @@ describe('opening History', () => {
   })
 
   it.each([
-    ['Welcome', '/', 'Welcome to Dots and Boxes'],
-    ['Settings', '/settings', 'Settings'],
+    ['Welcome', '/'],
+    ['Settings', '/settings'],
   ])(
-    "moves focus to History's heading and back to %s's on Back (WL-11, HS-9)",
-    async (_, path, heading) => {
+    "moves focus to History's heading, then to Settings' on History's Settings button, opened on %s (WL-11, HS-9, RP-16)",
+    async (_, path) => {
       const page = await openGamePage({ path })
 
       await page.openHistory()
       expect(page.focusedHeading()).toBe('History')
 
-      await page.closeHistory()
-      expect(page.focusedHeading()).toBe(heading)
+      await page.openSettingsFromHistory()
+      expect(page.focusedHeading()).toBe('Settings')
     },
   )
 
@@ -374,16 +374,31 @@ describe('opening History', () => {
   it.each([
     ['Welcome', '/'],
     ['Settings', '/settings'],
-  ])('goes back to %s with Back, a step back in the browser history (HS-9)', async (_, path) => {
-    const page = await openGamePage({ path })
-    await page.openHistory()
-    expect(page.path).toBe('/history')
+    ['the address', '/history'],
+  ])(
+    "opens Settings with History's Settings button, opened from %s (HS-9, RP-16)",
+    async (_, path) => {
+      const page = await openGamePage({ path })
+      if (path !== '/history') await page.openHistory()
+      expect(page.path).toBe('/history')
 
-    await page.closeHistory()
+      await page.openSettingsFromHistory()
+
+      expect(page.historyScreen()).toBeNull()
+      expect(page.isSetupShown).toBe(true)
+      expect(page.path).toBe('/settings')
+    },
+  )
+
+  it('still steps back to Welcome with the browser Back button (HS-9, RP-17)', async () => {
+    const page = await openGamePage({ path: '/' })
+    await page.openHistory()
+
+    await page.afterNavigation(() => window.history.back())
 
     expect(page.historyScreen()).toBeNull()
-    expect(page.path).toBe(path)
-    expect(page.canGoBack).toBe(false)
+    expect(page.isWelcomeShown).toBe(true)
+    expect(page.path).toBe('/')
   })
 
   it('goes back with the browser Back button (HS-9)', async () => {
@@ -395,49 +410,53 @@ describe('opening History', () => {
     expect(page.historyScreen()).toBeNull()
     expect(page.path).toBe('/settings')
   })
-
-  it('goes to Welcome from History opened directly (HS-9)', async () => {
-    const page = await openGamePage({ path: '/history' })
-
-    await page.closeHistory()
-
-    expect(page.isWelcomeShown).toBe(true)
-  })
 })
 
 describe('History in every language (HS-21)', () => {
   it.each([
-    ['en', 'History', 'The last 20 games are kept.', 'Back', 'Finished games will appear here.'],
-    ['uk', 'Історія', 'Зберігаються останні 20 ігор.', 'Назад', 'Тут з’являться завершені ігри.'],
+    [
+      'en',
+      'History',
+      'The last 20 games are kept.',
+      'Settings',
+      'Finished games will appear here.',
+    ],
+    [
+      'uk',
+      'Історія',
+      'Зберігаються останні 20 ігор.',
+      'Налаштування',
+      'Тут з’являться завершені ігри.',
+    ],
     [
       'de',
       'Verlauf',
       'Die letzten 20 Spiele werden gespeichert.',
-      'Zurück',
+      'Einstellungen',
       'Beendete Spiele erscheinen hier.',
     ],
     [
       'fr',
       'Historique',
       'Les 20 dernières parties sont conservées.',
-      'Retour',
+      'Paramètres',
       'Les parties terminées apparaîtront ici.',
     ],
     [
       'it',
       'Cronologia',
       'Vengono conservate le ultime 20 partite.',
-      'Indietro',
+      'Impostazioni',
       'Le partite finite appariranno qui.',
     ],
     [
       'es',
       'Historial',
       'Se guardan las últimas 20 partidas.',
-      'Atrás',
+      'Ajustes',
       'Las partidas terminadas aparecerán aquí.',
     ],
-  ] as const)('%s', async (locale, title, subtitle, back, empty) => {
+  ] as const)('%s', async (locale, title, subtitle, settings, empty) => {
     const page = await openGamePage()
     await page.switchLanguage(locale)
     // the button is named as the screen it opens (HS-8)
@@ -445,7 +464,7 @@ describe('History in every language (HS-21)', () => {
 
     await page.openHistory()
 
-    expect(page.historyScreen()).toEqual({ title, subtitle, back, empty, rows: [] })
+    expect(page.historyScreen()).toEqual({ title, subtitle, settings, empty, rows: [] })
   })
 
   it('shows the rows in the language too (HS-12, HS-13)', async () => {
@@ -511,7 +530,7 @@ describe('viewing a result', () => {
     await page.toggleHistoryResult(0)
     expect(page.expandedHistoryResult()).toBeNull()
 
-    await page.closeHistory()
+    await page.openSettingsFromHistory()
     await page.openHistory()
 
     expect(page.expandedHistoryResult()).toBe(0)
