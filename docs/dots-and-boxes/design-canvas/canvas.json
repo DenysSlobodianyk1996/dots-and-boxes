@@ -123,7 +123,7 @@
       "x": 560,
       "y": 940,
       "w": 520,
-      "h": 500
+      "h": 540
     },
     {
       "file": "ResultDraw.dc.html",
@@ -131,7 +131,7 @@
       "x": 1120,
       "y": 940,
       "w": 520,
-      "h": 460
+      "h": 464
     },
     {
       "file": "SetupEnglish.dc.html",
@@ -179,7 +179,7 @@
       "x": 2400,
       "y": 1900,
       "w": 520,
-      "h": 472
+      "h": 512
     },
     {
       "file": "ComputerResultComputerWon.dc.html",
@@ -187,7 +187,7 @@
       "x": 2960,
       "y": 1900,
       "w": 520,
-      "h": 500
+      "h": 540
     },
     {
       "file": "MobileComputerSetup.dc.html",
@@ -273,7 +273,7 @@
       "x": 1840,
       "y": 2960,
       "w": 520,
-      "h": 500
+      "h": 540
     },
     {
       "file": "DarkGameRules.dc.html",
@@ -335,7 +335,7 @@
       "x": 0,
       "y": 0,
       "w": 920,
-      "h": 1112
+      "h": 1118
     },
     {
       "file": "SwatchPicker.dc.html",
@@ -414,7 +414,7 @@
       "x": 0,
       "y": 5300,
       "w": 390,
-      "h": 1160
+      "h": 1162
     },
     {
       "file": "DarkMobileHistory.dc.html",
@@ -423,7 +423,7 @@
       "x": 470,
       "y": 5300,
       "w": 390,
-      "h": 1160
+      "h": 1162
     },
     {
       "file": "DesktopHistory.dc.html",
@@ -431,7 +431,7 @@
       "x": 0,
       "y": 4900,
       "w": 1280,
-      "h": 860
+      "h": 872
     }
   ],
   "annotations": [
@@ -478,7 +478,7 @@
       "x": 2240,
       "y": 3940,
       "w": 340,
-      "text": "Welcome and review adjustments (spec: docs/features/welcome-and-languages.md, #98..#105)\n• Addresses: / Welcome, /settings Settings, /game the game\n• Welcome: title, goal, demo on the left, numbered steps on the right (stacked on phones)\n• The step the demo shows is highlighted; a step can be tapped to jump to it\n• Players are A and B, on the chips and inside claimed squares\n• Rules panel: same goal, demo and steps, smaller; the storyboard is gone\n• In-game hint: bold, in a tinted box with an accent border\n• Mode and Difficulty: the selected option has the switch's 12 px corners and slides between options\nBoards are stills: the demo is shown on its finished frame."
+      "text": "Welcome and review adjustments (spec: docs/features/welcome-and-languages.md, #98..#105)\n• Addresses: / Welcome (Settings on a launch once Start was pressed, RP-1), /settings Settings, /game the game\n• Welcome: title, goal, demo on the left, numbered steps on the right (stacked on phones)\n• The step the demo shows is highlighted; a step can be tapped to jump to it\n• Players are A and B, on the chips and inside claimed squares\n• Rules panel: same goal, demo and steps, smaller; the storyboard is gone\n• In-game hint: bold, in a tinted box with an accent border\n• Mode and Difficulty: the selected option has the switch's 12 px corners and slides between options\nBoards are stills: the demo is shown on its finished frame."
     },
     {
       "id": "welcome-review-mobile",
