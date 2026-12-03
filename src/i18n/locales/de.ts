@@ -144,7 +144,6 @@ const de: typeof en = {
   history: {
     title: 'Verlauf',
     subtitle: 'Die letzten {count} Spiele werden gespeichert.',
-    back: 'Zurück',
     empty: 'Beendete Spiele erscheinen hier.',
     draw: 'Unentschieden',
     stopped: 'Gestoppt',

@@ -10,7 +10,7 @@
       class="mx-auto flex w-full flex-col gap-4"
       :style="{ maxWidth: `${HISTORY_MAX_WIDTH}px` }"
     >
-      <!-- the title, with how many results are kept under it (HS-3), and Back with its arrow: on
+      <!-- the title, with how many results are kept under it (HS-3), and the Settings button: on
            the right below md, right after the title from md (768 px) (HS-9). It stays at the top
            of the screen's scroll area as the list scrolls, opaque and above the boards (HS-34);
            <main>'s top padding would leave a gap above it where the list shows through, so it
@@ -32,15 +32,16 @@
             {{ t('history.subtitle', { count: MAX_RESULTS }) }}
           </p>
         </div>
+        <!-- always to Settings, wherever History was opened from (RP-16); browser and Android back
+             still step back there (RP-17) -->
         <BaseButton
-          data-history-back
+          data-history-settings
           color="secondary"
           type="button"
-          class="min-h-11 shrink-0 gap-1.5 sm:min-h-0"
-          @click="back"
+          class="min-h-11 shrink-0 sm:min-h-0"
+          @click="router.push({ name: 'settings' })"
         >
-          <ArrowBackIcon :size="20" />
-          {{ t('history.back') }}
+          {{ t('result.settings') }}
         </BaseButton>
       </div>
 
@@ -112,13 +113,12 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import GameBoard, { type BesideBoard } from '@/pages/dots-and-boxes/game/GameBoard.vue'
 import GameResult from '@/pages/dots-and-boxes/game/GameResult.vue'
-import { leaveScreen as back } from '@/router'
 import { GameHistory, MAX_RESULTS } from '@/services'
 import AppScreen from '@/shared/components/AppScreen.vue'
 import BaseButton from '@/shared/components/BaseButton.vue'
-import ArrowBackIcon from '@/shared/icons/ArrowBackIcon.vue'
 import ExpandMoreIcon from '@/shared/icons/ExpandMoreIcon.vue'
 import { BOARD_MAX_CELL, BOARD_PADDING, MAX_SIZE } from '@/static'
 import HistoryRow from './HistoryRow.vue'
@@ -132,6 +132,7 @@ const BESIDE_BOARD: BesideBoard[] = [{ query: '(min-width: 64rem)', width: RESUL
 const HISTORY_MAX_WIDTH = MAX_SIZE * BOARD_MAX_CELL + BOARD_PADDING * 2 + 2 + RESULT_WITH_GAP
 
 const { t } = useI18n()
+const router = useRouter()
 
 // read once: nothing ends while History is open
 const results = GameHistory.results()
