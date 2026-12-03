@@ -82,7 +82,7 @@ Acceptance:
 - **END-5**: **Settings** («Налаштування», NG-10) in the result panel clears the saved game and opens the setup screen.
 - **END-6**: **Rematch** in the result panel keeps both players, the size, the game mode and the difficulty, clears all lines and owned squares, and picks a new random first player (VC-18).
 - **END-7**: No moves are possible after the game ends.
-- **END-10**: **History** in the result panel, a secondary button with the history icon labelled as the History screen («Історія», HS-8), ends the finished game the way Settings does (the saved game is cleared, so a relaunch doesn't reopen it; it is already kept in History, HS-1) and shows History in place of the game: `/history` replaces `/game`, so browser and Android back from History lead to the screen before the game. History opens with that game on top and expanded (HS-25). The read-only result in History has no such button (HS-17; RP-11..RP-14).
+- **END-10**: **History** in the result panel, a secondary button with the history icon labelled as the History screen («Історія», HS-8), ends the finished game the way Settings does (the saved game is cleared, so a relaunch doesn't reopen it; it is already kept in History, HS-1) and shows History in place of the game: `/settings` replaces `/game`, as after Settings, and `/history` goes on top of it, so browser and Android back from History lead to Settings, the screen before the game, however the app was launched. History opens with that game on top and expanded (HS-25). The read-only result in History has no such button (HS-17; RP-11..RP-14).
 
 Acceptance:
 - Given N=2 and the last line closes the last square, then the result panel appears immediately.
@@ -243,7 +243,7 @@ Opening History:
 
 - **HS-8**: On Welcome and Settings (not on the game screen) the header has a round history button (HD-1, HD-5), before the theme button and after Home on Settings. Its label is the screen's title, "History". It opens History at `/history`.
 - **HS-23**: With it, Settings' header has five 44 px buttons, so below 360 px wide Settings hides the game's name on screen (HD-2); nothing is clipped and the buttons keep their size.
-- **HS-9**: History's Settings button (a secondary button with the result panel's Settings label: at the right edge on phones, right after the title from 768 px) always opens Settings, a new entry in the browser history, wherever History was opened from (RP-16). Browser Back and the Android back button (AR-3) return to the screen it was opened from, like the privacy screen (PV-3); opened directly, they lead to the start (Welcome, or the game when one is saved) (RP-17). History has no footer (FT-2). Opening and leaving History move focus to the new screen's heading (WL-11), but opening the app on `/history` leaves focus alone.
+- **HS-9**: History's Settings button (a secondary button with the result panel's Settings label: at the right edge on phones, right after the title from 768 px) always opens Settings, wherever History was opened from (RP-16): a step back in the browser history when the entry before History is Settings (opened from Settings or from a finished game, END-10), so Settings' way back to Welcome (SP-6) still leaves no way forward to Settings; a new entry otherwise. Browser Back and the Android back button (AR-3) return to the screen it was opened from, like the privacy screen (PV-3); opened directly, they lead to the start (Welcome, or the game when one is saved) (RP-17). History has no footer (FT-2). Opening and leaving History move focus to the new screen's heading (WL-11), but opening the app on `/history` leaves focus alone.
 - **HS-10**: With no results, History shows one line: "Finished games will appear here."
 
 The list:
@@ -251,7 +251,7 @@ The list:
 - **HS-11**: Results are listed newest first.
 - **HS-12**: Each row shows, on its top line, the date and time in the interface language (medium date, short time), the size ("5 × 5") and, for a computer game, "vs Computer · Easy/Normal", separated by "·" with no line starting or ending on one when it wraps, plus a "Draw" tag for a draw and a "Stopped" tag for a stopped game; below, both players with their color dots around the score ("5 : 3", player 1 first), the winner in bold with a trophy.
 - **HS-13**: The computer player shows under its translated name with the robot icon, as in a game.
-- **HS-32**: History is one column at every width, in a centred column just wide enough for a 10 × 10 board at full size and the result card side by side (750 px). The list has no height cap and scrolls with the page; the expanded content never scrolls on its own, so the screen's main area is the only scroll area.
+- **HS-32**: History is one column at every width, in a centred column just wide enough for a 10 × 10 board at full size and the result card side by side, plus the expanded card's inset (776 px). The list has no height cap and scrolls with the page; the expanded content never scrolls on its own, so the screen's main area is the only scroll area.
 
 Viewing a result (an accordion; HS-24..HS-34 replace the earlier HS-14, HS-15, HS-18, HS-19 and HS-20):
 
