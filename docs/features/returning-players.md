@@ -2,7 +2,7 @@
 
 Terms follow [GLOSSARY.md](../../GLOSSARY.md). User stories carry IDs **RP-n** for commits. Shipped rules this changes: WL-1, WL-11/WL-12 (Welcome on launch), SP-7 and AR-3 (Android back), SV-6 (pre-paint script), HS-9 (History's Back), HS-17 and the result panel's actions (UP-6), HS-31 (expanded header style) in [requirements](../dots-and-boxes/requirements.md).
 
-**Status**: Spec agreed (#138). Agreed in a grilling session on 2026-12-03, from two tester notes and two of the owner's own items, all in one scope.
+**Status**: Shipped (#138, tasks #139–#144). Agreed in a grilling session on 2026-12-03, from two tester notes and two of the owner's own items, all in one scope. The rule changes are folded into [requirements](../dots-and-boxes/requirements.md) (WL-1, WL-11, SP-7, AR-3, SV-6, HS-9, HS-31, UP-6) and the design canvas into [design](../dots-and-boxes/design.md#returning-players-2026-12-03-138); where they differ from this spec, they win.
 
 ## Problem Statement
 
