@@ -38,9 +38,8 @@ describe('Welcome screen', () => {
     expect(page.hasHomeButton).toBe(false)
   })
 
-  it('opens again on the next launch (WL-2)', async () => {
+  it('opens again on the next launch until Start is pressed (WL-2, RP-2)', async () => {
     const page = await openGamePage({ onWelcome: true })
-    await page.clickStart()
 
     const next = await page.reload({ onWelcome: true })
 
@@ -176,8 +175,8 @@ describe('Welcome screen', () => {
     await page.input('player1.name').setValue('Anna')
     await page.clickHome()
 
+    // the launch skips Welcome now that Start was pressed (RP-1)
     const next = await page.reload({ onWelcome: true })
-    await next.clickStart()
 
     expect(next.input('player1.name').element.value).toBe('')
   })

@@ -102,6 +102,30 @@ describe('the prerendered Welcome', () => {
     expect(pages.firstElementChild?.hasAttribute('data-prerendered')).toBe(true)
   })
 
+  // runs the built pre-paint script on the root page with the given storage
+  function prePaintHides(storage: Record<string, string>) {
+    const script = [...pagesDoc.head.querySelectorAll('script')].find((s) =>
+      s.textContent?.includes('data-prerender-hidden'),
+    )
+    if (!script?.textContent) throw new Error('No pre-paint script in the head')
+    window.history.replaceState({}, '', '/dots-and-boxes/')
+    for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value)
+    document.documentElement.removeAttribute('data-prerender-hidden')
+    new Function(script.textContent)()
+    const hidden = document.documentElement.hasAttribute('data-prerender-hidden')
+    document.documentElement.removeAttribute('data-prerender-hidden')
+    localStorage.clear()
+    return hidden
+  }
+
+  it('shows on the root page on a first visit (SV-6)', () => {
+    expect(prePaintHides({})).toBe(false)
+  })
+
+  it('is hidden on the root page once Start was pressed, as Settings opens (RP-8, SV-6)', () => {
+    expect(prePaintHides({ WELCOME_SEEN: 'true' })).toBe(true)
+  })
+
   it('is not in the Android build', () => {
     expect(android.innerHTML.trim()).toBe('')
   })

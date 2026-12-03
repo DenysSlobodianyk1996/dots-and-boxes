@@ -23,7 +23,7 @@ import Welcome from './welcome/Welcome.vue'
 import AppFooter from '@/shared/components/AppFooter.vue'
 import AppScreen from '@/shared/components/AppScreen.vue'
 import { StorageService } from '@/services/storage.service.ts'
-import { CURRENT_GAME } from '@/static/storage-keys.ts'
+import { CURRENT_GAME, WELCOME_SEEN } from '@/static/storage-keys.ts'
 
 const dotsAndBoxesGame = reactive<DotsAndBoxesGame>(new DotsAndBoxesGame())
 
@@ -95,7 +95,11 @@ const componentConfig = computed(() => {
       component: Welcome,
       props: {},
       listeners: {
-        play: () => router.push({ name: 'settings' }),
+        // later launches at / skip Welcome (RP-1, WL-11)
+        play: () => {
+          StorageService.setItem(WELCOME_SEEN, 'true')
+          return router.push({ name: 'settings' })
+        },
       },
     }
   }

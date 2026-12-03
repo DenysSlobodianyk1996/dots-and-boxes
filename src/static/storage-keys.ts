@@ -7,3 +7,5 @@ export const DIFFICULTY = 'DIFFICULTY'
 export const THEME = 'THEME'
 // the last 20 results, newest first; only the game history module reads and writes it (HS-1..HS-7)
 export const GAME_HISTORY = 'GAME_HISTORY'
+// true once Start was pressed on Welcome; a launch at / then opens Settings (RP-1, WL-1, WL-11)
+export const WELCOME_SEEN = 'WELCOME_SEEN'
