@@ -411,6 +411,21 @@ describe('opening History', () => {
     expect(page.historyScreen()).toBeNull()
     expect(page.path).toBe('/settings')
   })
+
+  it("steps back to the Settings it was opened from with History's Settings button, so Home's step back from Settings still leaves no way forward to it (HS-9, RP-16, SP-6)", async () => {
+    const page = await openGamePage({ onWelcome: true })
+    await page.clickStart()
+    await page.openHistory()
+
+    await page.openSettingsFromHistory()
+    expect(page.isSetupShown).toBe(true)
+    expect(page.focusedHeading()).toBe('Settings')
+    expect(page.previousPath).toBe('/')
+
+    await page.clickHome()
+    expect(page.isWelcomeShown).toBe(true)
+    expect(page.canGoBack).toBe(false)
+  })
 })
 
 describe('History in every language (HS-21)', () => {
@@ -616,8 +631,12 @@ describe('viewing a result', () => {
   it('words a computer game for the person, as the game did (HS-17)', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const page = await startComputerGame({ difficulty: 'normal', first: 1 })
+    // the computer's choices among equal lines are random: fixed, so it never gives the person a
+    // square once safe lines run out on this small board
+    vi.spyOn(Math, 'random').mockReturnValue(0)
     // the person draws the top-left square's sides until the computer can claim it; on Normal the
-    // computer never draws a third side itself, so the claim is always the computer's
+    // computer never draws a third side itself while it has a safe line, so the claim is the
+    // computer's
     const sides: [DotPosition, DotPosition][] = [
       [
         [0, 0],

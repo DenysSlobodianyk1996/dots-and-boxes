@@ -39,7 +39,7 @@
           color="secondary"
           type="button"
           class="min-h-11 shrink-0 sm:min-h-0"
-          @click="router.push({ name: 'settings' })"
+          @click="openSettings"
         >
           {{ t('result.settings') }}
         </BaseButton>
@@ -153,6 +153,14 @@ const HISTORY_MAX_WIDTH =
 
 const { t } = useI18n()
 const router = useRouter()
+
+// a new entry, unless History was opened from Settings: then a step back to it, so Settings'
+// way back to Welcome (Home, Back) still steps back and leaves no way forward to Settings (SP-6)
+function openSettings() {
+  const settings = router.resolve({ name: 'settings' }).fullPath
+  if (window.history.state?.back === settings) router.back()
+  else void router.push({ name: 'settings' })
+}
 
 // read once: nothing ends while History is open
 const results = GameHistory.results()
