@@ -32,7 +32,7 @@ Source files for the artboards are in [design-canvas/](design-canvas/) (`*.dc.ht
 
 ### Versus computer mode (approved 2026-11-17, #8)
 
-Spec: [computer-opponent/spec.md](../computer-opponent/spec.md) (stories CM-n), shipped as [requirements VC](requirements.md#vc-versus-computer). The product owner approved these artboards on 2026-11-17 (#8). The setup screens 1, 7, 14 and 15 now start with the game mode switch, with **Two players** selected; the rest of each screen is unchanged [CM-1, CM-6, CM-34]. The sample person is Ярослава Петрук on Ukrainian screens and Alexandra Brown on English ones, both exactly 15 characters and never cut [GS-1, GB-5]. The person's color is coral and the computer's automatic color is teal, which is what the swatch rule gives for coral [CM-9, VR-37]. (Before the visual refresh the mockups used an illustrative red and green.) Desktop game screens are in Ukrainian and mobile game screens in English, so every new string appears in both languages.
+Spec: [features/computer-opponent.md](../features/computer-opponent.md) (stories CM-n), shipped as [requirements VC](requirements.md#vc-versus-computer). The product owner approved these artboards on 2026-11-17 (#8). The setup screens 1, 7, 14 and 15 now start with the game mode switch, with **Two players** selected; the rest of each screen is unchanged [CM-1, CM-6, CM-34]. The sample person is Ярослава Петрук on Ukrainian screens and Alexandra Brown on English ones, both exactly 15 characters and never cut [GS-1, GB-5]. The person's color is coral and the computer's automatic color is teal, which is what the swatch rule gives for coral [CM-9, VR-37]. (Before the visual refresh the mockups used an illustrative red and green.) Desktop game screens are in Ukrainian and mobile game screens in English, so every new string appears in both languages.
 
 Desktop page (second row):
 
@@ -91,7 +91,7 @@ Message keys added to both locales (`src/i18n/locales`):
 
 ### Visual refresh (approved 2026-11-18, #23)
 
-Spec: [visual-refresh/spec.md](../visual-refresh/spec.md) (stories VR-n). The design follows the approved prototype (game layout A, logo combo 1); the prototype branch was deleted after the refresh was built. Every artboard above is restyled in light Warm cream: the header replaces the bare language toggle, the swatch picker replaces the color input, and the Show/Hide rules toggle is gone [VR-1..VR-10, VR-18, VR-28, VR-32]. The sample players are now coral (Оля, Ярослава Петрук, Ann) and teal (Богдан, Bob, the computer); teal is exactly the swatch the computer picks against coral [VR-37]. Desktop game artboards are 520 px wide so the 212 px result panel fits beside the board.
+Spec: [features/visual-refresh.md](../features/visual-refresh.md) (stories VR-n). The design follows the approved prototype (game layout A, logo combo 1); the prototype branch was deleted after the refresh was built. Every artboard above is restyled in light Warm cream: the header replaces the bare language toggle, the swatch picker replaces the color input, and the Show/Hide rules toggle is gone [VR-1..VR-10, VR-18, VR-28, VR-32]. The sample players are now coral (Оля, Ярослава Петрук, Ann) and teal (Богдан, Bob, the computer); teal is exactly the swatch the computer picks against coral [VR-37]. Desktop game artboards are 520 px wide so the 212 px result panel fits beside the board.
 
 Desktop page, D row (dark):
 
@@ -115,7 +115,7 @@ Boards W1 and W2 (mobile) and W3 and W4 (desktop) show Welcome, light and dark, 
 
 ### Game history (2026-12-01, #127; accordion 2026-12-02, #136)
 
-Spec: [game-history/spec.md](../game-history/spec.md), folded into HS-1..HS-34 in [requirements](requirements.md#hs-game-history), with HD-1, HD-2, HD-5, FT-2 and AR-3.
+Spec: [features/game-history.md](../features/game-history.md), folded into HS-1..HS-34 in [requirements](requirements.md#hs-game-history), with HD-1, HD-2, HD-5, FT-2 and AR-3.
 
 - **Header**: Welcome's boards (W1–W4) gain the round history button (Material Symbols Rounded "history") before the theme button, and every Settings board (1, 7, 14–17, 22, 23, D1, D7) has it after Home, so Settings has five buttons. The phone Settings boards draw the header as the app does below 400 px (name 14 px, tight, 4 px gaps), so the name keeps to two lines. B1 adds a row "Welcome and Settings": Welcome and Settings at 390 px and Settings at 320 px, where the name is hidden on screen (screen-reader text only) and the logo stays [HS-8, HS-23, HD-1, HD-2].
 - **H1, H2** (390 px, light and dark): History on a phone. Under the game-screen header (theme, info, language), the "History" title (24 px / 800) with "The last 20 games are kept." under it (14 px `muted`, `history.subtitle`) and, at the right edge of that row (below 768 px), the secondary Settings button (the result panel's Settings label, no icon) [HS-3, HS-9, RP-16]. This top section stays at the top of the screen while the list scrolls, on the opaque `paper` background, and a header scrolled to the top lands just below it [HS-34]. Then the list, one column with no height cap, scrolling with the page: each result is a header card (12 px radius, 8 × 12 px padding) with the row and, at its end, a 24 px `ink-soft` chevron (Material Symbols Rounded "expand_more"), pointing down when collapsed and turned 180° when expanded. The row: on top, in 12 px `muted`, the date, the size and "vs Computer · Normal", separated by "·" with no line starting on one, and the Draw (`accent-soft`) or Stopped (`surface-strong`) tag on the right; below, both players with their color dots around the bold score, the winner bold with a coral trophy, the second player mirrored. The expanded header (the newest on arrival) has the `accent` border on `accent-soft`, and right under it, 12 px down, its content: the locked board, centred, then the read-only result card ("You won!", 9 : 7, "All squares are filled.") and the score list, without Rematch or Settings; the other results follow [HS-10..HS-13, HS-16, HS-17, HS-24..HS-26, HS-31, HS-32].
@@ -125,7 +125,7 @@ Spec: [game-history/spec.md](../game-history/spec.md), folded into HS-1..HS-34 i
 
 ### Short name, goal and lighter header (2026-11-19, #67)
 
-Spec: [short-name-and-goal/spec.md](../short-name-and-goal/spec.md) (stories NG-n), folded into HD, APP, PWA, RL, I18N and END in [requirements](requirements.md). The local boards were updated to the shipped UI (#71), with text from `src/i18n/locales`:
+Spec: [features/short-name-and-goal.md](../features/short-name-and-goal.md) (stories NG-n), folded into HD, APP, PWA, RL, I18N and END in [requirements](requirements.md). The local boards were updated to the shipped UI (#71), with text from `src/i18n/locales`:
 
 - **Header** on the setup boards (1, 7, 14–17, 22, 23, D1, D7), the rules panel boards (12, 13, D12, D13), B1 and the B3 tab bars: the short name «Крапки й квадрати» / "Dots and Boxes", and the language as a third round button like theme and info (44 px on phones, 36 px from 640 px) showing the current language. B1 adds the language button to its Buttons row and notes its label, the switch in the target language [NG-1..NG-4, NG-11].
 - **Setup boards**: the screen opens with the goal sentence (centered, 16 px `ink-soft`, the name bold in `ink`) ending with the "Як грати →" / "How to play →" link (`accent`, underlined, 44 px tall on phones), then the **Settings** / «Налаштування» title at 24 px / 800, 24 px below. There is no info button on the setup screen [NG-5, NG-6, NG-8, NG-9]. The form ends with one row of two equal-width buttons, 12 px apart: a secondary **Назад** / **Back** (`surface-strong`, `ink`) on the left and the coral primary **Грати** / **Play** on the right [SP-4, SP-5].
@@ -476,7 +476,7 @@ src/shared/components/LanguageMenu.vue
 
 ## Visual refresh [VR-1..52]
 
-Spec: [visual-refresh/spec.md](../visual-refresh/spec.md). Artboards: see [Visual refresh](#visual-refresh-approved-2026-11-18-23) under Visual draft. The game screen keeps its structure and component split (prototype variant A); only styling changes [VR-10].
+Spec: [features/visual-refresh.md](../features/visual-refresh.md). Artboards: see [Visual refresh](#visual-refresh-approved-2026-11-18-23) under Visual draft. The game screen keeps its structure and component split (prototype variant A); only styling changes [VR-10].
 
 ### Palette and theme [VR-1..VR-5, VR-11..VR-17]
 

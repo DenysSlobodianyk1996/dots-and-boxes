@@ -1,6 +1,6 @@
 # Publishing checklist: Google Play
 
-Everything from "no app in Play Console" to "a release is a tag push", in order ([AR-18](../android-release/spec.md#store-package-ar-13ar-19)). Tick the boxes as you go. Package name: **`app.dotsandboxes`**. Account type: personal, so Play requires the closed test in step 5.
+Everything from "no app in Play Console" to "a release is a tag push", in order ([AR-18](../features/android-release.md#store-package-ar-13ar-19)). Tick the boxes as you go. Package name: **`app.dotsandboxes`**. Account type: personal, so Play requires the closed test in step 5.
 
 What you'll need, all in this folder or linked from it:
 

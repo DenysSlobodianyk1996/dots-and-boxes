@@ -2,7 +2,7 @@
 
 Two players take turns drawing lines between neighboring dots on a square grid. Closing a square makes the player who closed it its owner. Whoever owns more squares wins. The two players are either two people on one device (**Two players**) or one person and the computer player (**Versus computer**, see [VC](#vc-versus-computer)).
 
-Domain terms (Dot, Line, Square, Owned square, Dot1/Dot2, Turn, Swatch, Rules panel, Theme, …) are defined in [GLOSSARY.md](../../GLOSSARY.md). Decisions behind the rules are in [docs/adr/](../adr/). The look, the header, the rules panel, the swatches and the installable app came with the visual refresh ([visual-refresh/spec.md](../visual-refresh/spec.md), stories VR-n); each rule names the stories it covers.
+Domain terms (Dot, Line, Square, Owned square, Dot1/Dot2, Turn, Swatch, Rules panel, Theme, …) are defined in [GLOSSARY.md](../../GLOSSARY.md). Decisions behind the rules are in [docs/adr/](../adr/). The look, the header, the rules panel, the swatches and the installable app came with the visual refresh ([features/visual-refresh.md](../features/visual-refresh.md), stories VR-n); each rule names the stories it covers.
 
 ## GS: Game setup (existing screen)
 
@@ -147,7 +147,7 @@ Acceptance:
 
 ## WL: Welcome
 
-Spec: [Welcome and languages](../welcome-and-languages/spec.md), issue #89.
+Spec: [Welcome and languages](../features/welcome-and-languages.md), issue #89.
 
 - **WL-1, WL-2**: Each screen has its own address: `/` is **Welcome**, `/settings` is Settings and `/game` is the game. A launch at `/` without a saved game opens Welcome, and reloading a page keeps its address. `/game` without a game leads to Welcome, and any unknown address leads to `/`.
 - **WL-3**: A saved game, finished or not, always opens at `/game`: `/` and `/settings` lead there while a game exists.
@@ -228,7 +228,7 @@ Acceptance:
 
 ## HS: Game history
 
-Spec: [Game history](../game-history/spec.md), issue #127. A **result** is a game that ended, kept with the time it ended; **History** is the screen that lists them (GLOSSARY).
+Spec: [Game history](../features/game-history.md), issue #127. A **result** is a game that ended, kept with the time it ended; **History** is the screen that lists them (GLOSSARY).
 
 Saving results:
 
@@ -306,7 +306,7 @@ Acceptance (checked on a build with `BASE_PATH=/dots-and-boxes/` and by hand, no
 
 ## SV: Search visibility
 
-Spec: [Search visibility](../search-visibility/spec.md), issue #117. One English page, the root, is indexed; the app still opens in the player's language (I18N-2).
+Spec: [Search visibility](../features/search-visibility.md), issue #117. One English page, the root, is indexed; the app still opens in the player's language (I18N-2).
 
 - **SV-1**: The game has a translated **description**, each language's Play short description ("The classic dots and boxes game: draw lines, close squares, beat the computer."). The page's `<meta name="description">` is the English one in the built HTML and follows the language once the app runs.
 - **SV-2**: The published root page's first HTML, before any JavaScript, holds an English Welcome (`lang="en"`): the game's name, the welcome heading, the goal, "How to play" and the six steps, laid out like Welcome with room kept for the header's four round buttons (history, theme, rules, language), Start and the footer, so the swap to the app barely moves anything. Under reduced motion it shows the finished demo with the last step highlighted, as WL-17. The app replaces it when it mounts. Only the Pages build has it; the Android app doesn't.
@@ -366,7 +366,7 @@ Acceptance:
 
 ## VC: Versus computer
 
-One person plays against the **computer player**. Stories CM-1..40 and the decisions behind them are in [computer-opponent/spec.md](../computer-opponent/spec.md); each rule names the stories it covers.
+One person plays against the **computer player**. Stories CM-1..40 and the decisions behind them are in [features/computer-opponent.md](../features/computer-opponent.md); each rule names the stories it covers.
 
 Setup:
 
