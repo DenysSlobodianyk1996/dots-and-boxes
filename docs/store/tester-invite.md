@@ -1,6 +1,6 @@
 # Closed-test tester invitation
 
-Text to send to closed-test testers ([AR-19](../android-release/spec.md#store-package-ar-13ar-19)). A personal developer account needs **at least 12 testers opted in for 14 days in a row** before it can apply for production ([checklist](publishing-checklist.md) step 5), so ask a few more than 12: some people forget to opt in or uninstall early.
+Text to send to closed-test testers ([AR-19](../features/android-release.md#store-package-ar-13ar-19)). A personal developer account needs **at least 12 testers opted in for 14 days in a row** before it can apply for production ([checklist](publishing-checklist.md) step 5), so ask a few more than 12: some people forget to opt in or uninstall early.
 
 Before sending, replace the placeholders:
 

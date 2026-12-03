@@ -1,6 +1,6 @@
 # Play Console form answers
 
-Ready answers for every form Play Console asks for before the first release ([AR-14](../android-release/spec.md#store-package-ar-13ar-19)). Work through them in the order of the [publishing checklist](publishing-checklist.md). Form names follow Play Console's **Policy and programs → App content** page and **Grow users → Store presence**; Google renames menu items now and then, so look for the form's title if a path has moved.
+Ready answers for every form Play Console asks for before the first release ([AR-14](../features/android-release.md#store-package-ar-13ar-19)). Work through them in the order of the [publishing checklist](publishing-checklist.md). Form names follow Play Console's **Policy and programs → App content** page and **Grow users → Store presence**; Google renames menu items now and then, so look for the form's title if a path has moved.
 
 > **Owner decisions** (nobody can answer these for you):
 > 1. **Contact email** in Store settings: `<CONTACT_EMAIL — owner fills in>`.
