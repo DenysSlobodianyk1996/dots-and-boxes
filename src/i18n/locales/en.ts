@@ -153,7 +153,6 @@ const en = {
   history: {
     title: 'History',
     subtitle: 'The last {count} games are kept.',
-    back: 'Back',
     empty: 'Finished games will appear here.',
     draw: 'Draw',
     stopped: 'Stopped',

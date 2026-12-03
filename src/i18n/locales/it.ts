@@ -141,7 +141,6 @@ const it: typeof en = {
   history: {
     title: 'Cronologia',
     subtitle: 'Vengono conservate le ultime {count} partite.',
-    back: 'Indietro',
     empty: 'Le partite finite appariranno qui.',
     draw: 'Pareggio',
     stopped: 'Fermata',

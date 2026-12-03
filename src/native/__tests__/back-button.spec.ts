@@ -106,6 +106,28 @@ describe('Android back button (AR-3)', () => {
     expect(page.input('player1.name').element.value).toBe('Anna')
   })
 
+  it('leaves the app from a Settings the launch skipped Welcome for (RP-5, SP-7)', async () => {
+    const page = await openGamePage({ onWelcome: true, storage: { WELCOME_SEEN: 'true' } })
+    await startNative()
+
+    await pressBack()
+
+    expect(page.isSetupShown).toBe(true)
+    expect(app.exitApp).toHaveBeenCalledOnce()
+  })
+
+  it('goes to Welcome again once Welcome was shown after the skip (RP-6, SP-7)', async () => {
+    const page = await openGamePage({ onWelcome: true, storage: { WELCOME_SEEN: 'true' } })
+    await page.clickHome()
+    await page.clickStart()
+    await startNative()
+
+    await page.afterNavigation(pressBack)
+
+    expect(page.isWelcomeShown).toBe(true)
+    expect(app.exitApp).not.toHaveBeenCalled()
+  })
+
   it('leaves the app from Welcome (SP-7)', async () => {
     const page = await openGamePage({ onWelcome: true })
     await startNative()
@@ -138,7 +160,7 @@ describe('Android back button (AR-3)', () => {
     expect(app.exitApp).not.toHaveBeenCalled()
   })
 
-  it('goes from History back to where it was opened instead of leaving (HS-9)', async () => {
+  it('goes from History back to where it was opened instead of leaving (HS-9, RP-17)', async () => {
     const page = await openGamePage({ path: '/settings' })
     await page.openHistory()
     await startNative()

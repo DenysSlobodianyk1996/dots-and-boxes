@@ -52,9 +52,10 @@ import { BOARD_MAX_CELL, BOARD_PADDING } from '@/static'
 import { tint } from '@/utils'
 
 type DotState = 'idle' | 'start' | 'selected' | 'target'
-// what sits beside the board, gaps included, while a media query matches; the last match wins
+// what sits beside the board, gaps included, while a media query matches (at every size without
+// one); the last match wins
 export interface BesideBoard {
-  query: string
+  query?: string
   width: number
 }
 
@@ -103,12 +104,15 @@ const { t } = useI18n()
 const displayName = useDisplayName()
 
 const besideMedia = (props.beside ?? GAME_SCREEN_BESIDE).map(({ query, width }) => ({
-  media: window.matchMedia(query),
+  media: query === undefined ? undefined : window.matchMedia(query),
   width,
 }))
 // the width beside the board at the current screen size
 function besideWidth() {
-  return besideMedia.reduce((width, beside) => (beside.media.matches ? beside.width : width), 0)
+  return besideMedia.reduce(
+    (width, beside) => (!beside.media || beside.media.matches ? beside.width : width),
+    0,
+  )
 }
 // The width the app shell gives its content: its padding is p-safe-2, so on Android in landscape
 // it leaves out the navigation bar and the camera cutout as well as the gutters (MB-3).

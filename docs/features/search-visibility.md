@@ -124,4 +124,4 @@ Make the root page rank for English searches such as "dots and boxes online". Vi
 ## Further Notes
 
 - Nothing visible changes except the Play link (later) and possibly a brief English flash before the app loads. So the design canvas and store images need no update for SV-1..SV-8. SV-9 adds a visible link, so the canvas and store images get updated when it ships.
-- The repo rename left no redirect from the old URL (see [short-name-and-goal](../short-name-and-goal/spec.md)). Search Console will show whether the old URL still gets traffic.
+- The repo rename left no redirect from the old URL (see [short-name-and-goal](./short-name-and-goal.md)). Search Console will show whether the old URL still gets traffic.
