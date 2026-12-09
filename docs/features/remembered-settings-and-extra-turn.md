@@ -2,7 +2,7 @@
 
 Terms follow [GLOSSARY.md](../../GLOSSARY.md). User stories carry IDs **ET-n** for commits. Shipped rules this changes: TR-1 (the turn always passes), VC-10, VC-11, VC-17, VC-21 (the computer player's turn), END-8 (the hint), WL-4..WL-9 and RL-5 (demo and rules text), WL-11 (the Settings draft) in [requirements](../dots-and-boxes/requirements.md). Supersedes [ADR-0002](../adr/0002-turn-always-passes.md) with [ADR-0004](../adr/0004-claiming-a-square-earns-another-turn.md).
 
-**Status**: Spec agreed. Agreed in a grilling session on 2026-12-09, from three tester notes (Samsung Galaxy S24 Ultra), all in one scope. The rule changes are folded into requirements while the work is built; where they differ from this spec, requirements win once shipped.
+**Status**: Spec agreed (#147). Agreed in a grilling session on 2026-12-09, from three tester notes (Samsung Galaxy S24 Ultra), all in one scope. The rule changes are folded into requirements while the work is built; where they differ from this spec, requirements win once shipped.
 
 ## Problem Statement
 
