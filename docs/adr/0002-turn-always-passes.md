@@ -1,5 +1,7 @@
 # The turn always passes, even after claiming a square
 
+**Superseded** by [ADR-0004](0004-claiming-a-square-earns-another-turn.md) (2026-12-09): claiming a square now earns another turn.
+
 After every line the turn goes to the other player, including when that line closed one or two squares. This deliberately differs from classic dots-and-boxes, where closing a square earns another move; the product owner chose strict alternation.
 
 ## Consequences

@@ -58,7 +58,7 @@ _Avoid_: AI, bot, PC, robot
 The player whose turn it is.
 
 **Turn**:
-One player's chance to draw exactly one line; it always passes to the other player afterwards.
+One player's run of lines: it continues after a line that claims a square and passes to the other player after a line that claims none (ADR-0004).
 _Avoid_: round
 
 **Score**:
@@ -86,7 +86,7 @@ _Avoid_: tie
 A new game with the same players, size, game mode and difficulty, on an empty board.
 
 **Setup**:
-Choosing the game mode, difficulty, players and size before a game starts. Its screen is titled "Settings" / «Налаштування». It opens with the game mode and difficulty of the last game started.
+Choosing the game mode, difficulty, players and size before a game starts. Its screen is titled "Settings" / «Налаштування». It opens with the settings of the last game started (game mode, difficulty, names, colors, size), kept across launches.
 _Avoid_: config
 
 **Settings** (result panel button):
