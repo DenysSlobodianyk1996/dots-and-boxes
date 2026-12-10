@@ -1,4 +1,4 @@
-import type { Difficulty, DotsAndBoxesGame } from './dots-and-boxes-game.model'
+import { type Difficulty, DotsAndBoxesGame } from './dots-and-boxes-game.model'
 import type { Line } from './line.model'
 
 /** Returns a number in [0, 1), like Math.random. Tests pass a fixed one. */
@@ -32,8 +32,29 @@ function best(moves: Line[], score: (move: Line) => number): Line[] {
   return moves.filter((_, index) => scores[index] === top)
 }
 
-// Normal: claim the most squares (two before one, CM-23); else a random safe line (CM-24);
-// else the line giving away the fewest squares (CM-25). Ties go to the random source.
+// an independent copy, so trying lines doesn't change the game
+const copyOf = (game: DotsAndBoxesGame) => new DotsAndBoxesGame(JSON.parse(JSON.stringify(game)))
+
+// how many squares the opponent claims in a row after `move`: closing a square earns another
+// turn (ET-14), so they keep drawing the line that claims the most until none claims anything
+function chainGivenAway(game: DotsAndBoxesGame, move: Line): number {
+  const after = copyOf(game)
+  after.drawLine(move)
+  let claimed = 0
+  for (;;) {
+    const replies = after.legalMoves()
+    if (replies.length === 0) return claimed
+    const reply = best(replies, (line) => claims(sideCountsBeside(after, line)))[0]!
+    const closed = claims(sideCountsBeside(after, reply))
+    if (closed === 0) return claimed
+    after.drawLine(reply)
+    claimed += closed
+  }
+}
+
+// Normal: claim the most squares (two before one, ET-35); else a random safe line (ET-36);
+// else the line after which the opponent claims the fewest squares in a row (ET-37).
+// Ties go to the random source.
 const normal: Strategy = (game, moves, random) => {
   const sideCountsByMove = new Map(moves.map((move) => [move.key, sideCountsBeside(game, move)]))
   const sidesOf = (move: Line) => sideCountsByMove.get(move.key) ?? []
@@ -41,8 +62,11 @@ const normal: Strategy = (game, moves, random) => {
   const claiming = best(moves, (move) => claims(sidesOf(move)))
   if (claims(sidesOf(claiming[0]!)) > 0) return pickRandom(claiming, random)
 
+  const safe = moves.filter((move) => givesAway(sidesOf(move)) === 0)
+  if (safe.length > 0) return pickRandom(safe, random)
+
   return pickRandom(
-    best(moves, (move) => -givesAway(sidesOf(move))),
+    best(moves, (move) => -chainGivenAway(game, move)),
     random,
   )
 }
