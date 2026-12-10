@@ -181,9 +181,10 @@ describe('Welcome screen', () => {
     expect(next.input('player1.name').element.value).toBe('')
   })
 
-  it('opens Settings blank after a started game has used the draft (WL-12)', async () => {
+  it('opens Settings with the game played after a started game has used the draft (WL-12, ET-8)', async () => {
     const page = await openGamePage({ onWelcome: true })
     await page.clickStart()
+    await page.input('player1.name').setValue('Olena')
     await page.clickHome()
     await page.clickStart()
     await page.input('player1.name').setValue('Anna')
@@ -191,7 +192,7 @@ describe('Welcome screen', () => {
     await page.stopGame()
     await page.openSettings()
 
-    expect(page.input('player1.name').element.value).toBe('')
+    expect(page.input('player1.name').element.value).toBe('Anna')
   })
 
   it('moves focus to the Settings heading on Start (WL-11)', async () => {

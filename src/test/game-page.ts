@@ -1064,6 +1064,24 @@ export class GamePage {
     return this.wrapper.find<HTMLInputElement>(`[id="${id}"]`)
   }
 
+  // what a name field holds
+  nameValue(id: 'player1.name' | 'player2.name') {
+    return this.input(id).element.value
+  }
+
+  // what the size field holds
+  sizeValue() {
+    return this.input('size').element.value
+  }
+
+  // from a game in progress: Stop, the result's Settings, then close the app and open it again,
+  // which lands on Settings (no saved game)
+  async relaunchOnSettings() {
+    await this.stopGame()
+    await this.openSettings()
+    return this.reload()
+  }
+
   // types into a name field without leaving it
   async typeName(id: 'player1.name' | 'player2.name', name: string) {
     await this.input(id).setValue(name)
