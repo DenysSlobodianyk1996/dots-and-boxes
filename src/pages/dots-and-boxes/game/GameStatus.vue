@@ -66,13 +66,19 @@
       :class="thinking ? 'border-transparent' : 'border-accent bg-accent-tint text-ink'"
     >
       <span
-        v-for="key in hintKeys"
-        :key
+        v-for="(text, index) in reservedHints"
+        :key="index"
         aria-hidden="true"
         class="invisible col-start-1 row-start-1"
-        >{{ t(key) }}</span
+        >{{ text }}</span
       >
-      <p data-hint class="col-start-1 row-start-1" :class="{ invisible: thinking }">
+      <!-- announced politely, so the draw-again hint is heard (ET-23) -->
+      <p
+        data-hint
+        aria-live="polite"
+        class="col-start-1 row-start-1"
+        :class="{ invisible: thinking }"
+      >
         {{ hint }}
       </p>
     </div>
@@ -121,11 +127,12 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import PlayerName from '@/shared/components/PlayerName.vue'
 import PlayerScore from './PlayerScore.vue'
 import StopHandIcon from '@/shared/icons/StopHandIcon.vue'
-import { HINT_KEYS } from './hint-keys'
 
 const props = defineProps<{
   dotsAndBoxesGame: DotsAndBoxesGame
   hint: string
+  // every text the hint can show in this game; the hint area reserves the tallest (UP-5, END-8)
+  reservedHints: string[]
   // the computer's move is pending (CM-14)
   thinking?: boolean
 }>()
@@ -136,20 +143,13 @@ const isPersonTurn = computed(
 
 const { t } = useI18n()
 
-// every hint Game can show; the hint area reserves the tallest (UP-5)
-const hintKeys = Object.values(HINT_KEYS)
-
 // what the live region says: "Thinking…" while the computer's move is pending, then what its line
 // did until the next line is drawn (CM-37)
 const announcement = computed(() => {
   if (props.thinking) return t('status.thinking')
-  const { lines } = props.dotsAndBoxesGame
-  const newest = lines[lines.length - 1]
+  const newest = props.dotsAndBoxesGame.newestLine
   if (!newest || !isComputerPlayer(newest.ownerName)) return ''
-  // an owned square next to the newest line was closed by it
-  const claimed = props.dotsAndBoxesGame
-    .squaresNextTo(newest)
-    .filter(({ row, col }) => props.dotsAndBoxesGame.getSquare(row, col)).length
+  const claimed = props.dotsAndBoxesGame.newestLineClaims
   if (claimed === 2) return t('status.computerClaimedTwo')
   if (claimed === 1) return t('status.computerClaimedOne')
   return t('status.computerDrew')

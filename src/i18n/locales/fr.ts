@@ -92,6 +92,9 @@ const fr: typeof en = {
     hintSelected:
       'Choisissez un voisin en surbrillance pour tracer la ligne. Choisissez à nouveau le point sélectionné pour annuler.',
     hintStart: 'Choisissez un point en surbrillance pour commencer une ligne.',
+    // after a person claims a square they draw again (TR-1, END-8)
+    hintDrawAgainYou: 'Vous avez pris un carré — tracez encore une ligne.',
+    hintDrawAgain: '{name} a pris un carré — tracez encore une ligne.',
     dotLabel: 'Point ligne {row}, colonne {col}',
   },
   status: {

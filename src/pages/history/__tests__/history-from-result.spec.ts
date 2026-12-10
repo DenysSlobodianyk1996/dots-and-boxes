@@ -1,39 +1,24 @@
 import { describe, expect, it } from 'vitest'
 import { ANNA, BOHDAN, openGamePage, startGame, type DotPosition } from '@/test/game-page'
 
-// a whole 2x2 game, Anna first: the outer ring, then the inside; each player closes two squares
+// a whole 2x2 game, Anna first: eight lines that close nothing, then Anna closes two squares,
+// draws a line that closes nothing, and Bohdan closes the other two (TR-1)
 const FULL_GAME_DRAW: [DotPosition, DotPosition][] = [
   [
     [0, 0],
     [0, 1],
   ],
   [
-    [0, 1],
-    [0, 2],
-  ],
-  [
     [0, 0],
     [1, 0],
   ],
   [
-    [0, 2],
-    [1, 2],
-  ],
-  [
     [1, 0],
     [2, 0],
   ],
   [
-    [1, 2],
-    [2, 2],
-  ],
-  [
     [2, 0],
     [2, 1],
-  ],
-  [
-    [2, 1],
-    [2, 2],
   ],
   [
     [0, 1],
@@ -44,16 +29,32 @@ const FULL_GAME_DRAW: [DotPosition, DotPosition][] = [
     [2, 1],
   ],
   [
-    [1, 0],
-    [1, 1],
-  ], // Anna closes squares 0,0 and 1,0
-  [
     [1, 1],
     [1, 2],
-  ], // Bohdan closes squares 0,1 and 1,1
+  ],
+  [
+    [1, 2],
+    [0, 2],
+  ],
+  [
+    [1, 0],
+    [1, 1],
+  ], // Anna closes squares 0,0 and 1,0 and draws again
+  [
+    [1, 2],
+    [2, 2],
+  ], // Anna, closes nothing: Bohdan's turn
+  [
+    [0, 2],
+    [0, 1],
+  ], // Bohdan closes square 0,1 and draws again
+  [
+    [2, 1],
+    [2, 2],
+  ], // Bohdan closes square 1,1
 ]
 
-// Bohdan closes the top-left square; Anna is to move
+// Bohdan closes the top-left square and draws again (TR-1)
 const BOHDAN_OWNS_ONE: [DotPosition, DotPosition][] = [
   [
     [0, 0],

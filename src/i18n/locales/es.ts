@@ -90,6 +90,9 @@ const es: typeof en = {
     hintSelected:
       'Elige un vecino resaltado para trazar la línea. Elige otra vez el punto seleccionado para cancelar.',
     hintStart: 'Elige un punto resaltado para empezar una línea.',
+    // after a person claims a square they draw again (TR-1, END-8)
+    hintDrawAgainYou: 'Has tomado un cuadrado — traza otra línea.',
+    hintDrawAgain: '{name} ha tomado un cuadrado — traza otra línea.',
     dotLabel: 'Punto fila {row}, columna {col}',
   },
   status: {

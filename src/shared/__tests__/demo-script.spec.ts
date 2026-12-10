@@ -50,11 +50,11 @@ describe('how-to-play demo script', () => {
     }
   })
 
-  it('passes the turn after a line that claims a square (WL-7, WL-8, TR-1)', () => {
+  it('keeps the turn after a line that claims a square (WL-7, WL-8, TR-1, ET-39)', () => {
     const claimed = allFrames().find((frame) => frame.squares.length === 1)!
 
     expect(claimed.squares[0]!.ownerName).toBe('coral')
-    expect(claimed.current).toBe('teal')
+    expect(claimed.current).toBe('coral')
   })
 
   it('ends on a full board with Coral winning 3 : 1 (WL-9)', () => {

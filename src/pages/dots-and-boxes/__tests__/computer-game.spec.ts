@@ -11,7 +11,6 @@ import {
   openGamePage,
   startComputerGame,
   startGame,
-  COMPUTER_CLAIMED,
   COMPUTER_DREW,
   THINKING,
   YOUR_TURN,
@@ -324,9 +323,10 @@ describe('playing against the computer', () => {
   it('plays to the end: the game finishes when the last square is owned (CM-21, CM-26)', async () => {
     const page = await startComputerGame({ first: 1, size: 2 })
 
-    for (let turn = 0; turn < 12 && !page.isResultShown; turn++) {
-      await page.drawAnyLine()
-      if (!page.isResultShown) await page.waitForComputer()
+    // a claim earns another turn (TR-1), so either side may draw several lines in a row
+    for (let line = 0; line < 12 && !page.isResultShown; line++) {
+      if (page.isBoardLocked) await page.waitForComputer()
+      else await page.drawAnyLine()
     }
 
     expect(page.isResultShown).toBe(true)
@@ -479,32 +479,6 @@ describe("the computer's turn on screen", () => {
     await page.drawAnyLine()
 
     expect(page.thinking()).toBe(THINKING)
-  })
-
-  it('announces when its line claimed a square (CM-37)', async () => {
-    // Normal; square 0,0 misses only 0,1-1,1, so the computer claims it
-    const saved = {
-      player1: savedPlayer(ANNA),
-      player2: { name: COMPUTER_NAME, color: '#32a06e' },
-      size: 2,
-      lines: [
-        { from: { row: 0, col: 0 }, to: { row: 0, col: 1 }, ownerName: 'Anna' },
-        { from: { row: 0, col: 0 }, to: { row: 1, col: 0 }, ownerName: COMPUTER_NAME },
-        { from: { row: 1, col: 0 }, to: { row: 1, col: 1 }, ownerName: 'Anna' },
-      ],
-      dirtySquares: [],
-      currentPlayerName: COMPUTER_NAME,
-      status: 'playing',
-      finishReason: null,
-      gameMode: 'computer',
-      difficulty: 'normal',
-    }
-    const page = await openGamePage({ storage: { [CURRENT_GAME]: saved } })
-
-    await page.waitForComputer()
-
-    expect(page.scores()).toEqual({ Anna: 0, [COMPUTER]: 1 })
-    expect(page.thinking()).toBe(COMPUTER_CLAIMED)
   })
 
   it('says "Your turn" on my turn (CM-19)', async () => {
@@ -684,5 +658,105 @@ describe('the result speaks to me (CM-27)', () => {
       storage: { LOCALE: 'uk', [CURRENT_GAME]: finishedGame(0, 2) },
     })
     expect(lost.wrapper.get('h3').text()).toBe('Комп’ютер переміг')
+  })
+})
+
+// Square 0,0 misses only its right side, 0,1-1,1: whoever is on turn can claim it.
+function oneSquareOnOffer(currentPlayerName: string) {
+  return {
+    player1: savedPlayer(ANNA),
+    player2: { name: COMPUTER_NAME, color: '#32a06e' },
+    size: 2,
+    lines: [
+      { from: { row: 0, col: 0 }, to: { row: 0, col: 1 }, ownerName: 'Anna' },
+      { from: { row: 0, col: 0 }, to: { row: 1, col: 0 }, ownerName: COMPUTER_NAME },
+      { from: { row: 1, col: 0 }, to: { row: 1, col: 1 }, ownerName: 'Anna' },
+    ],
+    dirtySquares: [],
+    currentPlayerName,
+    status: 'playing',
+    finishReason: null,
+    gameMode: 'computer',
+    difficulty: 'normal',
+  }
+}
+
+describe('the extra turn in Versus computer mode (TR-1, VC-11)', () => {
+  it('asks me to draw again after I claim a square (ET-14, ET-20)', async () => {
+    const page = await openGamePage({ storage: { [CURRENT_GAME]: oneSquareOnOffer('Anna') } })
+
+    await page.drawLine([0, 1], [1, 1])
+
+    expect(page.scores()).toEqual({ Anna: 1, [COMPUTER]: 0 })
+    expect(page.turn()).toBe(YOUR_TURN)
+    expect(page.hint()).toBe('You claimed a square — draw again.')
+    expect(page.isBoardLocked).toBe(false)
+  })
+
+  it('draws again after one pause when its line claims, with the board locked throughout (ET-27, ET-28, ET-30)', async () => {
+    // Normal claims the square on offer
+    const page = await openGamePage({
+      storage: { [CURRENT_GAME]: oneSquareOnOffer(COMPUTER_NAME) },
+    })
+
+    await page.waitForComputer()
+
+    expect(page.scores()).toEqual({ Anna: 0, [COMPUTER]: 1 })
+    expect(page.lineCount).toBe(4)
+    expect(page.turn()).toBe(COMPUTER)
+    expect(page.thinking()).toBe(THINKING)
+    expect(page.isBoardLocked).toBe(true)
+
+    await page.waitForComputer(COMPUTER_DELAY_MS - 1)
+    expect(page.lineCount).toBe(4)
+
+    await page.waitForComputer(1) // nothing else is on offer: its next line claims nothing
+    expect(page.lineCount).toBe(5)
+    expect(page.turn()).toBe(YOUR_TURN)
+    expect(page.isBoardLocked).toBe(false)
+  })
+
+  it('Stop during its run cancels its pending line (ET-33)', async () => {
+    const page = await openGamePage({
+      storage: { [CURRENT_GAME]: oneSquareOnOffer(COMPUTER_NAME) },
+    })
+    await page.waitForComputer()
+
+    await page.stopGame()
+    await page.waitForComputer()
+
+    expect(page.isResultShown).toBe(true)
+    expect(page.lineCount).toBe(4)
+  })
+
+  it('waits while the rules panel is open during its run (ET-33, VR-31)', async () => {
+    const page = await openGamePage({
+      storage: { [CURRENT_GAME]: oneSquareOnOffer(COMPUTER_NAME) },
+    })
+    await page.waitForComputer()
+
+    await page.openRules()
+    await page.waitForComputer(COMPUTER_DELAY_MS * 3)
+    expect(page.lineCount).toBe(4)
+
+    await page.closeRules('button')
+    await page.waitForComputer()
+    expect(page.lineCount).toBe(5)
+  })
+
+  it('a reload during its run resumes it after the pause (ET-34)', async () => {
+    const page = await openGamePage({
+      storage: { [CURRENT_GAME]: oneSquareOnOffer(COMPUTER_NAME) },
+    })
+    await page.waitForComputer()
+
+    const reloaded = await page.reload()
+    expect(reloaded.lineCount).toBe(4)
+    expect(reloaded.turn()).toBe(COMPUTER)
+    expect(reloaded.isBoardLocked).toBe(true)
+
+    await reloaded.waitForComputer()
+    expect(reloaded.lineCount).toBe(5)
+    expect(reloaded.turn()).toBe(YOUR_TURN)
   })
 })

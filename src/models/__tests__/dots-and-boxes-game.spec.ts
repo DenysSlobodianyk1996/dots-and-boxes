@@ -22,8 +22,8 @@ const allDots = (size: number) =>
   Array.from({ length: (size + 1) ** 2 }, (_, i) => dot(Math.floor(i / (size + 1)), i % (size + 1)))
 
 // every edge of a 2x2 board, each starting from an existing line.
-// Ann draws odd moves, Bob even: Bob closes (0,1) on move 10, Ann (1,1) on 11,
-// Bob (0,0) and (1,0) on 12, so Bob wins 3-1.
+// Ann and Bob alternate for the first 9 moves (Ann first). Bob closes (0,1) on move 10, which
+// earns him move 11 (closes (1,1)) and move 12 (closes (0,0) and (1,0)), so Bob wins 4-0 (TR-1).
 const FULL_2X2: Edge[] = [
   [0, 0, 0, 1],
   [0, 1, 0, 2],
@@ -151,7 +151,7 @@ describe('owned squares', () => {
 })
 
 describe('turns', () => {
-  it('passes the turn after every line (TR-1)', () => {
+  it('passes the turn after a line that closes nothing (TR-1, ET-16)', () => {
     const game = newGame(2)
 
     play(game, [[0, 0, 0, 1]])
@@ -160,13 +160,53 @@ describe('turns', () => {
     expect(game.currentPlayer).toEqual(ann)
   })
 
-  it('passes the turn even after a line that claims a square (TR-1, ADR-0002)', () => {
+  it('keeps the turn after a line that claims a square (TR-1, ET-14, ADR-0004)', () => {
     const game = newGame(2)
     play(game, FULL_2X2.slice(0, 9))
     expect(game.currentPlayerName).toBe('Bob')
 
     expect(game.drawLine(dot(1, 1), dot(1, 2))).toHaveLength(1) // Bob claims (0,1)
+    expect(game.currentPlayerName).toBe('Bob')
+    expect(game.isFinished).toBe(false)
+  })
+
+  it('keeps the turn once after a line that claims two squares (TR-1, ET-15)', () => {
+    const game = newGame(3)
+    play(game, [
+      [0, 0, 0, 1], // Ann
+      [0, 1, 0, 2], // Bob
+      [0, 2, 1, 2], // Ann
+      [1, 2, 1, 1], // Bob
+      [1, 1, 1, 0], // Ann
+      [1, 0, 0, 0], // Bob
+    ])
     expect(game.currentPlayerName).toBe('Ann')
+
+    expect(game.drawLine(dot(0, 1), dot(1, 1))).toHaveLength(2)
+    expect(game.currentPlayerName).toBe('Ann')
+    play(game, [[1, 2, 1, 3]]) // closes nothing
+    expect(game.currentPlayerName).toBe('Bob')
+  })
+
+  it('lets a player keep drawing while each line claims (TR-1, ET-17, ET-19)', () => {
+    const game = newGame(2)
+    play(game, FULL_2X2.slice(0, 9))
+
+    play(game, FULL_2X2.slice(9, 11)) // Bob claims (0,1), then (1,1)
+    expect(game.currentPlayerName).toBe('Bob')
+    expect(game.scoreOf('Bob')).toBe(2)
+    // the extra turn still needs a valid start (MV-2)
+    expect(game.legalMoves()).toHaveLength(1)
+  })
+
+  it('finishes the game on the last claim (TR-1, END-1, ET-18)', () => {
+    const game = newGame(2)
+    play(game, FULL_2X2)
+
+    expect(game.isFinished).toBe(true)
+    expect(game.finishReason).toBe('completed')
+    expect(game.scoreOf('Bob')).toBe(4)
+    expect(game.isValidStartDot(dot(0, 0))).toBe(false)
   })
 
   it('picks a random first player on start (TR-2)', () => {
@@ -204,8 +244,8 @@ describe('end of game', () => {
     play(game, FULL_2X2.slice(11))
     expect(game.isFinished).toBe(true)
     expect(game.finishReason).toBe('completed')
-    expect(game.scoreOf('Bob')).toBe(3)
-    expect(game.scoreOf('Ann')).toBe(1)
+    expect(game.scoreOf('Bob')).toBe(4)
+    expect(game.scoreOf('Ann')).toBe(0)
     expect(game.winner).toEqual(bob)
   })
 
@@ -240,7 +280,8 @@ describe('end of game', () => {
       [0, 0, 1, 0], // Bob
       [0, 2, 1, 2], // Ann
       [1, 0, 1, 1], // Bob
-      [0, 1, 1, 1], // Ann claims (0,0)
+      [0, 1, 1, 1], // Ann claims (0,0) and draws again
+      [1, 0, 2, 0], // Ann, closes nothing
       [1, 1, 1, 2], // Bob claims (0,1)
     ])
     tied.stop()
@@ -276,7 +317,7 @@ describe('rehydration', () => {
     )
     expect(restored.hasLine(dot(0, 0), dot(0, 1))).toBe(true)
     expect(restored.getSquare(0, 1)?.ownerName).toBe('Bob')
-    expect(restored.currentPlayer).toEqual(ann)
+    expect(restored.currentPlayer).toEqual(bob)
     expect(restored.status).toBe('playing')
   })
 
@@ -290,6 +331,19 @@ describe('rehydration', () => {
     expect(closed).toHaveLength(2)
     expect(restored.isFinished).toBe(true)
     expect(restored.winner).toEqual(bob)
+  })
+
+  it('continues a game saved under the old rule with the extra turn (ET-24)', () => {
+    // saved before the update: Bob claimed (0,1) on move 10 and the turn passed to Ann
+    const game = newGame(2)
+    play(game, FULL_2X2.slice(0, 10))
+    const saved = { ...JSON.parse(JSON.stringify(game)), currentPlayerName: 'Ann' }
+
+    const restored = new DotsAndBoxesGame(saved)
+    expect(restored.drawLine(dot(1, 1), dot(2, 1))).toHaveLength(1) // Ann claims (1,1)
+
+    expect(restored.currentPlayerName).toBe('Ann')
+    expect(restored.getSquare(0, 1)?.ownerName).toBe('Bob')
   })
 
   it('restores a finished game as finished (PS-2)', () => {
