@@ -72,15 +72,12 @@
         class="invisible col-start-1 row-start-1"
         >{{ text }}</span
       >
-      <!-- announced politely, so the draw-again hint is heard (ET-23) -->
-      <p
-        data-hint
-        aria-live="polite"
-        class="col-start-1 row-start-1"
-        :class="{ invisible: thinking }"
-      >
+      <p data-hint class="col-start-1 row-start-1" :class="{ invisible: thinking }">
         {{ hint }}
       </p>
+      <!-- only the draw-again hint is announced, politely, so it's heard why it's still your turn;
+           the other hints change with every pick and stay quiet (ET-23) -->
+      <p aria-live="polite" class="sr-only">{{ drawAgain ? hint : '' }}</p>
     </div>
 
     <div
@@ -131,6 +128,8 @@ import StopHandIcon from '@/shared/icons/StopHandIcon.vue'
 const props = defineProps<{
   dotsAndBoxesGame: DotsAndBoxesGame
   hint: string
+  // the hint asks the player who just claimed to draw again (ET-20, ET-23)
+  drawAgain?: boolean
   // every text the hint can show in this game; the hint area reserves the tallest (UP-5, END-8)
   reservedHints: string[]
   // the computer's move is pending (CM-14)

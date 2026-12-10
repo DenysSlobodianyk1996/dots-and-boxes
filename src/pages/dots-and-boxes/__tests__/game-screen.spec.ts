@@ -470,7 +470,21 @@ describe('game screen: the extra turn (TR-1, END-8)', () => {
     expect(page.turn()).toBe(BOHDAN.name)
     expect(page.hint()).toBe('Bohdan claimed a square — draw again.')
     expect(page.hintState()).toBe('shown')
-    expect(page.hintLive()).toBe('polite')
+    expect(page.announcedHint()).toBe('Bohdan claimed a square — draw again.')
+  })
+
+  it('announces only the draw-again hint, not the other hints (ET-23)', async () => {
+    const page = await startGame({ first: 1 })
+    expect(page.announcedHint()).toBe('')
+
+    await page.clickDot([0, 0])
+    expect(page.hint()).toContain('Pick a highlighted neighbor')
+    expect(page.announcedHint()).toBe('')
+    await page.clickDot([0, 0]) // cancels the pick
+
+    await page.drawLines(BOHDAN_OWNS_ONE)
+    await page.clickDot([1, 1])
+    expect(page.announcedHint()).toBe('Bohdan claimed a square — draw again.')
   })
 
   it('keeps the draw-again hint until the next line, then passes the turn after a line that closes nothing (ET-16, ET-21)', async () => {
