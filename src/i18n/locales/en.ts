@@ -112,6 +112,9 @@ const en = {
     computerDrew: 'Computer drew a line',
     computerClaimedOne: 'Computer drew a line and claimed a square',
     computerClaimedTwo: 'Computer drew a line and claimed two squares',
+    // between two lines of its run, after a claim (ET-29)
+    computerMovesAgainOne: 'Computer claimed a square and moves again',
+    computerMovesAgainTwo: 'Computer claimed two squares and moves again',
     score: 'Score',
     stop: 'Stop',
     stopTitle: 'Stop the game?',

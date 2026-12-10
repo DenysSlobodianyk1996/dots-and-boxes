@@ -39,7 +39,7 @@
         <p
           aria-live="polite"
           class="min-h-[1lh] text-sm text-muted"
-          :class="{ 'animate-pulse': thinking }"
+          :class="{ 'animate-pulse': isPulsing }"
         >
           {{ announcement }}
         </p>
@@ -143,9 +143,28 @@ const isPersonTurn = computed(
 
 const { t } = useI18n()
 
-// what the live region says: "Thinking…" while the computer's move is pending, then what its line
-// did until the next line is drawn (CM-37)
+// between two lines of the computer's run: its newest line claimed and it's still its turn, so it
+// moves again (ET-29); null otherwise
+const movesAgain = computed(() => {
+  const game = props.dotsAndBoxesGame
+  const newest = game.newestLine
+  if (!props.thinking || !game.isComputerTurn || !newest || !isComputerPlayer(newest.ownerName)) {
+    return null
+  }
+  const claimed = game.newestLineClaims
+  if (claimed === 2) return t('status.computerMovesAgainTwo')
+  if (claimed === 1) return t('status.computerMovesAgainOne')
+  return null
+})
+
+// "Thinking…" pulses; "…moves again" replaces it as a plain message (ET-29)
+const isPulsing = computed(() => !!props.thinking && !movesAgain.value)
+
+// what the live region says: "Thinking…" while the computer's move is pending, or "…moves again"
+// between two lines of its run (ET-29); then what its last line did until the person draws
+// (CM-37, ET-32)
 const announcement = computed(() => {
+  if (movesAgain.value) return movesAgain.value
   if (props.thinking) return t('status.thinking')
   const newest = props.dotsAndBoxesGame.newestLine
   if (!newest || !isComputerPlayer(newest.ownerName)) return ''

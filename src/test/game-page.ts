@@ -62,6 +62,9 @@ export const YOUR_TURN = 'Your turn'
 // what the live region says after the computer's line (CM-37)
 export const COMPUTER_DREW = 'Computer drew a line'
 export const COMPUTER_CLAIMED = 'Computer drew a line and claimed a square'
+// what it says between two lines of its run (ET-29)
+export const COMPUTER_MOVES_AGAIN = 'Computer claimed a square and moves again'
+export const COMPUTER_MOVES_AGAIN_TWO = 'Computer claimed two squares and moves again'
 
 const MODE_LABELS: Record<TestGameMode, string> = {
   twoPlayers: 'Two players',
@@ -1429,7 +1432,7 @@ export class GamePage {
     return line ? { color: line.element.style.backgroundColor } : null
   }
 
-  // the drawn lines highlighted as the computer's last line: a 4 px box-shadow halo (CM-18)
+  // the drawn lines highlighted as the computer's last turn: a 4 px box-shadow halo (CM-18, ET-31)
   get highlightedLineCount() {
     return this.lineElements.filter(({ element }) => !!element.style.boxShadow).length
   }
