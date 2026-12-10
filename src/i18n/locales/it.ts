@@ -134,7 +134,8 @@ const it: typeof en = {
       drawLine: 'Tocca due punti vicini per tracciare una linea.',
       startFromLine: 'Si gioca a turno. Ogni nuova linea parte da un punto che ha già una linea.',
       claimSquare: 'Traccia il quarto lato di un quadrato ed è tuo.',
-      turnPasses: 'Dopo ogni linea, il turno passa all’altro giocatore.',
+      turnPasses:
+        'Chiudi un quadrato e tocca ancora a te. Altrimenti il turno passa all’altro giocatore.',
       keepGoing: 'Continua finché tutti i quadrati non sono presi.',
       mostSquaresWins: 'Griglia piena: vince chi ha più quadrati!',
     },

@@ -137,7 +137,8 @@ const de: typeof en = {
       startFromLine:
         'Ihr seid abwechselnd dran. Jede neue Linie beginnt an einem Punkt, der schon eine Linie hat.',
       claimSquare: 'Zieh die vierte Seite eines Kästchens, und es gehört dir.',
-      turnPasses: 'Nach jeder Linie ist der andere Spieler dran.',
+      turnPasses:
+        'Schließt du ein Kästchen, bist du gleich noch mal dran. Sonst ist der andere dran.',
       keepGoing: 'Spielt weiter, bis alle Kästchen vergeben sind.',
       mostSquaresWins: 'Feld voll: Die meisten Kästchen gewinnen!',
     },

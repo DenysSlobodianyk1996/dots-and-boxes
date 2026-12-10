@@ -389,6 +389,8 @@ export class GamePage {
       teal: Number(board.get('[data-demo-score="teal"]').text().replace('★', '').trim()),
       winner: board.find('[data-demo-score="coral"]').text().includes('★') ? 'coral' : null,
       squareLetters: board.findAll('[data-demo-square-letter]').map((letter) => letter.text()),
+      // each drawn line's color, in the order they were drawn (ET-39)
+      lineColors: board.findAll('[data-demo-line]').map((line) => line.attributes('stroke')),
     }
   }
 

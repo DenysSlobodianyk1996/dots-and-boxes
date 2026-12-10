@@ -57,6 +57,45 @@ describe('how-to-play demo script', () => {
     expect(claimed.current).toBe('coral')
   })
 
+  it('plays the extra turn in the turn step: the claimer draws again, and the turn then passes (WL-8, ET-39)', () => {
+    const before = frameAt(demoStepStart('turnPasses') - 1)
+    const turnStep = allFrames().filter((frame) => frame.caption === 'turnPasses')
+    const still = frameAt(demoStepStill('turnPasses'))
+
+    expect(before.squares.map((square) => square.ownerName)).toEqual(['coral'])
+    expect(new Set(turnStep.flatMap((frame) => frame.growing?.owner ?? []))).toEqual(
+      new Set(['coral']),
+    )
+    expect(still.lines[still.lines.length - 1]!.ownerName).toBe('coral')
+    expect(still.squares).toHaveLength(1)
+    expect(still.current).toBe('teal')
+  })
+
+  it("gives no square away with the claimer's extra line (WL-8, ET-39)", () => {
+    const still = frameAt(demoStepStill('turnPasses'))
+    const has = (r1: number, c1: number, r2: number, c2: number) =>
+      still.lines.some(
+        ({ from, to }) =>
+          (from.row === r1 && from.col === c1 && to.row === r2 && to.col === c2) ||
+          (from.row === r2 && from.col === c2 && to.row === r1 && to.col === c1),
+      )
+    const sides = (row: number, col: number) =>
+      [
+        has(row, col, row, col + 1),
+        has(row + 1, col, row + 1, col + 1),
+        has(row, col, row + 1, col),
+        has(row, col + 1, row + 1, col + 1),
+      ].filter(Boolean).length
+    const open = [
+      [0, 0],
+      [0, 1],
+      [1, 0],
+      [1, 1],
+    ].filter(([row, col]) => !still.squares.some((s) => s.row === row && s.col === col))
+
+    expect(open.map(([row, col]) => sides(row!, col!))).not.toContain(3)
+  })
+
   it('ends on a full board with Coral winning 3 : 1 (WL-9)', () => {
     expect(FINISHED_FRAME.finished).toBe(true)
     expect(FINISHED_FRAME.lines).toHaveLength(12)
