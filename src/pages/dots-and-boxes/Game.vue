@@ -116,6 +116,10 @@ const reservedHints = computed(() => {
     t(HINT_KEYS.start),
     t(HINT_KEYS.selected),
     ...persons.map((player) => drawAgainHint(player.name)),
+    // the computer's "moves again" shows in the hint box too (ET-29)
+    ...(game.isComputerGame
+      ? [t('status.computerMovesAgainOne'), t('status.computerMovesAgainTwo')]
+      : []),
   ]
 })
 

@@ -761,16 +761,31 @@ describe('the extra turn in Versus computer mode (TR-1, VC-11)', () => {
     expect(reloaded.turn()).toBe(YOUR_TURN)
   })
 
-  it('says it claimed a square and moves again between two lines of its run (ET-29)', async () => {
+  it('says in the hint box that it claimed a square and moves again (ET-29)', async () => {
     const page = await openGamePage({
       storage: { [CURRENT_GAME]: oneSquareOnOffer(COMPUTER_NAME) },
     })
     expect(page.thinking()).toBe(THINKING)
+    expect(page.hintState()).toBe('hidden')
 
     await page.waitForComputer()
 
-    expect(page.thinking()).toBe(COMPUTER_MOVES_AGAIN)
-    expect(page.hintState()).toBe('hidden')
+    expect(page.hintState()).toBe('shown')
+    expect(page.hint()).toBe(COMPUTER_MOVES_AGAIN)
+    expect(page.announcedHint()).toBe(COMPUTER_MOVES_AGAIN)
+    expect(page.thinking()).toBe(THINKING)
+    expect(page.isThinkingPulsing()).toBe(true)
+    expect(page.isBoardLocked).toBe(true)
+  })
+
+  it('keeps room in the hint box for its "moves again" messages (ET-29, END-8)', async () => {
+    const page = await openGamePage({
+      storage: { [CURRENT_GAME]: oneSquareOnOffer(COMPUTER_NAME) },
+    })
+
+    expect(page.reservedHints()).toEqual(
+      expect.arrayContaining([COMPUTER_MOVES_AGAIN, COMPUTER_MOVES_AGAIN_TWO]),
+    )
   })
 })
 
@@ -809,8 +824,9 @@ describe("following the computer's run (ET-29, ET-31, ET-32)", () => {
     await page.waitForComputer()
 
     expect(page.scores()).toEqual({ Anna: 0, [COMPUTER]: 2 })
-    expect(page.thinking()).toBe(COMPUTER_MOVES_AGAIN_TWO)
-    expect(page.isThinkingPulsing()).toBe(false)
+    expect(page.hint()).toBe(COMPUTER_MOVES_AGAIN_TWO)
+    expect(page.hintState()).toBe('shown')
+    expect(page.thinking()).toBe(THINKING)
   })
 
   it('after its run says what its last line did and gives me the turn (ET-32)', async () => {

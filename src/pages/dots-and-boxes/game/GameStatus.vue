@@ -56,14 +56,15 @@
       </div>
     </div>
 
-    <!-- "Thinking…" replaces the hint on the computer's turn (CM-14). The hint is only hidden, and
-         the area is as tall as the longest hint in this language (invisible copies share its grid
+    <!-- "Thinking…" replaces the hint on the computer's turn (CM-14), except between two lines of
+         its run, when the hint box says it moves again (ET-29). The hint is only hidden, and the
+         area is as tall as the longest hint in this language (invisible copies share its grid
          cell), so nothing jumps (UP-5) -->
     <!-- what to do next stands out, in a box that hides with the hint (END-8) -->
     <div
       data-hint-box
       class="grid items-center rounded-lg border-2 px-3 py-2 text-sm font-semibold"
-      :class="thinking ? 'border-transparent' : 'border-accent bg-accent-tint text-ink'"
+      :class="isHintHidden ? 'border-transparent' : 'border-accent bg-accent-tint text-ink'"
     >
       <span
         v-for="(text, index) in reservedHints"
@@ -72,12 +73,13 @@
         class="invisible col-start-1 row-start-1"
         >{{ text }}</span
       >
-      <p data-hint class="col-start-1 row-start-1" :class="{ invisible: thinking }">
-        {{ hint }}
+      <p data-hint class="col-start-1 row-start-1" :class="{ invisible: isHintHidden }">
+        {{ shownHint }}
       </p>
-      <!-- only the draw-again hint is announced, politely, so it's heard why it's still your turn;
-           the other hints change with every pick and stay quiet (ET-23) -->
-      <p aria-live="polite" class="sr-only">{{ drawAgain ? hint : '' }}</p>
+      <!-- only the draw-again hint and the computer's "moves again" are announced, politely, so
+           it's heard why the same player is still on; the other hints change with every pick and
+           stay quiet (ET-23, ET-29) -->
+      <p aria-live="polite" class="sr-only">{{ drawAgain || movesAgain ? shownHint : '' }}</p>
     </div>
 
     <div
@@ -156,14 +158,16 @@ const movesAgain = computed(() => {
   return null
 })
 
-// "Thinking…" pulses; "…moves again" replaces it as a plain message (ET-29)
-const isPulsing = computed(() => !!props.thinking && !movesAgain.value)
+// the hint box says why the computer is still on between two lines of its run, in the same place
+// as the person's draw-again hint (ET-29); otherwise it hides while the computer thinks (CM-14)
+const shownHint = computed(() => movesAgain.value ?? props.hint)
+const isHintHidden = computed(() => !!props.thinking && !movesAgain.value)
 
-// what the live region says: "Thinking…" while the computer's move is pending, or "…moves again"
-// between two lines of its run (ET-29); then what its last line did until the person draws
-// (CM-37, ET-32)
+const isPulsing = computed(() => !!props.thinking)
+
+// what the live region under the turn says: "Thinking…" while the computer's move is pending, then
+// what its last line did until the person draws (CM-37, ET-32)
 const announcement = computed(() => {
-  if (movesAgain.value) return movesAgain.value
   if (props.thinking) return t('status.thinking')
   const newest = props.dotsAndBoxesGame.newestLine
   if (!newest || !isComputerPlayer(newest.ownerName)) return ''
