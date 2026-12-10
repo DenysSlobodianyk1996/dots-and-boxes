@@ -29,7 +29,7 @@ Welcome ships first, so its text is translated once and the store images are gen
 5. **WL-5**: As a player, I want the demo to show picking two neighboring dots and the line being drawn, so that I know what to tap.
 6. **WL-6**: As a player, I want the demo to show a later line starting from an existing line, so that I learn this game's house rule.
 7. **WL-7**: As a player, I want to see a square's fourth side claim it, so that I understand how to score.
-8. **WL-8**: As a player, I want to see the turn pass even after a square is claimed, so that I don't expect an extra turn (TR-1).
+8. **WL-8**: As a player, I want to see the turn pass even after a square is claimed, so that I don't expect an extra turn (TR-1). *(Superseded by ET-39: the demo now shows the extra turn a claim earns; ADR-0004.)*
 9. **WL-9**: As a player, I want the demo to end with a full board, a score and a marked winner, so that I know how to win.
 10. **WL-10**: As a player, I want one short caption that changes with the demo, so that I know what I'm seeing.
 11. **WL-11**: As a player, I want a clear Play button, so that I can go to Settings at any moment.
@@ -140,7 +140,7 @@ Changed on purpose after the first build, each tracked as a sub-ticket of #88:
 ## Testing Decisions
 
 - Tests check external behavior through `mountGamePage` and the page driver in `src/test/game-page.ts`, which stays the only place that knows the DOM. `mountGamePage` gets a way past Welcome so existing specs keep their intent.
-- **Welcome**: first launch, restored and finished games, Play, Home, return from privacy, Settings from a finished game, reduced motion and hidden captions. The demo script is tested directly: legal, turn passes after a claimed square, ends 3 : 1.
+- **Welcome**: first launch, restored and finished games, Play, Home, return from privacy, Settings from a finished game, reduced motion and hidden captions. The demo script is tested directly: legal, turn passes after a claimed square, ends 3 : 1. (Since ET-39 the same player draws again after a claim.)
 - **Languages**: list order, device resolution, every locale having the same keys and placeholders, menu behavior, persistence, in-game switching. Specs that use German as the unsupported language move to Polish.
 - **Generated output**: manifests, Android names, privacy page, listing limits.
 - **By eye and build**: 320 × 568, 360 × 640 and tablet in all languages and themes, both build modes (`BASE_PATH=/dots-and-boxes/ npm run build`, `npm run build:capacitor`), and one debug APK on a real phone.

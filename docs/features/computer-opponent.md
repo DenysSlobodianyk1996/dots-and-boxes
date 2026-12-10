@@ -1,6 +1,6 @@
 # Versus computer game mode: spec
 
-Terms follow [GLOSSARY.md](../../GLOSSARY.md). Related decisions: [ADR-0001](../adr/0001-players-identified-by-name.md) (players identified by name), [ADR-0002](../adr/0002-turn-always-passes.md) (turn always passes), [ADR-0003](../adr/0003-lines-start-from-existing-lines.md) (lines start from existing lines). User stories carry IDs **CM-n** for commits.
+Terms follow [GLOSSARY.md](../../GLOSSARY.md). Related decisions: [ADR-0001](../adr/0001-players-identified-by-name.md) (players identified by name), [ADR-0002](../adr/0002-turn-always-passes.md) (turn always passes; superseded by [ADR-0004](../adr/0004-claiming-a-square-earns-another-turn.md): claiming a square earns another turn), [ADR-0003](../adr/0003-lines-start-from-existing-lines.md) (lines start from existing lines). User stories carry IDs **CM-n** for commits.
 
 **Status**: implemented. Shipped behavior is in the gameplay [requirements, section VC](../dots-and-boxes/requirements.md#vc-versus-computer) and [design](../dots-and-boxes/design.md#versus-computer-vc-126); where they differ from this spec, they win.
 
@@ -38,7 +38,7 @@ The setup screen gets a **game mode** switch: **Versus computer** (the default) 
 17. **CM-17**: As a player, I want Stop to keep working during the computer's turn, and stopping to cancel the computer's pending move, so that I can end the game at any time (END-2).
 18. **CM-18**: As a player, I want the computer's last line highlighted until I draw my next line, so that I can see what it just did.
 19. **CM-19**: As a player, I want the Turn area to say "Your turn" when it's my turn, so that I don't have to read my own name to know it's me.
-20. **CM-20**: As a player, I want the computer to follow the same rules as a person: first line anywhere, later lines from an existing line, one line per turn, and the turn always passes (MV-1..3, TR-1, ADR-0002, ADR-0003), so that the game is fair.
+20. **CM-20**: As a player, I want the computer to follow the same rules as a person: first line anywhere, later lines from an existing line, one line per turn, and the turn always passes (MV-1..3, TR-1, ADR-0002, ADR-0003), so that the game is fair. *(Superseded by ET-27: a claim now earns the computer another line, as it does a person; ADR-0004.)*
 21. **CM-21**: As a player, I want squares the computer closes to become its owned squares and count toward its score, exactly as for a person (SQ-1..3), so that scoring is the same in both modes.
 22. **CM-22**: As a beginner, I want the Easy computer to draw a random legal line, so that I can win while learning.
 23. **CM-23**: As a player on Normal, I want the computer to claim a square whenever it can, preferring a line that claims two, so that it punishes my mistakes.
