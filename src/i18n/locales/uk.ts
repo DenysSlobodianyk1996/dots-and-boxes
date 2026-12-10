@@ -105,6 +105,9 @@ const uk: typeof en = {
     computerDrew: 'Комп’ютер провів лінію',
     computerClaimedOne: 'Комп’ютер провів лінію і зайняв квадрат',
     computerClaimedTwo: 'Комп’ютер провів лінію і зайняв два квадрати',
+    // between two lines of its run, after a claim (ET-29)
+    computerMovesAgainOne: 'Комп’ютер зайняв квадрат і ходить ще раз',
+    computerMovesAgainTwo: 'Комп’ютер зайняв два квадрати і ходить ще раз',
     score: 'Рахунок',
     stop: 'Зупинити',
     stopTitle: 'Зупинити гру?',
