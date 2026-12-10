@@ -7,7 +7,7 @@
 1. **Setup**: enter both players' names and colors, and choose the board size N (2–10). Each player's color is used for their lines and squares.
 2. **First line**: a randomly chosen player picks any dot, then one of its neighbors to the left, right, top or bottom.
 3. **Next lines**: a new line must start at a dot where an existing line starts or ends, from either player. Valid starting dots are highlighted. After you pick one, its free neighbors are highlighted too, and picking the selected dot again cancels.
-4. **Squares**: drawing the fourth side of a square makes it yours. One line can close two squares. Turns alternate after every line.
+4. **Squares**: drawing the fourth side of a square makes it yours. One line can close two squares. Close a square and you draw again; otherwise the turn passes to the other player.
 5. **End**: the game ends when every square has an owner, or when a player presses **Stop** and confirms. More squares wins, and equal scores are a draw. **Rematch** keeps the players and size; **New game** returns to setup.
 
 The game is saved in the browser's localStorage, so reloading the page continues where you left off. It works on desktop and on phones: on narrow screens the board sits above the panel and its squares shrink to fit. Each launch without a saved game opens on **Welcome**, a short how-to-play demo with a **Play** button, and the info button in the header opens the full rules at any time. The game speaks English, Ukrainian, German, French, Italian and Spanish. On first launch it uses the first of your device's languages on that list, otherwise English; the language button at the top right opens a menu of the six, and the app keeps your choice over the device's language.
