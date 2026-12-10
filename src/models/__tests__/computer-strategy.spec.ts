@@ -134,6 +134,29 @@ describe('computer strategy: Normal', () => {
     expect(normalPicks(game)).toEqual(new Set(['1,0-2,0', '2,0-2,1', '2,0-3,0']))
   })
 
+  it('opens the shortest chain on a late 10×10 board without stalling (ET-37)', () => {
+    // 10×10 with no safe line and nothing to claim: rows 0..8 are corridors of ten squares (top and
+    // bottom drawn), and the bottom row is five chains of two, walled at columns 0, 2, 4, 6, 8, 10
+    const lines: string[] = []
+    for (let row = 0; row <= 9; row++) {
+      for (let col = 0; col < 10; col++) lines.push(`${row},${col}-${row},${col + 1}`)
+    }
+    for (const col of [0, 2, 4, 6, 8, 10]) lines.push(`9,${col}-10,${col}`)
+    const game = normalGame(10, lines)
+    // the lines that open a chain of two: the bottom row's inner walls and its bottom edge
+    const shortChain = new Set([
+      ...[1, 3, 5, 7, 9].map((col) => `9,${col}-10,${col}`),
+      ...Array.from({ length: 10 }, (_, col) => `10,${col}-10,${col + 1}`),
+    ])
+
+    const started = performance.now()
+    const picks = normalPicks(game)
+    const elapsed = (performance.now() - started) / RANDOM_VALUES.length
+
+    expect([...picks].every((key) => key !== undefined && shortChain.has(key))).toBe(true)
+    expect(elapsed).toBeLessThan(200)
+  })
+
   it('does not change the game', () => {
     const game = normalGame(2, ['0,0-0,1', '0,0-1,0', '1,0-1,1'])
     const before = JSON.stringify(game)
