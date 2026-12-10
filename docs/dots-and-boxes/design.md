@@ -482,9 +482,9 @@ src/shared/components/LanguageMenu.vue
 
 ### Preferences [VC-2]
 
-- Storage keys `GAME_MODE` and `DIFFICULTY` (`src/static/storage-keys.ts`), next to `LOCALE`, are written as plain strings through `StorageService`.
-- `GameSetup.vue` reads them when it's created. A missing or unknown value falls back to `'computer'` / `'normal'`.
-- `submit()` writes both, so they change only when a game starts. The difficulty is written in Two players too, so the next Versus computer setup shows the last chosen difficulty.
+- Storage key `LAST_SETTINGS` (`src/static/storage-keys.ts`) holds the **last settings** as JSON, the setup draft's shape: `{ gameMode, difficulty, values: { player1, player2, size } }` [WL-11, ET-1..ET-13].
+- `GameSetup.vue` opens with the in-memory draft (`useSetupDraft`), else `readLastSettings()` (`game-setup/last-settings.ts`): the last settings, then the legacy `GAME_MODE`/`DIFFICULTY` plain-string keys for mode and difficulty only [ET-10], then the defaults (`'computer'`, `'normal'`, empty names, two different random swatches, size 4). Each field falls back on its own: an unknown mode or difficulty, a size outside 2..10, a non-string name or a color that isn't a hex [ET-11]. Read failures are ignored.
+- `submit()` writes it through `saveLastSettings()` from the form as it stands, the second player's fields too in Versus computer mode (CM-10), so it changes only when a game starts; the difficulty is kept in Two players too, for the next Versus computer setup. A failed write is dropped. The legacy keys are no longer written.
 
 ## Visual refresh [VR-1..52]
 
