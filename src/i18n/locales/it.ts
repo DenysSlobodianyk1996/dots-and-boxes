@@ -90,6 +90,9 @@ const it: typeof en = {
     hintSelected:
       'Scegli un vicino evidenziato per tracciare la linea. Scegli di nuovo il punto selezionato per annullare.',
     hintStart: 'Scegli un punto evidenziato per iniziare una linea.',
+    // after a person claims a square they draw again (TR-1, END-8)
+    hintDrawAgainYou: 'Hai preso un quadrato — traccia un’altra linea.',
+    hintDrawAgain: '{name} ha preso un quadrato — traccia un’altra linea.',
     dotLabel: 'Punto riga {row}, colonna {col}',
   },
   status: {

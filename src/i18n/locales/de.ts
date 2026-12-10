@@ -92,6 +92,9 @@ const de: typeof en = {
     hintSelected:
       'Wähle einen markierten Nachbarn, um die Linie zu ziehen. Wähle den gewählten Punkt noch einmal, um abzubrechen.',
     hintStart: 'Wähle einen markierten Punkt als Start der Linie.',
+    // after a person claims a square they draw again (TR-1, END-8)
+    hintDrawAgainYou: 'Du hast ein Kästchen geholt – zieh noch einmal.',
+    hintDrawAgain: '{name} hat ein Kästchen geholt – zieh noch einmal.',
     dotLabel: 'Punkt Zeile {row}, Spalte {col}',
   },
   status: {

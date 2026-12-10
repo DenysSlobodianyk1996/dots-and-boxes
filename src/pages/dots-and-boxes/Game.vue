@@ -18,6 +18,7 @@
         v-else
         :dots-and-boxes-game="dotsAndBoxesGame"
         :hint="hint"
+        :reserved-hints="reservedHints"
         v-model:confirming="isStopDialogOpen"
         :thinking="isBoardLocked"
         @stop="stop"
@@ -39,6 +40,7 @@ import { HINT_KEYS } from './game/hint-keys'
 import { useRulesPanel } from '@/shared/composables/useRulesPanel'
 import { useStopDialog } from '@/shared/composables/useStopDialog'
 import { useComputerTurn } from './useComputerTurn'
+import { useDisplayName } from '@/shared/composables/useDisplayName'
 
 const props = defineProps<{
   dotsAndBoxesGame: DotsAndBoxesGame
@@ -53,7 +55,28 @@ const selectedDot = ref<Dot | null>(null)
 
 const { t } = useI18n()
 
+const displayName = useDisplayName()
+
+// the draw-again hint for a person who just claimed (TR-1, END-8): "You …" in Versus computer mode
+function drawAgainHint(name: string) {
+  return props.dotsAndBoxesGame.isComputerGame
+    ? t(HINT_KEYS.drawAgainYou)
+    : t(HINT_KEYS.drawAgain, { name: displayName(name) })
+}
+
+// the person on turn drew the newest line and it claimed: they draw again, and the hint says so
+// until their next line (ET-20, ET-21)
+const claimedBy = computed(() => {
+  const game = props.dotsAndBoxesGame
+  const owner = game.newestLine?.ownerName
+  if (game.isFinished || game.isComputerTurn || !owner) return null
+  return owner === game.currentPlayerName && game.newestLineClaims > 0 ? owner : null
+})
+
 const hint = computed(() => {
+  if (claimedBy.value) {
+    return drawAgainHint(claimedBy.value)
+  }
   if (selectedDot.value) {
     return t(HINT_KEYS.selected)
   }
@@ -82,6 +105,18 @@ const computerTurn = useComputerTurn(
 const isBoardLocked = computed(
   () => computerTurn.isThinking.value || props.dotsAndBoxesGame.isComputerTurn,
 )
+
+// every hint this game can show, so the hint area keeps the tallest one's height (UP-5, END-8)
+const reservedHints = computed(() => {
+  const game = props.dotsAndBoxesGame
+  const persons = game.isComputerGame ? game.players.slice(0, 1) : game.players
+  return [
+    t(HINT_KEYS.firstLine),
+    t(HINT_KEYS.start),
+    t(HINT_KEYS.selected),
+    ...persons.map((player) => drawAgainHint(player.name)),
+  ]
+})
 
 watchEffect(() => {
   StorageService.setItem(CURRENT_GAME, props.dotsAndBoxesGame)

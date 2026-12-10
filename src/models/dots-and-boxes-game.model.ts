@@ -212,6 +212,20 @@ export class DotsAndBoxesGame {
     return candidates.filter((s) => s.row >= 0 && s.col >= 0 && s.row < size && s.col < size)
   }
 
+  get newestLine(): Line | null {
+    return this.lines[this.lines.length - 1] ?? null
+  }
+
+  /**
+   * How many squares the newest line closed: 0 to 2. An owned square next to it was closed by it,
+   * since its fourth side was drawn last.
+   */
+  get newestLineClaims(): number {
+    const newest = this.newestLine
+    if (!newest) return 0
+    return this.squaresNextTo(newest).filter(({ row, col }) => this.getSquare(row, col)).length
+  }
+
   /**
    * Draws a line for the current player and returns the squares it closed. Takes Dot1 and Dot2, or
    * a `Line` (e.g. from `legalMoves()`), which is drawn from whichever of its ends is a valid start.
@@ -241,9 +255,11 @@ export class DotsAndBoxesGame {
       .map(({ row, col }) => new Square({ row, col, ownerName }))
     this.dirtySquares.push(...closedSquares)
 
-    this.currentPlayerName = this.getOpponent(ownerName)?.name ?? null
     if (this.dirtySquares.length >= this.totalSquares) {
       this.finish('completed')
+    } else if (closedSquares.length === 0) {
+      // a claim earns another turn; only a line that closes nothing passes it (TR-1, ADR-0004)
+      this.currentPlayerName = this.getOpponent(ownerName)?.name ?? null
     }
     return closedSquares
   }

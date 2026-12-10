@@ -99,6 +99,9 @@ const en = {
     hintSelected:
       'Pick a highlighted neighbor to draw the line. Pick the selected dot again to cancel.',
     hintStart: 'Pick a highlighted dot to start a line.',
+    // after a person claims a square they draw again (TR-1, END-8)
+    hintDrawAgainYou: 'You claimed a square — draw again.',
+    hintDrawAgain: '{name} claimed a square — draw again.',
     dotLabel: 'Dot row {row}, column {col}',
   },
   status: {

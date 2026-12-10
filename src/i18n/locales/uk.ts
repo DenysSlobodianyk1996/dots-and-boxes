@@ -93,6 +93,9 @@ const uk: typeof en = {
     hintSelected:
       'Оберіть підсвічену сусідню точку, щоб провести лінію. Щоб скасувати, оберіть вибрану точку ще раз.',
     hintStart: 'Оберіть підсвічену точку, з якої почнеться лінія.',
+    // after a person claims a square they draw again (TR-1, END-8)
+    hintDrawAgainYou: 'Ви зайняли квадрат — ходіть ще раз.',
+    hintDrawAgain: '{name}: квадрат ваш — ходіть ще раз.',
     dotLabel: 'Точка: рядок {row}, стовпець {col}',
   },
   status: {

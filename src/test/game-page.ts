@@ -1506,6 +1506,18 @@ export class GamePage {
     return this.wrapper.find('p[data-hint]').text()
   }
 
+  // how assistive technology hears the hint: its aria-live value, or null (ET-23)
+  hintLive() {
+    return this.wrapper.find('p[data-hint]').attributes('aria-live') ?? null
+  }
+
+  // the texts the hint box keeps room for, so it is as tall as the longest of them (END-8, UP-5)
+  reservedHints() {
+    return this.wrapper
+      .findAll('[data-hint-box] > [aria-hidden="true"]')
+      .map((copy) => copy.text().trim())
+  }
+
   button(label: string) {
     const button = this.wrapper.findAll('button').find((el) => el.text() === label)
     if (!button) throw new Error(`No "${label}" button`)
@@ -1643,6 +1655,8 @@ export class GamePage {
     const holders = [...(this.wrapper.element as HTMLElement).querySelectorAll('span, h3')].filter(
       (el) =>
         el.textContent!.includes(name) &&
+        // the hint box's invisible copies only reserve room (END-8)
+        !el.closest('[data-hint-box] > [aria-hidden="true"]') &&
         ![...el.children].some((child) => child.textContent!.includes(name)),
     )
     return holders.map((el) => ({
