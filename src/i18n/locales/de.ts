@@ -104,6 +104,9 @@ const de: typeof en = {
     computerDrew: 'Der Computer hat eine Linie gezogen',
     computerClaimedOne: 'Der Computer hat eine Linie gezogen und ein Kästchen geholt',
     computerClaimedTwo: 'Der Computer hat eine Linie gezogen und zwei Kästchen geholt',
+    // between two lines of its run, after a claim (ET-29)
+    computerMovesAgainOne: 'Der Computer hat ein Kästchen geholt und zieht noch einmal',
+    computerMovesAgainTwo: 'Der Computer hat zwei Kästchen geholt und zieht noch einmal',
     score: 'Punkte',
     stop: 'Stopp',
     stopTitle: 'Spiel beenden?',

@@ -206,12 +206,19 @@ function squareStyle(square: Square): CSSProperties {
   }
 }
 
-// The computer's last line stays highlighted until the person draws: the newest line, if the computer
-// player drew it and the game is still playing. Derived from the saved lines, so it survives a reload (CM-32).
-const lastComputerLine = computed(() => {
+// Every line of the computer's last turn (its whole run) stays highlighted until the person draws:
+// the lines the computer player drew after the newest line of anyone else, while the game is still
+// playing. Derived from the saved lines, so it survives a reload (CM-32, ET-31).
+const lastComputerTurn = computed(() => {
   const game = props.dotsAndBoxesGame
-  const newest = game.lines[game.lines.length - 1]
-  return !game.isFinished && newest && isComputerPlayer(newest.ownerName) ? newest : null
+  const keys = new Set<string>()
+  if (game.isFinished) return keys
+  for (let i = game.lines.length - 1; i >= 0; i--) {
+    const line = game.lines[i]!
+    if (!isComputerPlayer(line.ownerName)) break
+    keys.add(line.key)
+  }
+  return keys
 })
 
 function lineStyle(line: Line): CSSProperties {
@@ -225,10 +232,9 @@ function lineStyle(line: Line): CSSProperties {
     height: `${line.isHorizontal ? LINE_WIDTH : length}px`,
     backgroundColor: color,
     // a 4 px halo in the computer's color at 40% (CM-18)
-    boxShadow:
-      line.key === lastComputerLine.value?.key
-        ? `0 0 0 ${HALO_WIDTH}px ${tint(color, 0.4)}`
-        : undefined,
+    boxShadow: lastComputerTurn.value.has(line.key)
+      ? `0 0 0 ${HALO_WIDTH}px ${tint(color, 0.4)}`
+      : undefined,
   }
 }
 

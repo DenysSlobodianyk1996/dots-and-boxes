@@ -12,6 +12,8 @@ import {
   startComputerGame,
   startGame,
   COMPUTER_DREW,
+  COMPUTER_MOVES_AGAIN,
+  COMPUTER_MOVES_AGAIN_TWO,
   THINKING,
   YOUR_TURN,
 } from '@/test/game-page'
@@ -704,7 +706,6 @@ describe('the extra turn in Versus computer mode (TR-1, VC-11)', () => {
     expect(page.scores()).toEqual({ Anna: 0, [COMPUTER]: 1 })
     expect(page.lineCount).toBe(4)
     expect(page.turn()).toBe(COMPUTER)
-    expect(page.thinking()).toBe(THINKING)
     expect(page.isBoardLocked).toBe(true)
 
     await page.waitForComputer(COMPUTER_DELAY_MS - 1)
@@ -758,5 +759,93 @@ describe('the extra turn in Versus computer mode (TR-1, VC-11)', () => {
     await reloaded.waitForComputer()
     expect(reloaded.lineCount).toBe(5)
     expect(reloaded.turn()).toBe(YOUR_TURN)
+  })
+
+  it('says it claimed a square and moves again between two lines of its run (ET-29)', async () => {
+    const page = await openGamePage({
+      storage: { [CURRENT_GAME]: oneSquareOnOffer(COMPUTER_NAME) },
+    })
+    expect(page.thinking()).toBe(THINKING)
+
+    await page.waitForComputer()
+
+    expect(page.thinking()).toBe(COMPUTER_MOVES_AGAIN)
+    expect(page.hintState()).toBe('hidden')
+  })
+})
+
+// The top two squares miss only their shared side, 0,1-1,1: one line claims both. Anna drew last.
+function twoSquaresOnOffer() {
+  const side = (from: [number, number], to: [number, number], ownerName: string) => ({
+    from: { row: from[0], col: from[1] },
+    to: { row: to[0], col: to[1] },
+    ownerName,
+  })
+  return {
+    player1: savedPlayer(ANNA),
+    player2: { name: COMPUTER_NAME, color: '#32a06e' },
+    size: 2,
+    lines: [
+      side([0, 0], [0, 1], COMPUTER_NAME),
+      side([0, 1], [0, 2], 'Anna'),
+      side([0, 0], [1, 0], COMPUTER_NAME),
+      side([0, 2], [1, 2], 'Anna'),
+      side([1, 0], [1, 1], COMPUTER_NAME),
+      side([1, 1], [1, 2], 'Anna'),
+    ],
+    dirtySquares: [],
+    currentPlayerName: COMPUTER_NAME,
+    status: 'playing',
+    finishReason: null,
+    gameMode: 'computer',
+    difficulty: 'normal',
+  }
+}
+
+describe("following the computer's run (ET-29, ET-31, ET-32)", () => {
+  it('says it claimed two squares and moves again after a double claim (ET-29)', async () => {
+    const page = await openGamePage({ storage: { [CURRENT_GAME]: twoSquaresOnOffer() } })
+
+    await page.waitForComputer()
+
+    expect(page.scores()).toEqual({ Anna: 0, [COMPUTER]: 2 })
+    expect(page.thinking()).toBe(COMPUTER_MOVES_AGAIN_TWO)
+    expect(page.isThinkingPulsing()).toBe(false)
+  })
+
+  it('after its run says what its last line did and gives me the turn (ET-32)', async () => {
+    const page = await openGamePage({ storage: { [CURRENT_GAME]: twoSquaresOnOffer() } })
+
+    await page.waitForComputer()
+    await page.waitForComputer()
+
+    expect(page.lineCount).toBe(8)
+    expect(page.turn()).toBe(YOUR_TURN)
+    expect(page.thinking()).toBe(COMPUTER_DREW)
+  })
+
+  it('highlights every line of its run until I draw (ET-31)', async () => {
+    const page = await openGamePage({ storage: { [CURRENT_GAME]: twoSquaresOnOffer() } })
+    expect(page.highlightedLineCount).toBe(0)
+
+    await page.waitForComputer()
+    await page.waitForComputer()
+
+    expect(page.highlightedLineCount).toBe(2)
+
+    await page.drawAnyLine()
+
+    expect(page.highlightedLineCount).toBe(0)
+  })
+
+  it('keeps its whole run highlighted after a reload on my turn (ET-31, VC-21)', async () => {
+    const page = await openGamePage({ storage: { [CURRENT_GAME]: twoSquaresOnOffer() } })
+    await page.waitForComputer()
+    await page.waitForComputer()
+
+    const reloaded = await page.reload()
+
+    expect(reloaded.turn()).toBe(YOUR_TURN)
+    expect(reloaded.highlightedLineCount).toBe(2)
   })
 })

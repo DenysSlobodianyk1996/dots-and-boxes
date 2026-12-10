@@ -102,6 +102,9 @@ const es: typeof en = {
     computerDrew: 'El ordenador ha trazado una línea',
     computerClaimedOne: 'El ordenador ha trazado una línea y ha tomado un cuadrado',
     computerClaimedTwo: 'El ordenador ha trazado una línea y ha tomado dos cuadrados',
+    // between two lines of its run, after a claim (ET-29)
+    computerMovesAgainOne: 'El ordenador ha tomado un cuadrado y vuelve a jugar',
+    computerMovesAgainTwo: 'El ordenador ha tomado dos cuadrados y vuelve a jugar',
     score: 'Puntos',
     stop: 'Parar',
     stopTitle: '¿Parar la partida?',
