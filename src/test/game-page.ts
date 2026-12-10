@@ -1529,9 +1529,14 @@ export class GamePage {
     return this.wrapper.find('p[data-hint]').text()
   }
 
-  // how assistive technology hears the hint: its aria-live value, or null (ET-23)
-  hintLive() {
-    return this.wrapper.find('p[data-hint]').attributes('aria-live') ?? null
+  // what the hint box's polite live regions say now, so what a screen reader announces as the
+  // hint changes: '' when nothing in it is announced (ET-23)
+  announcedHint() {
+    return this.wrapper
+      .findAll('[data-hint-box] [aria-live="polite"]')
+      .map((region) => region.text().trim())
+      .filter((text) => text !== '')
+      .join(' ')
   }
 
   // the texts the hint box keeps room for, so it is as tall as the longest of them (END-8, UP-5)

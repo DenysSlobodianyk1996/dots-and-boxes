@@ -57,6 +57,23 @@ describe('Remembered settings', () => {
     expect(page.selectedSwatch(2)).toBe('sky')
   })
 
+  it('gives the second player another color when both were saved alike (ET-7, VR-35)', async () => {
+    let page = await openGamePage()
+    await page.chooseMode('twoPlayers')
+    await page.pickSwatch(2, 'sky')
+    await page.chooseMode('computer')
+    await page.typeName('player1.name', 'Anna')
+    await page.pickSwatch(1, 'sky')
+    await page.submitSetupForm()
+
+    page = await page.relaunchOnSettings()
+    await page.chooseMode('twoPlayers')
+
+    expect(page.selectedSwatch(1)).toBe('sky')
+    expect(page.selectedSwatch(2)).not.toBeNull()
+    expect(page.selectedSwatch(2)).not.toBe('sky')
+  })
+
   it('forgets changes made without Play on a relaunch (ET-8)', async () => {
     let page = await startComputerGame({
       difficulty: 'easy',

@@ -18,6 +18,7 @@
         v-else
         :dots-and-boxes-game="dotsAndBoxesGame"
         :hint="hint"
+        :draw-again="!!claimedBy"
         :reserved-hints="reservedHints"
         v-model:confirming="isStopDialogOpen"
         :thinking="isBoardLocked"

@@ -55,10 +55,14 @@ export function readLastSettings(): SetupDraft {
   const player1 = record(values.player1)
   const player2 = record(values.player2)
 
-  // a missing color is a random swatch other than the other player's (VR-35)
+  // a missing color, or player 2's when it equals player 1's (a Versus computer game may save
+  // them alike), is a random swatch other than the other player's (VR-35)
   const saved2 = isColor(player2.color) ? player2.color : undefined
   const color1 = isColor(player1.color) ? player1.color : randomSwatch(saved2)
-  const color2 = saved2 ?? randomSwatch(color1)
+  const color2 =
+    saved2 && saved2.toLowerCase() !== color1.toLowerCase()
+      ? saved2
+      : randomSwatch(color1.toLowerCase())
   return {
     gameMode: oneOf(GAME_MODES, saved.gameMode, read(GAME_MODE)) ?? 'computer',
     difficulty: oneOf(DIFFICULTIES, saved.difficulty, read(DIFFICULTY)) ?? 'normal',
