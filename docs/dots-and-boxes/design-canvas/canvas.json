@@ -432,6 +432,42 @@
       "y": 4900,
       "w": 1280,
       "h": 872
+    },
+    {
+      "file": "MobileWelcomeExtraTurn.dc.html",
+      "title": "E1 · Mobile Welcome, step 4: the extra turn",
+      "page": "page-2",
+      "x": 0,
+      "y": 6600,
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "MobileGameDrawAgain.dc.html",
+      "title": "E2 · Mobile game, Two players: draw again after a claim",
+      "page": "page-2",
+      "x": 470,
+      "y": 6600,
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "MobileComputerMovesAgain.dc.html",
+      "title": "E3 · Mobile computer run: claimed a square and moves again, English",
+      "page": "page-2",
+      "x": 940,
+      "y": 6600,
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "MobileComputerRunHighlight.dc.html",
+      "title": "E4 · Mobile Your turn after a computer run, whole run highlighted, English",
+      "page": "page-2",
+      "x": 1410,
+      "y": 6600,
+      "w": 390,
+      "h": 844
     }
   ],
   "annotations": [
@@ -487,6 +523,14 @@
       "y": 4300,
       "w": 320,
       "text": "Welcome on phones (WL-10, WL-19)\n• Demo above the steps; Start always stays on screen\n• On short screens the steps scroll in their own area and follow the highlighted step\n• Each step row is at least 44 px tall, with its number and text centered\n• Rules panel: same goal, demo and steps, smaller (RL-1)"
+    },
+    {
+      "id": "extra-turn-notes",
+      "page": "page-2",
+      "x": 1880,
+      "y": 6600,
+      "w": 300,
+      "text": "Extra turn (TR-1, ET-14..ET-41)\n• Closing a square earns another line; a line that closes nothing passes the turn\n• E1: demo step 4 (the extra turn): Coral claimed, drew again, then Teal is on\n• E2: after a person's claim the hint says to draw again until their next line (END-8); the hint box is sized for the longest hint, so Stop never moves\n• E3: between the lines of the computer's run, the hint box says \"…moves again\" (same place as E2's draw-again) while \"Thinking…\" pulses under the turn; the board stays locked\n• E4: every line of the computer's last turn keeps its halo until the person draws (VC-14)\n• Settings after a relaunch is filled with the last game's settings; the setup boards already show a filled form (WL-11)"
     }
   ],
   "launch": {

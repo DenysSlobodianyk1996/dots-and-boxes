@@ -1,5 +1,6 @@
-import type { Difficulty, DotsAndBoxesGame } from './dots-and-boxes-game.model'
-import type { Line } from './line.model'
+import { type Difficulty, DotsAndBoxesGame } from './dots-and-boxes-game.model'
+import { Dot } from './dot.model'
+import { Line } from './line.model'
 
 /** Returns a number in [0, 1), like Math.random. Tests pass a fixed one. */
 export type RandomSource = () => number
@@ -32,8 +33,46 @@ function best(moves: Line[], score: (move: Line) => number): Line[] {
   return moves.filter((_, index) => scores[index] === top)
 }
 
-// Normal: claim the most squares (two before one, CM-23); else a random safe line (CM-24);
-// else the line giving away the fewest squares (CM-25). Ties go to the random source.
+// the four sides of the square at (row, col)
+function sidesOf(row: number, col: number): Line[] {
+  const dot = (r: number, c: number) => new Dot({ row: r, col: c })
+  return [
+    new Line({ from: dot(row, col), to: dot(row, col + 1) }),
+    new Line({ from: dot(row + 1, col), to: dot(row + 1, col + 1) }),
+    new Line({ from: dot(row, col), to: dot(row + 1, col) }),
+    new Line({ from: dot(row, col + 1), to: dot(row + 1, col + 1) }),
+  ]
+}
+
+// how many squares the opponent claims in a row after `move`: closing a square earns another
+// turn (ET-14), so they keep claiming until no square has three sides. A square with three sides
+// stays claimable until claimed, so the total doesn't depend on the order they claim in.
+// Simulated on a set of line keys, never touching the game, so a late 10×10 board stays fast.
+function chainGivenAway(game: DotsAndBoxesGame, move: Line): number {
+  const drawn = new Set(game.lines.map((line) => line.key))
+  const sideCount = (row: number, col: number) =>
+    sidesOf(row, col).filter((side) => drawn.has(side.key)).length
+
+  drawn.add(move.key)
+  const threeSided = game.squaresNextTo(move).filter(({ row, col }) => sideCount(row, col) === 3)
+  let claimed = 0
+  while (threeSided.length > 0) {
+    const { row, col } = threeSided.pop()!
+    const missing = sidesOf(row, col).find((side) => !drawn.has(side.key))
+    if (!missing) continue // already closed through its neighbor
+    drawn.add(missing.key)
+    for (const square of game.squaresNextTo(missing)) {
+      const sides = sideCount(square.row, square.col)
+      if (sides === 4) claimed++
+      else if (sides === 3) threeSided.push(square)
+    }
+  }
+  return claimed
+}
+
+// Normal: claim the most squares (two before one, ET-35); else a random safe line (ET-36);
+// else the line after which the opponent claims the fewest squares in a row (ET-37).
+// Ties go to the random source.
 const normal: Strategy = (game, moves, random) => {
   const sideCountsByMove = new Map(moves.map((move) => [move.key, sideCountsBeside(game, move)]))
   const sidesOf = (move: Line) => sideCountsByMove.get(move.key) ?? []
@@ -41,8 +80,11 @@ const normal: Strategy = (game, moves, random) => {
   const claiming = best(moves, (move) => claims(sidesOf(move)))
   if (claims(sidesOf(claiming[0]!)) > 0) return pickRandom(claiming, random)
 
+  const safe = moves.filter((move) => givesAway(sidesOf(move)) === 0)
+  if (safe.length > 0) return pickRandom(safe, random)
+
   return pickRandom(
-    best(moves, (move) => -givesAway(sidesOf(move))),
+    best(moves, (move) => -chainGivenAway(game, move)),
     random,
   )
 }

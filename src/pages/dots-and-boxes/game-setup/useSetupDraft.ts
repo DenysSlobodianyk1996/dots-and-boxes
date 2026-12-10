@@ -10,7 +10,8 @@ export interface SetupDraft {
 }
 
 // What's filled in on Settings while the player visits Welcome (WL-11, WL-12). In memory only, so
-// a new launch starts fresh, and starting a game uses it up.
+// a new launch opens with the last settings instead (last-settings.ts), and starting a game uses
+// it up.
 let draft: SetupDraft | null = null
 
 export function useSetupDraft() {

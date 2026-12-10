@@ -92,6 +92,9 @@ const fr: typeof en = {
     hintSelected:
       'Choisissez un voisin en surbrillance pour tracer la ligne. Choisissez à nouveau le point sélectionné pour annuler.',
     hintStart: 'Choisissez un point en surbrillance pour commencer une ligne.',
+    // after a person claims a square they draw again (TR-1, END-8)
+    hintDrawAgainYou: 'Vous avez pris un carré — tracez encore une ligne.',
+    hintDrawAgain: '{name} a pris un carré — tracez encore une ligne.',
     dotLabel: 'Point ligne {row}, colonne {col}',
   },
   status: {
@@ -101,6 +104,9 @@ const fr: typeof en = {
     computerDrew: 'L’ordinateur a tracé une ligne',
     computerClaimedOne: 'L’ordinateur a tracé une ligne et pris un carré',
     computerClaimedTwo: 'L’ordinateur a tracé une ligne et pris deux carrés',
+    // between two lines of its run, after a claim (ET-29)
+    computerMovesAgainOne: 'L’ordinateur a pris un carré et rejoue',
+    computerMovesAgainTwo: 'L’ordinateur a pris deux carrés et rejoue',
     score: 'Score',
     stop: 'Arrêter',
     stopTitle: 'Arrêter la partie ?',
@@ -131,7 +137,7 @@ const fr: typeof en = {
       startFromLine:
         'Chacun joue à son tour. Chaque nouvelle ligne part d’un point qui a déjà une ligne.',
       claimSquare: 'Tracez le quatrième côté d’un carré et il est à vous.',
-      turnPasses: 'Après chaque ligne, c’est au tour de l’autre joueur.',
+      turnPasses: 'Fermez un carré et vous rejouez. Sinon, c’est au tour de l’autre joueur.',
       keepGoing: 'Continuez jusqu’à ce que tous les carrés soient pris.',
       mostSquaresWins: 'Grille pleine : le plus de carrés gagne !',
     },

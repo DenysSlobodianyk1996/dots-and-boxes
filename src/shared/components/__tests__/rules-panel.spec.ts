@@ -13,7 +13,7 @@ const RULES_EN = [
   'Tap two neighboring dots to draw a line.',
   'Players take turns. Each new line starts from a dot that already has a line.',
   "Draw a square's fourth side and it's yours.",
-  'After every line, the turn passes to the other player.',
+  'Close a square and you draw again. Otherwise the turn passes.',
   'Keep going until every square is claimed.',
   'Board full: most squares wins!',
 ]

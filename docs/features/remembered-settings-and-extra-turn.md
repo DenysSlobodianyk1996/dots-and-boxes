@@ -2,7 +2,7 @@
 
 Terms follow [GLOSSARY.md](../../GLOSSARY.md). User stories carry IDs **ET-n** for commits. Shipped rules this changes: TR-1 (the turn always passes), VC-10, VC-11, VC-17, VC-21 (the computer player's turn), END-8 (the hint), WL-4..WL-9 and RL-5 (demo and rules text), WL-11 (the Settings draft) in [requirements](../dots-and-boxes/requirements.md). Supersedes [ADR-0002](../adr/0002-turn-always-passes.md) with [ADR-0004](../adr/0004-claiming-a-square-earns-another-turn.md).
 
-**Status**: Spec agreed (#147). Agreed in a grilling session on 2026-12-09, from three tester notes (Samsung Galaxy S24 Ultra), all in one scope. The rule changes are folded into requirements while the work is built; where they differ from this spec, requirements win once shipped.
+**Status**: Shipped (#147, tasks #148–#153). Agreed in a grilling session on 2026-12-09, from three tester notes (Samsung Galaxy S24 Ultra), all in one scope. The rule changes are folded into [requirements](../dots-and-boxes/requirements.md) (TR-1, END-8, VC-10, VC-11, VC-14, VC-17, VC-21, WL-4..WL-9, WL-11, RL-5), [ADR-0004](../adr/0004-claiming-a-square-earns-another-turn.md) and the glossary (**Turn**, **Setup**), and the design canvas into [design](../dots-and-boxes/design.md#remembered-settings-and-the-extra-turn-2026-12-10-147); where they differ from this spec, they win.
 
 ## Problem Statement
 
@@ -16,7 +16,7 @@ Three tester notes, none of them a bug against today's spec, all of them frictio
 
 - **Settings remembers the last game.** Pressing **Play** saves the whole form: game mode, difficulty, both players' names and colors, and size. Every later launch opens Settings filled in with them. Within one session, the draft left by going Home still wins, as today. Changes made without pressing Play are not saved across a relaunch.
 - **Claiming a square earns another turn.** A player who closes one or two squares draws again; the turn passes to the other player only after a line that closes nothing. The last square still ends the game. This applies in both game modes, to people and to the computer player.
-- **Everyone can see why the same player is still on.** After a person claims, the hint box says to draw again. When the computer claims, the line under the turn says it claimed and moves again, and it takes its usual pause before each of its lines.
+- **Everyone can see why the same player is still on.** After a person claims, the hint box says to draw again. When the computer claims, the same hint box says it claimed and moves again, and it takes its usual pause before each of its lines.
 - **The computer plays the new rule.** Normal takes every square on offer in a row, then draws a safe line, and when none is left opens the line that gives away the fewest squares. Easy is unchanged: a random legal line.
 - **The rules teach the new rule.** The how-to-play demo (Welcome and the rules panel) shows an extra turn after a claim, and its caption says so, in all six languages. Store images are regenerated.
 
@@ -58,7 +58,7 @@ Three tester notes, none of them a bug against today's spec, all of them frictio
 
 27. **ET-27**: As a person playing the computer, I want the computer to get an extra turn when it claims a square, so that it plays by the same rules as me (VC-11).
 28. **ET-28**: As a person playing the computer, I want a pause of about one second before each of the computer's lines, so that I can follow a run of claims.
-29. **ET-29**: As a person playing the computer, I want the line under the turn to say "Computer claimed a square and moves again" ("…two squares and moves again") after each claiming line, so that I know why it's still the computer's turn.
+29. **ET-29**: As a person playing the computer, I want the hint box to say "Computer claimed a square and moves again" ("…two squares and moves again") after each claiming line, so that I know why it's still the computer's turn.
 30. **ET-30**: As a person playing the computer, I want the board locked and "Thinking…" shown for the whole run, so that I can't draw during the computer's turn.
 31. **ET-31**: As a person playing the computer, I want every line the computer drew in its last turn highlighted when my turn comes, so that I can see the whole run, not just its last line.
 32. **ET-32**: As a person playing the computer, I want the usual "Computer drew a line" message after its turn ends, so that the end of its run is clear.
@@ -106,7 +106,7 @@ Three tester notes, none of them a bug against today's spec, all of them frictio
 ### The computer player's run (ET-27..ET-34)
 
 - The computer turn already waits and draws whenever it's the computer's turn; after a claiming line it's still the computer's turn, so it schedules the next line after the usual pause (`COMPUTER_DELAY_MS`). The board stays locked throughout. Stop, the rules panel, Rematch, Settings and leaving the game pause or cancel the pending line as today.
-- The line under the turn: "Thinking…" before the first line; after each claiming line that isn't the last square, "Computer claimed a square and moves again" / "Computer claimed two squares and moves again" for the pause (announced politely, replacing "Thinking…" until the next line); after the run, today's "Computer drew a line" / "…and claimed a square" ("…two squares"), until the person draws.
+- The line under the turn: "Thinking…" (pulsing) before each of its lines. After each claiming line that isn't the last square, the hint box (otherwise hidden on the computer's turn) shows "Computer claimed a square and moves again" / "Computer claimed two squares and moves again" for the pause, in its standout style and announced politely, so every repeat turn is explained in the same place as the person's draw-again hint; both texts count toward the hint box's height (END-8). After the run, the line under the turn shows today's "Computer drew a line" / "…and claimed a square" ("…two squares"), until the person draws.
 - Every line the computer drew in its last turn keeps the "newest computer line" highlight until the person draws. After a reload during the person's turn only the lines the saved game can identify are highlighted (at least the newest, as VC-21 does today). *(Decided while writing the spec, not in the grilling: flag it if you disagree.)*
 
 ### Normal strategy (ET-35..ET-38)

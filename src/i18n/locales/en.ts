@@ -99,6 +99,9 @@ const en = {
     hintSelected:
       'Pick a highlighted neighbor to draw the line. Pick the selected dot again to cancel.',
     hintStart: 'Pick a highlighted dot to start a line.',
+    // after a person claims a square they draw again (TR-1, END-8)
+    hintDrawAgainYou: 'You claimed a square — draw again.',
+    hintDrawAgain: '{name} claimed a square — draw again.',
     dotLabel: 'Dot row {row}, column {col}',
   },
   status: {
@@ -109,6 +112,9 @@ const en = {
     computerDrew: 'Computer drew a line',
     computerClaimedOne: 'Computer drew a line and claimed a square',
     computerClaimedTwo: 'Computer drew a line and claimed two squares',
+    // between two lines of its run, after a claim (ET-29)
+    computerMovesAgainOne: 'Computer claimed a square and moves again',
+    computerMovesAgainTwo: 'Computer claimed two squares and moves again',
     score: 'Score',
     stop: 'Stop',
     stopTitle: 'Stop the game?',
@@ -139,7 +145,7 @@ const en = {
       drawLine: 'Tap two neighboring dots to draw a line.',
       startFromLine: 'Players take turns. Each new line starts from a dot that already has a line.',
       claimSquare: "Draw a square's fourth side and it's yours.",
-      turnPasses: 'After every line, the turn passes to the other player.',
+      turnPasses: 'Close a square and you draw again. Otherwise the turn passes.',
       keepGoing: 'Keep going until every square is claimed.',
       mostSquaresWins: 'Board full: most squares wins!',
     },

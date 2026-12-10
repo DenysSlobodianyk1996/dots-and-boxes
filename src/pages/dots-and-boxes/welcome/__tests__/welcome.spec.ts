@@ -9,6 +9,9 @@ import {
   stubReducedMotion,
 } from '@/test/game-page'
 import { mountGamePage } from '@/test/mount-game-page'
+import { SWATCHES } from '@/utils/swatches'
+
+const CORAL = SWATCHES.find(({ key }) => key === 'coral')!.hex
 
 const savedGame = (status: 'playing' | 'finished') => ({
   player1: savedPlayer(ANNA),
@@ -23,7 +26,7 @@ const STEPS = [
   'Tap two neighboring dots to draw a line.',
   'Players take turns. Each new line starts from a dot that already has a line.',
   "Draw a square's fourth side and it's yours.",
-  'After every line, the turn passes to the other player.',
+  'Close a square and you draw again. Otherwise the turn passes.',
   'Keep going until every square is claimed.',
   'Board full: most squares wins!',
 ]
@@ -181,9 +184,10 @@ describe('Welcome screen', () => {
     expect(next.input('player1.name').element.value).toBe('')
   })
 
-  it('opens Settings blank after a started game has used the draft (WL-12)', async () => {
+  it('opens Settings with the game played after a started game has used the draft (WL-12, ET-8)', async () => {
     const page = await openGamePage({ onWelcome: true })
     await page.clickStart()
+    await page.input('player1.name').setValue('Olena')
     await page.clickHome()
     await page.clickStart()
     await page.input('player1.name').setValue('Anna')
@@ -191,7 +195,7 @@ describe('Welcome screen', () => {
     await page.stopGame()
     await page.openSettings()
 
-    expect(page.input('player1.name').element.value).toBe('')
+    expect(page.input('player1.name').element.value).toBe('Anna')
   })
 
   it('moves focus to the Settings heading on Start (WL-11)', async () => {
@@ -308,6 +312,33 @@ describe('Welcome screen', () => {
     expect(page.welcomeCaption()).toBe(STEPS[2])
     expect(page.demoBoard()).toMatchObject({ lines: 5, coral: 1, teal: 0, winner: null })
     expect(frame).not.toHaveBeenCalled()
+  })
+
+  it('shows the claimer drawing again in the turn step (WL-8, ET-39)', async () => {
+    stubReducedMotion()
+    const page = await openGamePage({ onWelcome: true })
+
+    await page.chooseWelcomeStep(4)
+
+    const { lineColors, ...board } = page.demoBoard()
+    expect(board).toMatchObject({ lines: 6, coral: 1, teal: 0 })
+    expect(lineColors.slice(-2)).toEqual([CORAL, CORAL])
+  })
+
+  it.each([
+    ['en', 'Close a square and you draw again. Otherwise the turn passes.'],
+    ['uk', 'Закрийте квадрат, і ви ходите ще раз. Інакше хід переходить до іншого гравця.'],
+    ['de', 'Schließt du ein Kästchen, bist du gleich noch mal dran. Sonst ist der andere dran.'],
+    ['fr', 'Fermez un carré et vous rejouez. Sinon, c’est au tour de l’autre joueur.'],
+    [
+      'it',
+      'Chiudi un quadrato e tocca ancora a te. Altrimenti il turno passa all’altro giocatore.',
+    ],
+    ['es', 'Cierra un cuadrado y vuelves a jugar. Si no, el turno pasa al otro jugador.'],
+  ])('in %s explains the extra turn in the turn step (RL-5, ET-40)', async (locale, caption) => {
+    const page = await openGamePage({ onWelcome: true, storage: { LOCALE: locale } })
+
+    expect(page.welcomeSteps()[3]).toBe(caption)
   })
 
   it('jumps to a chosen step in the rules panel too (WL-10, RL-1)', async () => {

@@ -90,6 +90,9 @@ const es: typeof en = {
     hintSelected:
       'Elige un vecino resaltado para trazar la línea. Elige otra vez el punto seleccionado para cancelar.',
     hintStart: 'Elige un punto resaltado para empezar una línea.',
+    // after a person claims a square they draw again (TR-1, END-8)
+    hintDrawAgainYou: 'Has tomado un cuadrado — traza otra línea.',
+    hintDrawAgain: '{name} ha tomado un cuadrado — traza otra línea.',
     dotLabel: 'Punto fila {row}, columna {col}',
   },
   status: {
@@ -99,6 +102,9 @@ const es: typeof en = {
     computerDrew: 'El ordenador ha trazado una línea',
     computerClaimedOne: 'El ordenador ha trazado una línea y ha tomado un cuadrado',
     computerClaimedTwo: 'El ordenador ha trazado una línea y ha tomado dos cuadrados',
+    // between two lines of its run, after a claim (ET-29)
+    computerMovesAgainOne: 'El ordenador ha tomado un cuadrado y vuelve a jugar',
+    computerMovesAgainTwo: 'El ordenador ha tomado dos cuadrados y vuelve a jugar',
     score: 'Puntos',
     stop: 'Parar',
     stopTitle: '¿Parar la partida?',
@@ -129,7 +135,7 @@ const es: typeof en = {
       startFromLine:
         'Se juega por turnos. Cada línea nueva sale de un punto que ya tiene una línea.',
       claimSquare: 'Traza el cuarto lado de un cuadrado y será tuyo.',
-      turnPasses: 'Después de cada línea, el turno pasa al otro jugador.',
+      turnPasses: 'Cierra un cuadrado y vuelves a jugar. Si no, el turno pasa al otro jugador.',
       keepGoing: 'Sigue hasta que todos los cuadrados estén tomados.',
       mostSquaresWins: 'Tablero lleno: ¡gana quien tiene más cuadrados!',
     },

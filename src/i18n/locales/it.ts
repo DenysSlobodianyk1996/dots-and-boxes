@@ -90,6 +90,9 @@ const it: typeof en = {
     hintSelected:
       'Scegli un vicino evidenziato per tracciare la linea. Scegli di nuovo il punto selezionato per annullare.',
     hintStart: 'Scegli un punto evidenziato per iniziare una linea.',
+    // after a person claims a square they draw again (TR-1, END-8)
+    hintDrawAgainYou: 'Hai preso un quadrato — traccia un’altra linea.',
+    hintDrawAgain: '{name} ha preso un quadrato — traccia un’altra linea.',
     dotLabel: 'Punto riga {row}, colonna {col}',
   },
   status: {
@@ -99,6 +102,9 @@ const it: typeof en = {
     computerDrew: 'Il computer ha tracciato una linea',
     computerClaimedOne: 'Il computer ha tracciato una linea e preso un quadrato',
     computerClaimedTwo: 'Il computer ha tracciato una linea e preso due quadrati',
+    // between two lines of its run, after a claim (ET-29)
+    computerMovesAgainOne: 'Il computer ha preso un quadrato e muove ancora',
+    computerMovesAgainTwo: 'Il computer ha preso due quadrati e muove ancora',
     score: 'Punteggio',
     stop: 'Ferma',
     stopTitle: 'Fermare la partita?',
@@ -128,7 +134,8 @@ const it: typeof en = {
       drawLine: 'Tocca due punti vicini per tracciare una linea.',
       startFromLine: 'Si gioca a turno. Ogni nuova linea parte da un punto che ha già una linea.',
       claimSquare: 'Traccia il quarto lato di un quadrato ed è tuo.',
-      turnPasses: 'Dopo ogni linea, il turno passa all’altro giocatore.',
+      turnPasses:
+        'Chiudi un quadrato e tocca ancora a te. Altrimenti il turno passa all’altro giocatore.',
       keepGoing: 'Continua finché tutti i quadrati non sono presi.',
       mostSquaresWins: 'Griglia piena: vince chi ha più quadrati!',
     },

@@ -62,6 +62,9 @@ export const YOUR_TURN = 'Your turn'
 // what the live region says after the computer's line (CM-37)
 export const COMPUTER_DREW = 'Computer drew a line'
 export const COMPUTER_CLAIMED = 'Computer drew a line and claimed a square'
+// what it says between two lines of its run (ET-29)
+export const COMPUTER_MOVES_AGAIN = 'Computer claimed a square and moves again'
+export const COMPUTER_MOVES_AGAIN_TWO = 'Computer claimed two squares and moves again'
 
 const MODE_LABELS: Record<TestGameMode, string> = {
   twoPlayers: 'Two players',
@@ -386,6 +389,8 @@ export class GamePage {
       teal: Number(board.get('[data-demo-score="teal"]').text().replace('★', '').trim()),
       winner: board.find('[data-demo-score="coral"]').text().includes('★') ? 'coral' : null,
       squareLetters: board.findAll('[data-demo-square-letter]').map((letter) => letter.text()),
+      // each drawn line's color, in the order they were drawn (ET-39)
+      lineColors: board.findAll('[data-demo-line]').map((line) => line.attributes('stroke')),
     }
   }
 
@@ -1064,6 +1069,24 @@ export class GamePage {
     return this.wrapper.find<HTMLInputElement>(`[id="${id}"]`)
   }
 
+  // what a name field holds
+  nameValue(id: 'player1.name' | 'player2.name') {
+    return this.input(id).element.value
+  }
+
+  // what the size field holds
+  sizeValue() {
+    return this.input('size').element.value
+  }
+
+  // from a game in progress: Stop, the result's Settings, then close the app and open it again,
+  // which lands on Settings (no saved game)
+  async relaunchOnSettings() {
+    await this.stopGame()
+    await this.openSettings()
+    return this.reload()
+  }
+
   // types into a name field without leaving it
   async typeName(id: 'player1.name' | 'player2.name', name: string) {
     await this.input(id).setValue(name)
@@ -1409,7 +1432,7 @@ export class GamePage {
     return line ? { color: line.element.style.backgroundColor } : null
   }
 
-  // the drawn lines highlighted as the computer's last line: a 4 px box-shadow halo (CM-18)
+  // the drawn lines highlighted as the computer's last turn: a 4 px box-shadow halo (CM-18, ET-31)
   get highlightedLineCount() {
     return this.lineElements.filter(({ element }) => !!element.style.boxShadow).length
   }
@@ -1504,6 +1527,23 @@ export class GamePage {
 
   hint() {
     return this.wrapper.find('p[data-hint]').text()
+  }
+
+  // what the hint box's polite live regions say now, so what a screen reader announces as the
+  // hint changes: '' when nothing in it is announced (ET-23)
+  announcedHint() {
+    return this.wrapper
+      .findAll('[data-hint-box] [aria-live="polite"]')
+      .map((region) => region.text().trim())
+      .filter((text) => text !== '')
+      .join(' ')
+  }
+
+  // the texts the hint box keeps room for, so it is as tall as the longest of them (END-8, UP-5)
+  reservedHints() {
+    return this.wrapper
+      .findAll('[data-hint-box] > [aria-hidden="true"]')
+      .map((copy) => copy.text().trim())
   }
 
   button(label: string) {
@@ -1643,6 +1683,8 @@ export class GamePage {
     const holders = [...(this.wrapper.element as HTMLElement).querySelectorAll('span, h3')].filter(
       (el) =>
         el.textContent!.includes(name) &&
+        // the hint box's invisible copies only reserve room (END-8)
+        !el.closest('[data-hint-box] > [aria-hidden="true"]') &&
         ![...el.children].some((child) => child.textContent!.includes(name)),
     )
     return holders.map((el) => ({

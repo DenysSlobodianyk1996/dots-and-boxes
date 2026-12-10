@@ -6,7 +6,7 @@ import { ANNA, BOHDAN, startGame, stubScreen, SWATCHES, type DotPosition } from 
 const CORAL = SWATCHES.coral.rgb
 const SKY = SWATCHES.sky.rgb
 
-// Bohdan closes the top-left square; Anna is to move
+// Bohdan closes the top-left square and draws again (TR-1)
 const BOHDAN_OWNS_ONE: [DotPosition, DotPosition][] = [
   [
     [0, 0],
@@ -26,39 +26,24 @@ const BOHDAN_OWNS_ONE: [DotPosition, DotPosition][] = [
   ], // Bohdan closes square 0,0
 ]
 
-// a whole 2x2 game, Anna first: the outer ring, then the inside; each player closes two squares
+// a whole 2x2 game, Anna first: eight lines that close nothing, then Anna closes two squares,
+// draws a line that closes nothing, and Bohdan closes the other two (TR-1)
 const FULL_GAME_DRAW: [DotPosition, DotPosition][] = [
   [
     [0, 0],
     [0, 1],
   ],
   [
-    [0, 1],
-    [0, 2],
-  ],
-  [
     [0, 0],
     [1, 0],
   ],
   [
-    [0, 2],
-    [1, 2],
-  ],
-  [
     [1, 0],
     [2, 0],
   ],
   [
-    [1, 2],
-    [2, 2],
-  ],
-  [
     [2, 0],
     [2, 1],
-  ],
-  [
-    [2, 1],
-    [2, 2],
   ],
   [
     [0, 1],
@@ -69,13 +54,29 @@ const FULL_GAME_DRAW: [DotPosition, DotPosition][] = [
     [2, 1],
   ],
   [
-    [1, 0],
-    [1, 1],
-  ], // Anna closes squares 0,0 and 1,0
-  [
     [1, 1],
     [1, 2],
-  ], // Bohdan closes squares 0,1 and 1,1
+  ],
+  [
+    [1, 2],
+    [0, 2],
+  ],
+  [
+    [1, 0],
+    [1, 1],
+  ], // Anna closes squares 0,0 and 1,0 and draws again
+  [
+    [1, 2],
+    [2, 2],
+  ], // Anna, closes nothing: Bohdan's turn
+  [
+    [0, 2],
+    [0, 1],
+  ], // Bohdan closes square 0,1 and draws again
+  [
+    [2, 1],
+    [2, 2],
+  ], // Bohdan closes square 1,1
 ]
 
 describe('game screen: board (MV-4..8)', () => {
@@ -203,7 +204,7 @@ describe('game screen: lines and squares (GB-2..4, SQ-1)', () => {
     expect(page.square([0, 0])).toEqual({ initial: 'B', color: SKY })
     expect(page.squareCount).toBe(1)
     expect(page.scores()).toEqual({ [ANNA.name]: 0, [BOHDAN.name]: 1 })
-    expect(page.turn()).toBe(ANNA.name)
+    expect(page.turn()).toBe(BOHDAN.name) // a claim earns another turn (TR-1)
   })
 })
 
@@ -276,7 +277,7 @@ describe('game screen: stopping (END-2, END-4)', () => {
 
     expect(page.dialog.exists()).toBe(false)
     expect(page.isResultShown).toBe(false)
-    expect(page.turn()).toBe(ANNA.name)
+    expect(page.turn()).toBe(BOHDAN.name)
     await page.drawLine([1, 1], [1, 2])
     expect(page.lineCount).toBe(5)
   })
@@ -395,11 +396,11 @@ describe('game screen: reload (PS-1, PS-2)', () => {
     expect(reloaded.line([1, 0], [1, 1])).toEqual({ color: SKY })
     expect(reloaded.square([0, 0])).toEqual({ initial: 'B', color: SKY })
     expect(reloaded.scores()).toEqual({ [ANNA.name]: 0, [BOHDAN.name]: 1 })
-    expect(reloaded.turn()).toBe(ANNA.name)
+    expect(reloaded.turn()).toBe(BOHDAN.name)
     expect(reloaded.dotsIn('selected')).toEqual([])
 
     await reloaded.drawLine([1, 1], [1, 2])
-    expect(reloaded.line([1, 1], [1, 2])).toEqual({ color: CORAL })
+    expect(reloaded.line([1, 1], [1, 2])).toEqual({ color: SKY })
   })
 
   it('a finished game reloads to the result panel (PS-2)', async () => {
@@ -457,5 +458,81 @@ describe('game screen: long names (GB-5)', () => {
       { text: `${LONG_2.name} wins`, shownInFull: true }, // headline
       { text: LONG_2.name, shownInFull: true }, // score
     ])
+  })
+})
+
+describe('game screen: the extra turn (TR-1, END-8)', () => {
+  it('keeps the player who claimed on turn and asks them to draw again (ET-14, ET-20, ET-23)', async () => {
+    const page = await startGame({ first: 1 })
+
+    await page.drawLines(BOHDAN_OWNS_ONE)
+
+    expect(page.turn()).toBe(BOHDAN.name)
+    expect(page.hint()).toBe('Bohdan claimed a square — draw again.')
+    expect(page.hintState()).toBe('shown')
+    expect(page.announcedHint()).toBe('Bohdan claimed a square — draw again.')
+  })
+
+  it('announces only the draw-again hint, not the other hints (ET-23)', async () => {
+    const page = await startGame({ first: 1 })
+    expect(page.announcedHint()).toBe('')
+
+    await page.clickDot([0, 0])
+    expect(page.hint()).toContain('Pick a highlighted neighbor')
+    expect(page.announcedHint()).toBe('')
+    await page.clickDot([0, 0]) // cancels the pick
+
+    await page.drawLines(BOHDAN_OWNS_ONE)
+    await page.clickDot([1, 1])
+    expect(page.announcedHint()).toBe('Bohdan claimed a square — draw again.')
+  })
+
+  it('keeps the draw-again hint until the next line, then passes the turn after a line that closes nothing (ET-16, ET-21)', async () => {
+    const page = await startGame({ first: 1 })
+    await page.drawLines(BOHDAN_OWNS_ONE)
+
+    await page.clickDot([1, 1])
+    expect(page.hint()).toBe('Bohdan claimed a square — draw again.')
+
+    await page.clickDot([1, 2]) // closes nothing
+    expect(page.turn()).toBe(ANNA.name)
+    expect(page.hint()).toBe('Pick a highlighted dot to start a line.')
+  })
+
+  it('continues a game saved before the update under the new rule (ET-24)', async () => {
+    // saved under strict alternation: Bohdan claimed square 0,0 and the turn passed to Anna
+    const page = await startGame({ first: 1 })
+    await page.drawLines(BOHDAN_OWNS_ONE)
+    const saved = JSON.parse(localStorage.getItem(CURRENT_GAME)!)
+    localStorage.setItem(CURRENT_GAME, JSON.stringify({ ...saved, currentPlayerName: 'Anna' }))
+
+    const reloaded = await page.reload()
+    expect(reloaded.turn()).toBe(ANNA.name)
+    await reloaded.drawLines([
+      [
+        [0, 1],
+        [0, 2],
+      ], // Anna
+      [
+        [0, 2],
+        [1, 2],
+      ], // Bohdan
+    ])
+    expect(reloaded.turn()).toBe(ANNA.name)
+    await reloaded.drawLine([1, 1], [1, 2]) // Anna closes square 0,1
+
+    expect(reloaded.square([0, 1])).toEqual({ initial: 'A', color: CORAL })
+    expect(reloaded.turn()).toBe(ANNA.name)
+  })
+
+  it('keeps room for the draw-again hint, so Stop never moves when it appears (END-8, ET-22)', async () => {
+    const page = await startGame({ first: 1 })
+
+    expect(page.reservedHints()).toEqual(
+      expect.arrayContaining([
+        'Anna claimed a square — draw again.',
+        'Bohdan claimed a square — draw again.',
+      ]),
+    )
   })
 })

@@ -32,20 +32,21 @@ export const DEMO_CAPTIONS: readonly DemoCaption[] = [
 
 const dot = (row: number, col: number) => new Dot({ row, col })
 
-// the turn passes after every line, even one that closes a square (TR-1); Coral wins 3 : 1
+// a line that closes a square earns another; one that closes nothing passes the turn (TR-1,
+// ET-39). Coral wins 3 : 1
 const MOVES: [Dot, Dot][] = [
-  [dot(0, 0), dot(0, 1)],
-  [dot(0, 0), dot(1, 0)],
-  [dot(0, 1), dot(0, 2)],
-  [dot(1, 0), dot(1, 1)],
-  [dot(0, 1), dot(1, 1)], // Coral closes the first square
-  [dot(0, 2), dot(1, 2)],
-  [dot(1, 1), dot(1, 2)], // Coral closes the second
-  [dot(1, 0), dot(2, 0)],
-  [dot(1, 2), dot(2, 2)],
-  [dot(2, 0), dot(2, 1)],
-  [dot(1, 1), dot(2, 1)], // Coral closes the third
-  [dot(2, 1), dot(2, 2)], // Teal closes the last
+  [dot(0, 0), dot(0, 1)], // Coral
+  [dot(0, 0), dot(1, 0)], // Teal
+  [dot(0, 1), dot(0, 2)], // Coral
+  [dot(1, 0), dot(1, 1)], // Teal
+  [dot(0, 1), dot(1, 1)], // Coral closes the first square and draws again
+  [dot(1, 0), dot(2, 0)], // Coral's extra line gives nothing away, so the turn passes
+  [dot(0, 2), dot(1, 2)], // Teal has to give a square away
+  [dot(1, 1), dot(1, 2)], // Coral closes the second and draws again
+  [dot(2, 0), dot(2, 1)], // Coral has to give a square away
+  [dot(1, 1), dot(2, 1)], // Teal closes the third and draws again
+  [dot(1, 2), dot(2, 2)], // Teal has to give the last away
+  [dot(2, 1), dot(2, 2)], // Coral closes the last
 ]
 
 function captionOfMove(move: number): DemoCaption {

@@ -30,7 +30,7 @@ describe('computer strategy: Easy', () => {
     }
   })
 
-  it('picks uniformly by the random source, so every legal move can be chosen (CM-22)', () => {
+  it('picks uniformly by the random source, so every legal move can be chosen (CM-22, ET-38)', () => {
     const game = computerGame(2)
     game.drawLine(dot(0, 0), dot(0, 1))
     game.drawLine(dot(0, 0), dot(1, 0))
@@ -79,9 +79,6 @@ function normalGame(size: number, lineKeys: string[]) {
   }).setGameMode('computer', 'normal')
 }
 
-// an independent copy, so trying a line doesn't change the original
-const copyOf = (game: DotsAndBoxesGame) => new DotsAndBoxesGame(JSON.parse(JSON.stringify(game)))
-
 const RANDOM_VALUES = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.999]
 
 // every line Normal picks over a spread of random values
@@ -92,7 +89,7 @@ function normalPicks(game: DotsAndBoxesGame) {
 }
 
 describe('computer strategy: Normal', () => {
-  it('claims two squares with one line when it can, over a single claim (CM-23)', () => {
+  it('claims two squares with one line when it can, over a single claim (CM-23, ET-35)', () => {
     // 3×3: squares 0,0 and 0,1 miss only their shared side 0,1-1,1; square 2,2 misses only 2,3-3,3
     // prettier-ignore
     const game = normalGame(3, [
@@ -104,14 +101,14 @@ describe('computer strategy: Normal', () => {
     expect(normalPicks(game)).toEqual(new Set(['0,1-1,1']))
   })
 
-  it('claims a single square when that is the only claim (CM-23)', () => {
+  it('claims a single square when that is the only claim, over a safe line (CM-23, ET-35)', () => {
     // 2×2: square 0,0 misses only 0,1-1,1
     const game = normalGame(2, ['0,0-0,1', '0,0-1,0', '1,0-1,1'])
 
     expect(normalPicks(game)).toEqual(new Set(['0,1-1,1']))
   })
 
-  it('draws only safe lines while one exists, picked at random among them (CM-24)', () => {
+  it('draws only safe lines while one exists, picked at random among them (CM-24, ET-36)', () => {
     // 3×3: the center square 1,1 has two sides, so 1,1-2,1 and 2,1-2,2 would give it a third
     const game = normalGame(3, ['1,1-1,2', '1,2-2,2'])
 
@@ -120,49 +117,44 @@ describe('computer strategy: Normal', () => {
     )
   })
 
-  it('with no safe line left, gives away the fewest squares (CM-25)', () => {
-    // 3×3 with the whole border and the center's top and bottom drawn: corners and the center have
-    // two sides, the left and right middle squares one, the top and bottom middle squares two.
-    // Lines between a corner and the top or bottom middle square give away two squares; the rest one.
+  it('with no safe line left, opens the shortest chain, since I may claim its squares in a row (ET-37)', () => {
+    // 3×3 with no safe line and nothing to claim, in three regions:
+    // - the top row is a corridor of three squares (its top and bottom drawn), so I'd claim 3;
+    // - the left column's lower two squares form a chain of two, so I'd claim 2;
+    // - the lower right 2×2 block has its outline drawn, a loop of four, so I'd claim 4.
     // prettier-ignore
     const game = normalGame(3, [
       '0,0-0,1', '0,1-0,2', '0,2-0,3',
+      '1,0-1,1', '1,1-1,2', '1,2-1,3',
+      '1,3-2,3', '2,3-3,3',
       '3,0-3,1', '3,1-3,2', '3,2-3,3',
-      '0,0-1,0', '1,0-2,0', '2,0-3,0',
-      '0,3-1,3', '1,3-2,3', '2,3-3,3',
-      '1,1-1,2', '2,1-2,2',
+      '1,1-2,1', '2,1-3,1',
     ])
 
-    expect(normalPicks(game)).toEqual(
-      new Set(['1,0-1,1', '1,2-1,3', '2,0-2,1', '2,2-2,3', '1,1-2,1', '1,2-2,2']),
-    )
+    expect(normalPicks(game)).toEqual(new Set(['1,0-2,0', '2,0-2,1', '2,0-3,0']))
   })
 
-  it('with no safe line left, leaves me the fewest squares to claim on my next turn (CM-25, ADR-0002)', () => {
-    // same board as above: every legal line gives some square its third side
-    // prettier-ignore
-    const game = normalGame(3, [
-      '0,0-0,1', '0,1-0,2', '0,2-0,3',
-      '3,0-3,1', '3,1-3,2', '3,2-3,3',
-      '0,0-1,0', '1,0-2,0', '2,0-3,0',
-      '0,3-1,3', '1,3-2,3', '2,3-3,3',
-      '1,1-1,2', '2,1-2,2',
+  it('opens the shortest chain on a late 10×10 board without stalling (ET-37)', () => {
+    // 10×10 with no safe line and nothing to claim: rows 0..8 are corridors of ten squares (top and
+    // bottom drawn), and the bottom row is five chains of two, walled at columns 0, 2, 4, 6, 8, 10
+    const lines: string[] = []
+    for (let row = 0; row <= 9; row++) {
+      for (let col = 0; col < 10; col++) lines.push(`${row},${col}-${row},${col + 1}`)
+    }
+    for (const col of [0, 2, 4, 6, 8, 10]) lines.push(`9,${col}-10,${col}`)
+    const game = normalGame(10, lines)
+    // the lines that open a chain of two: the bottom row's inner walls and its bottom edge
+    const shortChain = new Set([
+      ...[1, 3, 5, 7, 9].map((col) => `9,${col}-10,${col}`),
+      ...Array.from({ length: 10 }, (_, col) => `10,${col}-10,${col + 1}`),
     ])
-    // the most squares any one line of mine claims after the computer draws `line`
-    const myBestReply = (line: Line) => {
-      const after = copyOf(game)
-      after.drawLine(line)
-      return Math.max(...after.legalMoves().map((reply) => copyOf(after).drawLine(reply).length))
-    }
-    const fewest = Math.min(...game.legalMoves().map(myBestReply))
 
-    for (const value of RANDOM_VALUES) {
-      const line = chooseComputerLine(game, 'normal', fixed(value))!
-      expect(myBestReply(line)).toBe(fewest)
-    }
-    // two squares given a third side sit on opposite sides of the line and share no other side,
-    // so one line of mine closes at most one of them
-    expect(fewest).toBe(1)
+    const started = performance.now()
+    const picks = normalPicks(game)
+    const elapsed = (performance.now() - started) / RANDOM_VALUES.length
+
+    expect([...picks].every((key) => key !== undefined && shortChain.has(key))).toBe(true)
+    expect(elapsed).toBeLessThan(200)
   })
 
   it('does not change the game', () => {

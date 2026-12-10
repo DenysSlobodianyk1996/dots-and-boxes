@@ -92,6 +92,9 @@ const de: typeof en = {
     hintSelected:
       'Wähle einen markierten Nachbarn, um die Linie zu ziehen. Wähle den gewählten Punkt noch einmal, um abzubrechen.',
     hintStart: 'Wähle einen markierten Punkt als Start der Linie.',
+    // after a person claims a square they draw again (TR-1, END-8)
+    hintDrawAgainYou: 'Du hast ein Kästchen geholt – zieh noch einmal.',
+    hintDrawAgain: '{name} hat ein Kästchen geholt – zieh noch einmal.',
     dotLabel: 'Punkt Zeile {row}, Spalte {col}',
   },
   status: {
@@ -101,6 +104,9 @@ const de: typeof en = {
     computerDrew: 'Der Computer hat eine Linie gezogen',
     computerClaimedOne: 'Der Computer hat eine Linie gezogen und ein Kästchen geholt',
     computerClaimedTwo: 'Der Computer hat eine Linie gezogen und zwei Kästchen geholt',
+    // between two lines of its run, after a claim (ET-29)
+    computerMovesAgainOne: 'Der Computer hat ein Kästchen geholt und zieht noch einmal',
+    computerMovesAgainTwo: 'Der Computer hat zwei Kästchen geholt und zieht noch einmal',
     score: 'Punkte',
     stop: 'Stopp',
     stopTitle: 'Spiel beenden?',
@@ -131,7 +137,8 @@ const de: typeof en = {
       startFromLine:
         'Ihr seid abwechselnd dran. Jede neue Linie beginnt an einem Punkt, der schon eine Linie hat.',
       claimSquare: 'Zieh die vierte Seite eines Kästchens, und es gehört dir.',
-      turnPasses: 'Nach jeder Linie ist der andere Spieler dran.',
+      turnPasses:
+        'Schließt du ein Kästchen, bist du gleich noch mal dran. Sonst ist der andere dran.',
       keepGoing: 'Spielt weiter, bis alle Kästchen vergeben sind.',
       mostSquaresWins: 'Feld voll: Die meisten Kästchen gewinnen!',
     },
