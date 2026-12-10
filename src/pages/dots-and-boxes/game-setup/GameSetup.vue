@@ -110,6 +110,7 @@ import { useI18n } from 'vue-i18n'
 import PlayerField from './PlayerField.vue'
 import ComputerOpponentField from './ComputerOpponentField.vue'
 import { useSetupDraft, type SetupFormValues } from './useSetupDraft'
+import { readLastSettings, saveLastSettings } from './last-settings'
 import { createComputerPlayer, type Difficulty, type GameMode, type GameSetupForm } from '@/models'
 
 import BaseLabel from '@/shared/components/BaseLabel.vue'
@@ -119,9 +120,8 @@ import BaseButton from '@/shared/components/BaseButton.vue'
 import BaseSegmentedControl from '@/shared/components/BaseSegmentedControl.vue'
 import BaseHint from '@/shared/components/BaseHint.vue'
 
-import { computerColorFor, randomSwatch } from '@/utils'
-import { StorageService } from '@/services'
-import { DIFFICULTY, GAME_MODE, MAX_SIZE, MIN_SIZE } from '@/static'
+import { computerColorFor } from '@/utils'
+import { MAX_SIZE, MIN_SIZE } from '@/static'
 
 defineRule('required', required)
 defineRule('integer', integer)
@@ -132,8 +132,6 @@ const { t } = useI18n()
 const sizeHintId = useId()
 const sizeErrorId = useId()
 
-// Setup opens with the game mode and difficulty of the last game started; on a first visit,
-// Versus computer and Normal (CM-2, CM-3, CM-7, CM-29)
 // each value with its label's message key, listed once; the switches show them in this order
 const GAME_MODE_OPTIONS: { value: GameMode; labelKey: string }[] = [
   { value: 'computer', labelKey: 'setup.modeComputer' },
@@ -144,22 +142,14 @@ const DIFFICULTY_OPTIONS: { value: Difficulty; labelKey: string; hintKey: string
   { value: 'easy', labelKey: 'setup.easy', hintKey: 'setup.easyHint' },
   { value: 'normal', labelKey: 'setup.normal', hintKey: 'setup.normalHint' },
 ]
-const GAME_MODES = GAME_MODE_OPTIONS.map(({ value }) => value)
-const DIFFICULTIES = DIFFICULTY_OPTIONS.map(({ value }) => value)
 
-function remembered<T extends string>(key: string, allowed: T[], fallback: T): T {
-  const value = StorageService.getItem(key)
-  return allowed.find((item) => item === value) ?? fallback
-}
-
-// a draft left by going Home comes back as it was (WL-11, WL-12)
+// a draft left by going Home comes back as it was (WL-11, WL-12); otherwise Settings opens with
+// the last game started, kept across launches, or the defaults (ET-1..ET-12)
 const setupDraft = useSetupDraft()
-const draft = setupDraft.read()
+const initial = setupDraft.read() ?? readLastSettings()
 
-const gameMode = ref<GameMode>(draft?.gameMode ?? remembered(GAME_MODE, GAME_MODES, 'computer'))
-const difficulty = ref<Difficulty>(
-  draft?.difficulty ?? remembered(DIFFICULTY, DIFFICULTIES, 'normal'),
-)
+const gameMode = ref<GameMode>(initial.gameMode)
+const difficulty = ref<Difficulty>(initial.difficulty)
 const isComputerMode = computed(() => gameMode.value === 'computer')
 
 const modeOptions = computed(() =>
@@ -173,14 +163,7 @@ const difficultyHint = computed(() => {
   return option ? t(option.hintKey) : undefined
 })
 
-// two different random swatches (VR-35)
-const player1Color = randomSwatch()
-const formInitialValues: SetupFormValues = draft?.values ?? {
-  player1: { name: '', color: player1Color },
-  player2: { name: '', color: randomSwatch(player1Color) },
-  // 4 by default (GS-2)
-  size: 4,
-}
+const formInitialValues: SetupFormValues = initial.values
 
 const form = useTemplateRef<{ getValues: () => SetupFormValues }>('form')
 let isSubmitted = false
@@ -205,9 +188,13 @@ function submit(values: Record<string, unknown>) {
   const { player1, player2, size } = values as SetupFormValues
   isSubmitted = true
   setupDraft.clear()
-  // the difficulty is remembered even in Two players, for the next Versus computer game (CM-7)
-  StorageService.setItem(GAME_MODE, gameMode.value)
-  StorageService.setItem(DIFFICULTY, difficulty.value)
+  // the whole form, the second player's fields too (CM-10, ET-7); the difficulty even in Two
+  // players, for the next Versus computer game (CM-7)
+  saveLastSettings({
+    gameMode: gameMode.value,
+    difficulty: difficulty.value,
+    values: { player1, player2, size },
+  })
   emit(
     'gameSetup',
     isComputerMode.value
