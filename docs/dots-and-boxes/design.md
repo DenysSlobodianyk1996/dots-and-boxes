@@ -58,7 +58,7 @@ Visual rules used on these screens:
 - **Hint under a control**: one line of muted text (`text-sm text-muted`) right below the control it explains, tied to it with `aria-describedby`. The difficulty switch has one describing only the selected difficulty [VC-26], and the size input has "From 2 to 10" above its validation error [GS-2]; `BaseHint.vue` draws both.
 - **Robot icon**: Material Symbols `smart_toy` (outlined, `viewBox="0 -960 960 960"`) as inline SVG with `fill: currentColor` and `aria-hidden="true"`. It is 20 px in Turn, 16 px in score rows, 24 px in the result heading and 18 px in the setup Opponent field. It always sits between the color swatch and the written name, which stays the accessible text [CM-13, CM-37].
 - **Thinking**: `text-sm text-muted animate-pulse` in an `aria-live="polite"` element under the name in Turn (as on mobile artboard 24, on both layouts). The hint is hidden while the computer's move is pending.
-- **Last computer line**: the normal line plus `box-shadow: 0 0 0 4px` in the computer's color at 40%. It is shown only while the game is playing and the newest line is the computer's.
+- **Last computer line**: the normal line plus `box-shadow: 0 0 0 4px` in the computer's color at 40%. It is shown only while the game is playing and the newest line is the computer's. Since the extra turn (ET-31) every line of the computer's last run has it (board E4).
 - **Owned squares** keep the existing style with the first letter of the displayed name ("К" / "C" for the computer).
 
 Message keys added to both locales (`src/i18n/locales`):
@@ -134,6 +134,17 @@ Spec: [features/returning-players.md](../features/returning-players.md) (stories
 - **Phone boards** draw the header as the app does below 400 px (name 14 px, tight, 4 px gaps), and B1's phone rows do too; B1's notes describe the language menu instead of a two-language toggle. Secondary buttons (Stop, Cancel, Settings) are 14 px with the small shadow, as `BaseButton` draws them.
 - **L1, L2** (language menu, 320 × 568): the Welcome header (history, theme, info, language) and all six languages, the current one checked [LG-1..LG-4].
 - Not drawn: skipping Welcome on launch (RP-1..RP-10) changes no screen's look.
+
+### Remembered settings and the extra turn (2026-12-10, #147)
+
+Spec: [features/remembered-settings-and-extra-turn.md](../features/remembered-settings-and-extra-turn.md) (stories ET-n), folded into TR-1, END-8, VC-10, VC-11, VC-14, VC-17, VC-21, WL-4..WL-9, WL-11 and RL-5 in [requirements](requirements.md). Checked against the running app [ET-43]:
+
+- **Demo boards** (W1–W4, 12, 13, D12, D13): step 4 reads «Закрийте квадрат, і ви ходите ще раз. Інакше хід переходить до іншого гравця.» ("Close a square and you draw again. Otherwise the turn passes."), and the finished frame is the new script's: still A 3 : B 1, now with B owning the bottom-left square and A the bottom-right, the lines colored by who drew them [ET-39, ET-40].
+- **E1** (390 px, Ukrainian): Welcome with step 4 chosen, its still as reduced motion shows it: A has claimed the top-left square and drawn again (two coral lines in a row), and B's chip is now active, at A 1 : B 0 [WL-8, ET-39].
+- **E2** (390 px, Ukrainian, Two players): Богдан has just closed a square and is still on turn; the hint box reads «Богдан: квадрат ваш — ходіть ще раз.» (English: "{name} claimed a square — draw again.") in its usual standout style, with the valid starts ringed. The hint box reserves the tallest of every hint the game can show, the draw-again ones included, so Stop and the turn never move when it appears [END-8, ET-20..ET-22].
+- **E3** (390 px, English, Versus computer): mid-run. The computer has claimed a square and moves again: under its name "Computer claimed a square and moves again" replaces the pulsing "Thinking…" (plain, not pulsing), the board stays locked and the claiming line has its halo [ET-29, ET-30].
+- **E4** (390 px, English): the person's turn after that run (a claim, then a safe line): both lines of the computer's turn keep the halo, "Computer drew a line" sits under "Your turn" and the valid starts are ringed [VC-14, ET-31, ET-32].
+- Not drawn: Settings after a relaunch looks like the setup boards (1, 7, 14–17, 22, 23, D1, D7), which already show a filled form; it now opens with the last game's settings [WL-11, ET-1..ET-13]. The German draw-again hint ("Maximilian Bäck hat ein Kästchen geholt – zieh noch einmal.") was checked at 320 × 568: it takes the hint box's two reserved lines and Stop stays put.
 
 ### Short name, goal and lighter header (2026-11-19, #67)
 
@@ -250,7 +261,7 @@ Follows the existing pattern where the model owns its logic.
 | `isValidStartDot(dot)` | Not finished, inside the board, (`lines.length === 0` or some line touches `dot`), and at least one valid neighbor. | MV-1, MV-2, MV-4 |
 | `canDraw(a, b)` | `isValidStartDot(a)` and `b` is in `validNeighbors(a)`. | MV-3 |
 | `legalMoves()` | Every line the current player may draw now, each listed once with no owner: valid starts × their `validNeighbors`. The strategy uses it, so the rules stay in one place (ADR-0003). | VC-11 |
-| `drawLine(a, b)` / `drawLine(line)` | Given a `Line` (e.g. from `legalMoves()`), draw it from whichever end is a valid start, since a `Line` stores its ends in board order. Guard `canDraw`. Push a `Line` owned by the current player. Each adjacent square (see below) with 4 drawn edges and no owner becomes a `Square` owned by the drawer. Pass the turn to the opponent. When all N² squares are owned, finish with `'completed'`. Returns the squares it closed. | SQ-1..3, TR-1, END-1 |
+| `drawLine(a, b)` / `drawLine(line)` | Given a `Line` (e.g. from `legalMoves()`), draw it from whichever end is a valid start, since a `Line` stores its ends in board order. Guard `canDraw`. Push a `Line` owned by the current player. Each adjacent square (see below) with 4 drawn edges and no owner becomes a `Square` owned by the drawer. When all N² squares are owned, finish with `'completed'`; otherwise pass the turn to the opponent only if the line closed nothing (a claim earns another turn, ADR-0004). Returns the squares it closed. | SQ-1..3, TR-1, END-1 |
 | `drawnSideCount(r, c)` | How many of the square's four edges are drawn (0..4); `isSquareClosed` is `=== 4`. | SQ-1, VC-17 |
 | `squaresNextTo(line)` | The squares on either side of a line (see below), inside the board. Used by `drawLine` and the computer strategy, so square geometry lives in one place. | SQ-1, SQ-2, VC-17 |
 | `stop()` | If playing, finish with `'stopped'`. | END-2 |
@@ -279,7 +290,7 @@ src/pages/dots-and-boxes/
   Game.vue            # board + side panel; owns selectedDot and the hint; saves the game in a watchEffect
   useComputerTurn.ts  # plays the computer player's turns (pause, then its line)
   game-setup/
-    GameSetup.vue     # mode and difficulty switches, player fields, size; remembers mode and difficulty
+    GameSetup.vue     # mode and difficulty switches, player fields, size; opens with the last settings (last-settings.ts)
     PlayerField.vue   # name + color fieldset ("Player N", or "You" in Versus computer)
     ComputerOpponentField.vue # read-only Opponent fieldset: robot, "Computer", automatic color
   game/
@@ -379,7 +390,7 @@ The phone layout is the default, and `sm:` classes (640 px and up) restore the d
   1. Take turns drawing a line between two neighboring dots: left, right, up or down.
   2. The first line can go anywhere. After that, start from a dot that already has a line.
   3. Draw the fourth side of a square to claim it. One line can claim two squares.
-  4. After every line, the turn passes to the other player.
+  4. After every line, the turn passes to the other player. (Superseded: closing a square now earns another line, TR-1, ADR-0004; the step reads "Close a square and you draw again. Otherwise the turn passes.")
   5. The game ends when all squares are claimed or someone presses Stop. Most squares wins; equal scores are a draw.
 - **RulesStoryboard.vue** [RL-7]: rendered by `GameRules` below the steps. A `section` with `aria-hidden="true"` (`pt-2`, gap 8 px), an `h3` "In pictures" (`rules.storyboard.title`, `text-sm font-semibold text-ink-soft`), then an `ol` `grid grid-cols-2 gap-3` of four frames. Each frame is an inline `<svg>` (`w-full h-auto`, viewBox 176×176: the board's 48 px squares and 16 px padding, scaled to the column width, so it fits the 320 px full-screen panel) above a centered `text-xs text-ink-soft` caption (`rules.storyboard.frame1`–`frame4`).
   - Drawn like GameBoard, with SVG paints set to theme variables so the frames follow the theme live: board `var(--color-surface)` with a `var(--color-border)` outline (8 px radius), idle dots 8 px `var(--color-dot)`, owned squares in the owner color at 30% with its bold initial, 4 px round-capped lines in the owner color, Dot1 as a 24 px ring in the current player's color (12% fill) around a 10 px dot in that color with a `surface` stroke, neighbors as 20 px dashed rings (12% fill) around 8 px `var(--color-ink)` dots.
@@ -447,8 +458,8 @@ src/shared/components/LanguageMenu.vue
 - `chooseComputerLine(game, difficulty, random = Math.random)` is pure (CM-39): it reads `game.legalMoves()`, returns `null` when there are none, and otherwise hands them to `STRATEGIES[difficulty]`. It never changes the game.
 - For each move it looks at the squares on either side (`game.squaresNextTo`) and how many of their sides are drawn now (`game.drawnSideCount`): a move **claims** each square that has 3 sides and **gives away** each square that has 2.
 - **Easy**: `pickRandom(moves, random)`.
-- **Normal**: if some move claims a square, a random one among those claiming the most; otherwise a random one among those giving away the fewest. A safe line gives away 0, so this picks a random safe line when one exists (CM-24).
-- CM-25 (no safe line): the primary criterion, "the fewest squares the person could claim on their next turn", is the most squares any single line of theirs closes after the computer's line. When step 3 is reached no square has three sides (step 1 would have claimed it, and the missing side of a three-sided square is always a legal move), so the only three-sided squares afterwards are the ones the computer's line gave away. Those lie on opposite sides of that line and share no other side, so the person's best reply claims exactly one square for every candidate: the primary criterion always ties. The strategy therefore doesn't compute it; it goes straight to the secondary criterion, fewest squares given a third side, then the random source. The spec `with no safe line left, leaves me the fewest squares to claim on my next turn` pins this property by playing out every reply.
+- **Normal** [ET-35..ET-37]: if some move claims a square, a random one among those claiming the most (two before one); otherwise a random **safe line** (gives away 0, CM-24); otherwise a random one among the lines after which the person claims the fewest squares in a row. It's called once per line, so a run of claims is one call per line.
+- No safe line (ET-37): since a claim earns another turn, the person can take a whole chain. `chainGivenAway` counts it by playing their claims greedily on a set of line keys (never on a copy of the game, so a late 10 × 10 board stays fast): draw the move, then while a square has three sides, draw its missing side and count what closes. A three-sided square stays claimable until claimed, so the count doesn't depend on the order.
 - `pickRandom` uses `Math.min(n - 1, floor(random() * n))`, so tests can pass a fixed random source.
 
 ### Computer turn (`src/pages/dots-and-boxes/useComputerTurn.ts`) [VC-9..13, VC-21]
@@ -456,14 +467,16 @@ src/shared/components/LanguageMenu.vue
 - `useComputerTurn(() => game, paused)` returns `{ isThinking, cancel }`.
 - It watches `isComputerTurn && !paused() ? lines.length : null` with `immediate: true`, so a restored game resumes on mount. Every change cancels any pending move; when the value isn't `null`, it sets `isThinking` and schedules the move `COMPUTER_DELAY_MS` (1000 ms) later.
 - The move re-checks `isComputerTurn`, asks `chooseComputerLine(game, game.difficulty)` (the model guarantees a computer game has one) and draws the line through the normal `drawLine(line)`, which picks the valid end as the start.
+- A claiming line leaves the computer on turn (TR-1), so `lines.length` changes while `isComputerTurn` still holds and the next line of its run is scheduled after another full pause [ET-27, ET-28]; the board stays locked for the whole run.
 - `Game.vue` calls `cancel()` in `stop`, `rematch` and `newGameSettings`; unmounting cancels too.
 - `GameStatus` exposes its Stop dialog through `v-model:confirming`; `Game.vue` passes that as `paused`, so the computer waits while the dialog is open and gets a fresh pause after Cancel (VC-13). The board stays locked meanwhile because `isComputerTurn` still holds.
 - `Game.vue` passes `isThinking || isComputerTurn` to `GameBoard` as `locked` (every dot `idle`, clicks ignored) and to `GameStatus` as `thinking`.
 
 ### Status and board [VC-10, VC-14, VC-15]
 
-- `GameStatus.vue`: on the person's turn in a computer game (`isComputerGame && !isComputerTurn`) the Turn reads `status.yourTurn` next to the person's swatch; otherwise it shows `PlayerName`. Under it, an always-rendered `<p aria-live="polite">` shows `status.thinking` with `animate-pulse` while `thinking`, and the hint (`data-hint`) is hidden then. Once the computer has drawn, and until the next line, it shows `status.computerDrew`, or `status.computerClaimedOne` / `status.computerClaimedTwo` when owned squares lie next to that newest line (`squaresNextTo`), so screen readers hear the move [CM-37]. It's derived from `lines`, so a reload on the person's turn shows it too, without announcing it.
-- `GameBoard.vue`: `lastComputerLine` is the newest line when its owner is the computer player and the game isn't finished. It's derived from `lines`, so it survives a reload. That line gets `box-shadow: 0 0 0 4px tint(<color>, 0.4)` (`rgba()` from `src/utils/tint.ts`, not `color-mix()` [AR-21]).
+- `GameStatus.vue`: on the person's turn in a computer game (`isComputerGame && !isComputerTurn`) the Turn reads `status.yourTurn` next to the person's swatch; otherwise it shows `PlayerName`. Under it, an always-rendered `<p aria-live="polite">` shows `status.thinking` with `animate-pulse` while `thinking`, and the hint (`data-hint`) is hidden then. Between two lines of the computer's run (its newest line claimed and it's still its turn) it shows `status.computerMovesAgainOne` / `status.computerMovesAgainTwo` instead, without the pulse [ET-29]. Once the computer's turn is over, and until the next line, it shows `status.computerDrew`, or `status.computerClaimedOne` / `status.computerClaimedTwo` when its newest line claimed (`newestLineClaims`), so screen readers hear the move [CM-37, ET-32]. It's derived from `lines`, so a reload on the person's turn shows it too, without announcing it.
+- **Draw-again hint** [END-8, ET-20..ET-23]: `Game.vue`'s `claimedBy` is the person on turn when they drew the newest line and it claimed; the hint is then `game.hintDrawAgainYou` (Versus computer) or `game.hintDrawAgain` with the displayed name (Two players), until their next line. `GameStatus` gets `reservedHints` (every hint the game can show, a draw-again one per person) and stacks them invisibly in the hint box's grid cell, so the box keeps the tallest one's height; only the draw-again hint is announced, through a separate polite `sr-only` live region.
+- `GameBoard.vue`: `lastComputerTurn` is the set of lines the computer player drew after anyone else's newest line (its whole last run), empty once the game is finished. It's derived from `lines`, so it survives a reload. Those lines get `box-shadow: 0 0 0 4px tint(<color>, 0.4)` (`rgba()` from `src/utils/tint.ts`, not `color-mix()` [AR-21]) [VC-14, ET-31].
 
 ### Result [VC-19]
 
