@@ -132,7 +132,7 @@ const es: typeof en = {
       startFromLine:
         'Se juega por turnos. Cada línea nueva sale de un punto que ya tiene una línea.',
       claimSquare: 'Traza el cuarto lado de un cuadrado y será tuyo.',
-      turnPasses: 'Después de cada línea, el turno pasa al otro jugador.',
+      turnPasses: 'Cierra un cuadrado y vuelves a jugar. Si no, el turno pasa al otro jugador.',
       keepGoing: 'Sigue hasta que todos los cuadrados estén tomados.',
       mostSquaresWins: 'Tablero lleno: ¡gana quien tiene más cuadrados!',
     },

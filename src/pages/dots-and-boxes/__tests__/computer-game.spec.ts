@@ -156,14 +156,14 @@ describe('the rules read the same in both modes (CM-35, RL-5)', () => {
     return text
   }
 
-  it('says "take turns" and "the other player", never "two players"', async () => {
+  it('says "take turns" and "the turn passes", never "two players" (VC-23, ET-40)', async () => {
     const page = await openGamePage()
     const computerRules = await rulesText(page)
     await page.chooseMode('twoPlayers')
 
     expect(await rulesText(page)).toBe(computerRules)
     expect(computerRules).toContain('Players take turns')
-    expect(computerRules).toContain('the other player')
+    expect(computerRules).toContain('the turn passes')
     expect(computerRules.toLowerCase()).not.toContain('two players')
   })
 

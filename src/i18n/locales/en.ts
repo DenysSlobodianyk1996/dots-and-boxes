@@ -142,7 +142,7 @@ const en = {
       drawLine: 'Tap two neighboring dots to draw a line.',
       startFromLine: 'Players take turns. Each new line starts from a dot that already has a line.',
       claimSquare: "Draw a square's fourth side and it's yours.",
-      turnPasses: 'After every line, the turn passes to the other player.',
+      turnPasses: 'Close a square and you draw again. Otherwise the turn passes.',
       keepGoing: 'Keep going until every square is claimed.',
       mostSquaresWins: 'Board full: most squares wins!',
     },
