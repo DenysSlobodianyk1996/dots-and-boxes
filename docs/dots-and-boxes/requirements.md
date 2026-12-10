@@ -65,11 +65,13 @@ Acceptance:
 
 ## TR: Turns
 
-- **TR-1**: After every drawn line, the turn passes to the other player, even if the line closed a square.
+- **TR-1**: A player who closes one or two squares with a line draws again; the turn passes to the other player only after a line that closes nothing. The last square ends the game at once (END-1). An extra turn follows the usual rules (MV-1..3). This is the classic rule (ADR-0004, superseding ADR-0002; ET-14..ET-19). Saved games continue under it with no conversion, and History results are unchanged (ET-24, ET-25).
 - **TR-2**: The first player of a game is chosen at random (both at start and on Rematch), in both game modes; in Versus computer mode the computer may open (VC-9).
 
 Acceptance:
-- Given Ann closes a square, then it's Bob's turn next.
+- Given Ann closes a square (or two) and squares are left, then it's still Ann's turn.
+- Given Ann draws a line that closes nothing, then it's Bob's turn next.
+- Given Ann closes the last square, then the game ends.
 
 ## END: End of game
 
@@ -77,7 +79,7 @@ Acceptance:
 - **END-2**: A **Stop** button ends the game early, after the player confirms.
 - **END-3**: The winner is the player with more owned squares. Equal scores (including 0–0) are a **Draw**.
 - **END-4**: When the game ends, the final board stays visible and a result panel shows the winner (name and color), or "Draw", plus both scores. Its Rematch, Settings and History buttons sit at the top of the panel, exactly where Stop was during the game (UP-6, RP-11). Below them a **result card** (accent-tinted) shows, top to bottom: a trophy for the winner (the robot when the computer won, nothing on a draw), the heading, the score as `5 : 3` in large type with the winner first and each number on its player's color chip, and why the game ended (all squares filled, or stopped). The Score list with names and colors stays below the card. The card fades and grows in once, and not at all when the device asks for reduced motion (UP-10..UP-14).
-- **END-8**: During the game, Stop sits at the top of the side panel, above the turn, the score and the hint. The text below it keeps its height: the line under the turn ("Thinking…" or the computer's last line) always takes one line even when empty, and the hint area is as tall as the longest hint in the current language and is only hidden, not removed, while the computer thinks. So Stop never moves while you play (UP-4, UP-5). The hint telling the player what to do next stands out: bold text in an accent-outlined, tinted box, which is hidden with the hint while the computer thinks.
+- **END-8**: During the game, Stop sits at the top of the side panel, above the turn, the score and the hint. The text below it keeps its height: the line under the turn ("Thinking…" or the computer's last line) always takes one line even when empty, and the hint area is as tall as the longest hint in the current language and is only hidden, not removed, while the computer thinks. So Stop never moves while you play (UP-4, UP-5). The hint telling the player what to do next stands out: bold text in an accent-outlined, tinted box, which is hidden with the hint while the computer thinks. After a person claims a square, the hint box shows the **draw-again hint** in the same style and polite live region until they draw their next line: "You claimed a square — draw again." (Versus computer) or "{name} claimed a square — draw again." (Two players). Both count toward the hint area's height, so Stop doesn't move when it appears (ET-20..ET-23).
 - **END-9**: From 640 px wide, the result buttons (Rematch, Settings (NG-10) and History) stack at the panel's full width with Rematch on top and History last, so a label never wraps raggedly (UP-8, RP-11). Below 640 px see MB-6.
 - **END-5**: **Settings** («Налаштування», NG-10) in the result panel clears the saved game and opens the setup screen.
 - **END-6**: **Rematch** in the result panel keeps both players, the size, the game mode and the difficulty, clears all lines and owned squares, and picks a new random first player (VC-18).
@@ -385,7 +387,7 @@ Playing:
 - **VC-8**: The computer player is shown as "Комп’ютер" / "Computer" in the current language, following the language toggle, with a robot icon in front of the name in the turn, the scores, the Stop dialog and the setup Opponent field, and beside the result heading. The icon is decorative; the written name is the accessible text. Its owned squares show "К" / "C" (CM-12, CM-13, CM-37).
 - **VC-9**: The first player is chosen at random (TR-2). When the computer player goes first, it moves on its own (CM-11).
 - **VC-10**: On the computer player's turn, the turn shows its swatch, robot and name with a pulsing "Thinking…" below, announced politely to assistive technology, and the hint is hidden. After about one second the computer draws its line. In the same place a short message then says what it did, also announced politely: "Computer drew a line", or "Computer drew a line and claimed a square" ("…two squares"), until the person draws (CM-14, CM-15, CM-37).
-- **VC-11**: The computer player follows the same rules as a person: only lines allowed by MV-1..3, one line per turn, the turn always passes (TR-1), the squares it closes become its owned squares and count toward its score (SQ-1..3), and the game ends as soon as the last square is owned (END-1) (CM-20, CM-21, CM-26).
+- **VC-11**: The computer player follows the same rules as a person: only lines allowed by MV-1..3, draws again after a line that claims a square and the turn passes after one that claims none (TR-1), with the usual pause before each of its lines, the board locked and "Thinking…" shown for its whole run; Stop, the rules panel, Rematch, Settings and leaving the game pause or cancel its pending line, and a reload during its run resumes it after the pause (ET-27, ET-28, ET-30, ET-33, ET-34), the squares it closes become its owned squares and count toward its score (SQ-1..3), and the game ends as soon as the last square is owned (END-1) (CM-20, CM-21, CM-26).
 - **VC-12**: During the computer player's turn the board is locked: no dot is highlighted and clicks on dots do nothing (CM-16).
 - **VC-13**: Stop works during the computer player's turn, and stopping cancels its pending move. While the Stop dialog is open the computer player waits; Cancel gives it its usual pause again. Rematch, Settings and leaving the game screen cancel it too (CM-17).
 - **VC-14**: The computer player's newest line has a halo in its color until the person draws the next line. A finished game shows no halo (CM-18).
