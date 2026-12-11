@@ -137,7 +137,8 @@ const fr: typeof en = {
       startFromLine:
         'Chacun joue à son tour. Chaque nouvelle ligne part d’un point qui a déjà une ligne.',
       claimSquare: 'Tracez le quatrième côté d’un carré et il est à vous.',
-      turnPasses: 'Fermez un carré et vous rejouez. Sinon, c’est au tour de l’autre joueur.',
+      turnPasses:
+        'Fermez un carré et, selon la règle de tour, vous pouvez rejouer. Sinon, c’est au tour de l’autre joueur.',
       keepGoing: 'Continuez jusqu’à ce que tous les carrés soient pris.',
       mostSquaresWins: 'Grille pleine : le plus de carrés gagne !',
     },

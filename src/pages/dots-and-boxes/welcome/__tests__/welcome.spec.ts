@@ -26,7 +26,7 @@ const STEPS = [
   'Tap two neighboring dots to draw a line.',
   'Players take turns. Each new line starts from a dot that already has a line.',
   "Draw a square's fourth side and it's yours.",
-  'Close a square and you draw again. Otherwise the turn passes.',
+  'Close a square and you may draw again, depending on the turn rule. Otherwise the turn passes.',
   'Keep going until every square is claimed.',
   'Board full: most squares wins!',
 ]
@@ -326,16 +326,31 @@ describe('Welcome screen', () => {
   })
 
   it.each([
-    ['en', 'Close a square and you draw again. Otherwise the turn passes.'],
-    ['uk', 'Закрийте квадрат, і ви ходите ще раз. Інакше хід переходить до іншого гравця.'],
-    ['de', 'Schließt du ein Kästchen, bist du gleich noch mal dran. Sonst ist der andere dran.'],
-    ['fr', 'Fermez un carré et vous rejouez. Sinon, c’est au tour de l’autre joueur.'],
+    [
+      'en',
+      'Close a square and you may draw again, depending on the turn rule. Otherwise the turn passes.',
+    ],
+    [
+      'uk',
+      'Закрили квадрат — залежно від правила ходу, можете ходити ще раз. Інакше хід переходить.',
+    ],
+    [
+      'de',
+      'Schließt du ein Kästchen, darfst du je nach Zugregel noch mal ziehen. Sonst ist der andere dran.',
+    ],
+    [
+      'fr',
+      'Fermez un carré et, selon la règle de tour, vous pouvez rejouer. Sinon, c’est au tour de l’autre joueur.',
+    ],
     [
       'it',
-      'Chiudi un quadrato e tocca ancora a te. Altrimenti il turno passa all’altro giocatore.',
+      'Chiudi un quadrato e, secondo la regola del turno, puoi giocare ancora. Altrimenti il turno passa all’altro giocatore.',
     ],
-    ['es', 'Cierra un cuadrado y vuelves a jugar. Si no, el turno pasa al otro jugador.'],
-  ])('in %s explains the extra turn in the turn step (RL-5, ET-40)', async (locale, caption) => {
+    [
+      'es',
+      'Cierra un cuadrado y, según la regla de turno, puedes volver a jugar. Si no, el turno pasa al otro jugador.',
+    ],
+  ])('in %s names the turn rule in the turn step (RL-5, TU-18)', async (locale, caption) => {
     const page = await openGamePage({ onWelcome: true, storage: { LOCALE: locale } })
 
     expect(page.welcomeSteps()[3]).toBe(caption)
