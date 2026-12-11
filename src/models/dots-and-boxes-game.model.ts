@@ -8,6 +8,9 @@ export type GameStatus = 'playing' | 'finished'
 export type FinishReason = 'completed' | 'stopped'
 export type GameMode = 'twoPlayers' | 'computer'
 export type Difficulty = 'easy' | 'normal'
+// Extra turn: a claim earns another line; One line each: the turn passes after every line (TR-1,
+// TR-3, ADR-0005)
+export type TurnRule = 'extraTurn' | 'oneLineEach'
 
 // the difficulty a game in this mode plays at: Easy when a Versus computer game has none (CM-30),
 // none in Two players
@@ -33,6 +36,7 @@ export class DotsAndBoxesGame {
   public finishReason: FinishReason | null
   public gameMode: GameMode
   public difficulty: Difficulty | null // only in Versus computer mode
+  public turnRule: TurnRule
 
   constructor({
     player1,
@@ -45,6 +49,7 @@ export class DotsAndBoxesGame {
     finishReason,
     gameMode,
     difficulty,
+    turnRule,
   }: Partial<DotsAndBoxesGame> = {}) {
     this.player1 = player1 ?? null
     this.player2 = player2 ?? null
@@ -57,6 +62,8 @@ export class DotsAndBoxesGame {
     // saves from before game modes existed load as Two players (CM-33)
     this.gameMode = gameMode ?? 'twoPlayers'
     this.difficulty = difficultyFor(this.gameMode, difficulty)
+    // saves and History results from before the setting load as Extra turn (TU-17)
+    this.turnRule = turnRule ?? 'extraTurn'
   }
 
   setPlayer1(player1: Player) {
@@ -70,6 +77,10 @@ export class DotsAndBoxesGame {
   setGameMode(gameMode: GameMode, difficulty: Difficulty | null = null) {
     this.gameMode = gameMode
     this.difficulty = difficultyFor(gameMode, difficulty)
+    return this
+  }
+  setTurnRule(turnRule: TurnRule) {
+    this.turnRule = turnRule
     return this
   }
   setSize(size: number) {
@@ -257,8 +268,9 @@ export class DotsAndBoxesGame {
 
     if (this.dirtySquares.length >= this.totalSquares) {
       this.finish('completed')
-    } else if (closedSquares.length === 0) {
-      // a claim earns another turn; only a line that closes nothing passes it (TR-1, ADR-0004)
+    } else if (closedSquares.length === 0 || this.turnRule === 'oneLineEach') {
+      // under Extra turn a claim earns another turn and only a line that closes nothing passes it
+      // (TR-1, ADR-0004); under One line each every line passes it (TR-3, ADR-0005)
       this.currentPlayerName = this.getOpponent(ownerName)?.name ?? null
     }
     return closedSquares
@@ -293,6 +305,7 @@ export class DotsAndBoxesGame {
 export interface GameSetupForm {
   gameMode: GameMode
   difficulty: Difficulty | null
+  turnRule: TurnRule
   player1: Player
   player2: Player // in Versus computer mode, the computer player
   size: number

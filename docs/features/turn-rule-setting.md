@@ -88,7 +88,7 @@ The extra turn (ADR-0004, #147) made the game follow the classic rule: a player 
 ### Rules text and records
 
 - `welcome.captions.turnPasses` rewritten in all six locales; the demo animation (Extra turn) is unchanged; the prerendered English Welcome follows; RL-5 and WL-4..WL-9 quote the new text.
-- TR-1 becomes "under the Extra turn rule…", and a new TR-2 describes One line each. ADR-0005 records the setting, ADR-0004 gets an "Amended by" note, and the glossary gains **Turn rule**, **Extra turn** and **One line each**, with **Turn** pointing to them. (ADR and glossary land with this spec.)
+- TR-1 becomes "under the Extra turn rule…", and a new TR-3 describes One line each (TR-2, the random first player, keeps its number); the switch is GS-7. ADR-0005 records the setting, ADR-0004 gets an "Amended by" note, and the glossary gains **Turn rule**, **Extra turn** and **One line each**, with **Turn** pointing to them. (ADR and glossary land with this spec.)
 
 ## Testing Decisions
 
