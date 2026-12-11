@@ -35,6 +35,7 @@ export function savedPlayer({ name, color }: TestPlayer) {
 
 export type TestGameMode = 'twoPlayers' | 'computer'
 export type TestDifficulty = 'easy' | 'normal'
+export type TestTurnRule = 'extraTurn' | 'oneLineEach'
 
 export interface StartGameOptions {
   // Two players by default, so earlier specs keep testing that mode; 'computer' plays player1
@@ -42,6 +43,8 @@ export interface StartGameOptions {
   mode?: TestGameMode
   // Versus computer only; when left out, setup's preselected difficulty is kept
   difficulty?: TestDifficulty
+  // both modes; when left out, setup's preselected turn rule is kept
+  turnRule?: TestTurnRule
   player1?: TestPlayer
   player2?: TestPlayer
   size?: number
@@ -76,6 +79,10 @@ const ROBOT = 'svg[data-icon="robot"]'
 const DIFFICULTY_LABELS: Record<TestDifficulty, string> = {
   easy: 'Easy',
   normal: 'Normal',
+}
+const TURN_RULE_LABELS: Record<TestTurnRule, string> = {
+  extraTurn: 'Extra turn',
+  oneLineEach: 'One line each',
 }
 
 export const ANNA: TestPlayer = { name: 'Anna', color: 'coral' }
@@ -149,13 +156,14 @@ export function watchHistoryScrolls() {
 export async function startGame({
   mode = 'twoPlayers',
   difficulty,
+  turnRule,
   player1 = ANNA,
   player2 = BOHDAN,
   size = 2,
   first = 1,
 }: StartGameOptions = {}) {
   const page = await openGamePage()
-  await page.submitSetup({ mode, difficulty, player1, player2, size, first })
+  await page.submitSetup({ mode, difficulty, turnRule, player1, player2, size, first })
   return page
 }
 
@@ -1019,12 +1027,15 @@ export class GamePage {
   async submitSetup({
     mode,
     difficulty,
+    turnRule,
     player1,
     player2,
     size,
     first,
-  }: Required<Omit<StartGameOptions, 'difficulty'>> & Pick<StartGameOptions, 'difficulty'>) {
+  }: Required<Omit<StartGameOptions, 'difficulty' | 'turnRule'>> &
+    Pick<StartGameOptions, 'difficulty' | 'turnRule'>) {
     await this.chooseMode(mode)
+    if (turnRule) await this.chooseTurnRule(turnRule)
     if (mode === 'computer' && difficulty) await this.chooseDifficulty(difficulty)
     await this.input('player1.name').setValue(player1.name)
     if (mode === 'twoPlayers') {
@@ -1174,7 +1185,62 @@ export class GamePage {
   // the hint that describes the difficulty switch for assistive technology (aria-describedby), as
   // shown below the switch, or null when there is none (VC-26)
   difficultyHint() {
-    const group = this.wrapper.find('[role="radiogroup"][aria-label="Difficulty"]')
+    return this.switchHint('Difficulty')
+  }
+
+  get hasTurnRuleSwitch() {
+    return this.switchOptions('Turn rule').length > 0
+  }
+
+  async chooseTurnRule(turnRule: TestTurnRule) {
+    await this.chooseOption('Turn rule', TURN_RULE_LABELS[turnRule])
+  }
+
+  // In any language (TU-8): the turn rule switch is the second switch on Settings, right below
+  // the game mode switch; its label, its options in order and the hint below it
+  translatedTurnRule() {
+    const group = this.segmentedSwitches()[1]!
+    const id = group.attributes('aria-describedby')
+    return {
+      label: group.attributes('aria-label'),
+      options: group.findAll('[role="radio"]').map((el) => el.text()),
+      hint: id ? document.getElementById(id)?.textContent?.trim() : undefined,
+    }
+  }
+
+  // picks a turn rule by its place in the switch, in any language (TU-8)
+  async chooseTurnRuleAt(index: number) {
+    await this.segmentedSwitches()[1]!.findAll('[role="radio"]')[index]!.trigger('click')
+    await flushPromises()
+  }
+
+  // the checked turn rule, or null when the switch isn't shown
+  selectedTurnRule(): TestTurnRule | null {
+    return this.selectedOption('Turn rule', TURN_RULE_LABELS)
+  }
+
+  // the hint that describes the turn rule switch (aria-describedby), as shown below it (TU-3, TU-4)
+  turnRuleHint() {
+    return this.switchHint('Turn rule')
+  }
+
+  // the switches on Settings by their label, top to bottom (TU-1)
+  setupSwitches() {
+    return this.segmentedSwitches().map((el) => el.attributes('aria-label'))
+  }
+
+  private segmentedSwitches() {
+    return (
+      this.wrapper
+        .findAll('form [role="radiogroup"][aria-label]')
+        // a switch has a sliding highlight; the color swatches don't (VC-25)
+        .filter((el) => el.find('[data-switch-thumb]').exists())
+    )
+  }
+
+  // the hint below a switch, which describes it for assistive technology, or null when none
+  private switchHint(label: string) {
+    const group = this.wrapper.find(`[role="radiogroup"][aria-label="${label}"]`)
     const id = group.exists() ? group.attributes('aria-describedby') : undefined
     if (!id) return null
     const hint = document.getElementById(id)
@@ -1182,7 +1248,7 @@ export class GamePage {
     const followsSwitch = Boolean(
       group.element.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING,
     )
-    if (!followsSwitch) throw new Error('The difficulty hint must sit below the switch')
+    if (!followsSwitch) throw new Error(`The ${label} hint must sit below the switch`)
     return hint.textContent!.trim()
   }
 
