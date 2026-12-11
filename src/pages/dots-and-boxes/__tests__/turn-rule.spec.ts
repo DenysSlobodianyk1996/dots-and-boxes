@@ -202,6 +202,12 @@ describe('playing One line each (TR-3)', () => {
     expect(page.announcedHint()).toBe('')
   })
 
+  it('keeps no room for draw-again hints it can never show (TU-12)', async () => {
+    const page = await startGame({ turnRule: 'oneLineEach', first: 1 })
+
+    expect(page.reservedHints().join(' ')).not.toContain('draw again')
+  })
+
   it('ends the game on the last square (TU-10)', async () => {
     const page = await startGame({ turnRule: 'oneLineEach', first: 1 })
 
@@ -272,6 +278,12 @@ describe('the computer under One line each (TR-3, VC-11)', () => {
     difficulty: 'normal',
     turnRule: 'oneLineEach',
   }
+
+  it('keeps no room in the hint box for "moves again" (TU-12)', async () => {
+    const page = await openGamePage({ storage: { [CURRENT_GAME]: oneSquareOnOffer } })
+
+    expect(page.reservedHints().join(' ')).not.toMatch(/moves again|draw again/)
+  })
 
   it('draws one claiming line, then hands me the turn with no "moves again" (TU-12, TU-13)', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })

@@ -62,8 +62,9 @@ export class DotsAndBoxesGame {
     // saves from before game modes existed load as Two players (CM-33)
     this.gameMode = gameMode ?? 'twoPlayers'
     this.difficulty = difficultyFor(this.gameMode, difficulty)
-    // saves and History results from before the setting load as Extra turn (TU-17)
-    this.turnRule = turnRule ?? 'extraTurn'
+    // saves and History results from before the setting, or with an unknown rule, load as Extra
+    // turn (TU-7, TU-17)
+    this.turnRule = turnRule === 'oneLineEach' ? 'oneLineEach' : 'extraTurn'
   }
 
   setPlayer1(player1: Player) {

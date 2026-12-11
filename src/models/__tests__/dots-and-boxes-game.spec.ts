@@ -422,6 +422,12 @@ describe('rehydration', () => {
     expect(restored.currentPlayerName).toBe('Bob')
   })
 
+  it('reads an unknown turn rule as Extra turn (TU-7, TU-17)', () => {
+    const saved = { ...JSON.parse(JSON.stringify(newGame(2))), turnRule: 'everyOther' }
+
+    expect(new DotsAndBoxesGame(saved).turnRule).toBe('extraTurn')
+  })
+
   it('restores a finished game as finished (PS-2)', () => {
     const game = newGame(2)
     play(game, [[0, 0, 0, 1]])
