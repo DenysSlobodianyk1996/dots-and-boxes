@@ -2,7 +2,7 @@
 
 Terms follow [GLOSSARY.md](../../GLOSSARY.md). User stories carry IDs **TU-n** for commits. Shipped rules this changes: TR-1 (turns), VC-11 and VC-17 (the computer player's turn and Normal strategy), RL-5 and WL-4..WL-9 (the turn step's caption), WL-11 and the remembered settings (ET-1..ET-13), in [requirements](../dots-and-boxes/requirements.md). Adds [ADR-0005](../adr/0005-turn-rule-is-a-setting.md), which amends [ADR-0004](../adr/0004-claiming-a-square-earns-another-turn.md).
 
-**Status**: Spec agreed (#156, tasks #157–#160). Agreed in a grilling session on 2026-12-11.
+**Status**: Shipped (#156, tasks #157–#160). Agreed in a grilling session on 2026-12-11. The rule changes are folded into [requirements](../dots-and-boxes/requirements.md) (GS-7, TR-1, TR-3, VC-11, VC-17, WL-4..WL-9, WL-11, RL-5), [ADR-0005](../adr/0005-turn-rule-is-a-setting.md) and the glossary (**Turn rule**, **Extra turn**, **One line each**), and the design canvas into [design](../dots-and-boxes/design.md#turn-rule-setting-2026-12-11-156); where they differ from this spec, they win.
 
 ## Problem Statement
 
