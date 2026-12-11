@@ -20,14 +20,14 @@
       @submit="submit"
       v-slot="{ values }"
     >
-      <BaseSegmentedControl v-model="gameMode" :label="t('setup.mode')" :options="modeOptions" />
-      <!-- in both modes, right below the game mode switch (TU-1..TU-4) -->
+      <!-- first, in both modes, above the game mode switch (GS-7, TU-1..TU-4) -->
       <BaseSegmentedControl
         v-model="turnRule"
         :label="t('setup.turnRule')"
         :options="turnRuleOptions"
         :hint="turnRuleHint"
       />
+      <BaseSegmentedControl v-model="gameMode" :label="t('setup.mode')" :options="modeOptions" />
       <!-- difficulty only in Versus computer mode (CM-5, CM-6) -->
       <BaseSegmentedControl
         v-if="isComputerMode"

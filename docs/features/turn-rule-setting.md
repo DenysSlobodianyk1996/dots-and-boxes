@@ -13,7 +13,7 @@ The extra turn (ADR-0004, #147) made the game follow the classic rule: a player 
 - **Settings gets a Turn rule switch** with two options, in both game modes:
   - **Extra turn**: "Close a square and you move again." (today's rule, the default)
   - **One line each**: "Turns always alternate, even after closing a square." (the rule before #147)
-- It sits right under the game mode switch, above Difficulty (Versus computer) or the players (Two players), and looks and behaves like the Difficulty switch: a segmented control with one muted hint below it that describes only the selected option.
+- It is the first switch on Settings, above the game mode switch (so Difficulty stays right under the game mode switch in Versus computer), and looks and behaves like the Difficulty switch: a segmented control with one muted hint below it that describes only the selected option.
 - The rule applies to everyone in the game, the computer player included. Settings remembers the last rule played, like the game mode and difficulty.
 - Under **One line each** the turn passes after every line, claiming or not; the last square still ends the game. The game screen shows nothing new: its existing messages simply follow the rule, so there is no draw-again hint and no "moves again" message, and the turn line names the other player after every line.
 - Under **One line each** the computer on Normal plays as it did before #147: claim when it can, else a safe line, else the line that gives the fewest squares away right now.
@@ -71,7 +71,7 @@ The extra turn (ADR-0004, #147) made the game follow the classic rule: a player 
 
 ### Settings
 
-- A third `BaseSegmentedControl` in `GameSetup.vue`, right below the game mode switch, shown in both modes, with an options table `{ value, labelKey, hintKey }` and a computed hint for the selected option, as for difficulty (VC-26). Order: Extra turn, then One line each.
+- A third `BaseSegmentedControl` in `GameSetup.vue`, first, above the game mode switch, shown in both modes, with an options table `{ value, labelKey, hintKey }` and a computed hint for the selected option, as for difficulty (VC-26). Order: Extra turn, then One line each.
 - The turn rule joins the setup draft (`useSetupDraft.ts`) and the last settings (`last-settings.ts`): saved by Play, read field by field with `oneOf`, falling back to `'extraTurn'` (TU-6, TU-7). No legacy key.
 - New requirement in GS (next to the size hint) or VC-26's pattern, and WL-11 / the remembered-settings text mention the turn rule.
 
