@@ -97,13 +97,13 @@ afterEach(() => {
 })
 
 describe('the turn rule switch on Settings (TU-1..TU-5)', () => {
-  it('sits right below the game mode switch in both modes (TU-1, TU-2)', async () => {
+  it('sits first, above the game mode switch, in both modes (TU-1, TU-2)', async () => {
     const page = await openGamePage()
 
-    expect(page.setupSwitches()).toEqual(['Game mode', 'Turn rule', 'Difficulty'])
+    expect(page.setupSwitches()).toEqual(['Turn rule', 'Game mode', 'Difficulty'])
 
     await page.chooseMode('twoPlayers')
-    expect(page.setupSwitches()).toEqual(['Game mode', 'Turn rule'])
+    expect(page.setupSwitches()).toEqual(['Turn rule', 'Game mode'])
   })
 
   it('opens with Extra turn and its hint on a first launch (TU-3..TU-5)', async () => {

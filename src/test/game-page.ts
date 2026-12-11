@@ -1196,10 +1196,10 @@ export class GamePage {
     await this.chooseOption('Turn rule', TURN_RULE_LABELS[turnRule])
   }
 
-  // In any language (TU-8): the turn rule switch is the second switch on Settings, right below
-  // the game mode switch; its label, its options in order and the hint below it
+  // In any language (TU-8): the turn rule switch is the first switch on Settings, above the
+  // game mode switch; its label, its options in order and the hint below it
   translatedTurnRule() {
-    const group = this.segmentedSwitches()[1]!
+    const group = this.segmentedSwitches()[0]!
     const id = group.attributes('aria-describedby')
     return {
       label: group.attributes('aria-label'),
@@ -1210,7 +1210,7 @@ export class GamePage {
 
   // picks a turn rule by its place in the switch, in any language (TU-8)
   async chooseTurnRuleAt(index: number) {
-    await this.segmentedSwitches()[1]!.findAll('[role="radio"]')[index]!.trigger('click')
+    await this.segmentedSwitches()[0]!.findAll('[role="radio"]')[index]!.trigger('click')
     await flushPromises()
   }
 
