@@ -397,7 +397,7 @@ Playing:
 - **VC-14**: Every line the computer player drew in its last turn (its whole run of extra turns) has a halo in its color until the person draws the next line. A finished game shows no halo (CM-18, ET-31).
 - **VC-15**: On the person's turn, the turn reads "Your turn" (with the person's swatch) instead of the person's name (CM-19).
 - **VC-16**: **Easy** draws a random line among all the lines allowed right now (CM-22).
-- **VC-17**: **Normal** draws, in order of preference: a line that claims the most squares (two before one); otherwise a random **safe line**; otherwise the line after which the person can claim the fewest squares in a row (their whole chain, since closing a square earns another turn, counted by playing their claims greedily). Remaining ties are broken at random. It picks one line at a time, so during its run it chooses again before each line (CM-23, CM-24, CM-25, ET-35..ET-37).
+- **VC-17**: **Normal** draws, in order of preference: a line that claims the most squares (two before one); otherwise a random **safe line**; otherwise a line chosen by the game's turn rule: under **Extra turn**, the line after which the person can claim the fewest squares in a row (their whole chain, since closing a square earns another turn, counted by playing their claims greedily); under **One line each**, the line that gives the fewest squares a third side right now. Remaining ties are broken at random. It picks one line at a time, so under Extra turn it chooses again before each line of its run (CM-23, CM-24, CM-25, ET-35..ET-37, TU-14).
 
 Result and saving:
 
