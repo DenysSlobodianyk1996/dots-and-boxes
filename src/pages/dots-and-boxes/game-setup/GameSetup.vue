@@ -21,6 +21,13 @@
       v-slot="{ values }"
     >
       <BaseSegmentedControl v-model="gameMode" :label="t('setup.mode')" :options="modeOptions" />
+      <!-- in both modes, right below the game mode switch (TU-1..TU-4) -->
+      <BaseSegmentedControl
+        v-model="turnRule"
+        :label="t('setup.turnRule')"
+        :options="turnRuleOptions"
+        :hint="turnRuleHint"
+      />
       <!-- difficulty only in Versus computer mode (CM-5, CM-6) -->
       <BaseSegmentedControl
         v-if="isComputerMode"
@@ -111,7 +118,13 @@ import PlayerField from './PlayerField.vue'
 import ComputerOpponentField from './ComputerOpponentField.vue'
 import { useSetupDraft, type SetupFormValues } from './useSetupDraft'
 import { readLastSettings, saveLastSettings } from './last-settings'
-import { createComputerPlayer, type Difficulty, type GameMode, type GameSetupForm } from '@/models'
+import {
+  createComputerPlayer,
+  type Difficulty,
+  type GameMode,
+  type GameSetupForm,
+  type TurnRule,
+} from '@/models'
 
 import BaseLabel from '@/shared/components/BaseLabel.vue'
 import BaseInput from '@/shared/components/BaseInput.vue'
@@ -137,6 +150,11 @@ const GAME_MODE_OPTIONS: { value: GameMode; labelKey: string }[] = [
   { value: 'computer', labelKey: 'setup.modeComputer' },
   { value: 'twoPlayers', labelKey: 'setup.modeTwoPlayers' },
 ]
+// hintKey: as for difficulty, the hint describes only the selected turn rule (TU-3)
+const TURN_RULE_OPTIONS: { value: TurnRule; labelKey: string; hintKey: string }[] = [
+  { value: 'extraTurn', labelKey: 'setup.extraTurn', hintKey: 'setup.extraTurnHint' },
+  { value: 'oneLineEach', labelKey: 'setup.oneLineEach', hintKey: 'setup.oneLineEachHint' },
+]
 // hintKey: the hint under the difficulty switch describes only the selected difficulty (VC-26)
 const DIFFICULTY_OPTIONS: { value: Difficulty; labelKey: string; hintKey: string }[] = [
   { value: 'easy', labelKey: 'setup.easy', hintKey: 'setup.easyHint' },
@@ -149,12 +167,20 @@ const setupDraft = useSetupDraft()
 const initial = setupDraft.read() ?? readLastSettings()
 
 const gameMode = ref<GameMode>(initial.gameMode)
+const turnRule = ref<TurnRule>(initial.turnRule)
 const difficulty = ref<Difficulty>(initial.difficulty)
 const isComputerMode = computed(() => gameMode.value === 'computer')
 
 const modeOptions = computed(() =>
   GAME_MODE_OPTIONS.map(({ value, labelKey }) => ({ value, label: t(labelKey) })),
 )
+const turnRuleOptions = computed(() =>
+  TURN_RULE_OPTIONS.map(({ value, labelKey }) => ({ value, label: t(labelKey) })),
+)
+const turnRuleHint = computed(() => {
+  const option = TURN_RULE_OPTIONS.find(({ value }) => value === turnRule.value)
+  return option ? t(option.hintKey) : undefined
+})
 const difficultyOptions = computed(() =>
   DIFFICULTY_OPTIONS.map(({ value, labelKey }) => ({ value, label: t(labelKey) })),
 )
@@ -172,6 +198,7 @@ onBeforeUnmount(() => {
   setupDraft.save({
     values: form.value.getValues(),
     gameMode: gameMode.value,
+    turnRule: turnRule.value,
     difficulty: difficulty.value,
   })
 })
@@ -192,6 +219,7 @@ function submit(values: Record<string, unknown>) {
   // players, for the next Versus computer game (CM-7)
   saveLastSettings({
     gameMode: gameMode.value,
+    turnRule: turnRule.value,
     difficulty: difficulty.value,
     values: { player1, player2, size },
   })
@@ -201,11 +229,19 @@ function submit(values: Record<string, unknown>) {
       ? {
           gameMode: 'computer',
           difficulty: difficulty.value,
+          turnRule: turnRule.value,
           player1,
           player2: createComputerPlayer(player1.color),
           size,
         }
-      : { gameMode: 'twoPlayers', difficulty: null, player1, player2, size },
+      : {
+          gameMode: 'twoPlayers',
+          difficulty: null,
+          turnRule: turnRule.value,
+          player1,
+          player2,
+          size,
+        },
   )
 }
 </script>
