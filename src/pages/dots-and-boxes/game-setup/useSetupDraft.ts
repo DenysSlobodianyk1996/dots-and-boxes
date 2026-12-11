@@ -1,11 +1,12 @@
-import type { Difficulty, GameMode, GameSetupForm } from '@/models'
+import type { Difficulty, GameMode, GameSetupForm, TurnRule } from '@/models'
 
-// what the form fields hold; the game mode and difficulty come from the switches
-export type SetupFormValues = Omit<GameSetupForm, 'gameMode' | 'difficulty'>
+// what the form fields hold; the game mode, turn rule and difficulty come from the switches
+export type SetupFormValues = Omit<GameSetupForm, 'gameMode' | 'difficulty' | 'turnRule'>
 
 export interface SetupDraft {
   values: SetupFormValues
   gameMode: GameMode
+  turnRule: TurnRule
   difficulty: Difficulty
 }
 

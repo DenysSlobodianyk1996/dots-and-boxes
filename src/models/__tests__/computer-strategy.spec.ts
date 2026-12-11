@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { chooseComputerLine, COMPUTER_NAME, Dot, DotsAndBoxesGame, Line } from '@/models'
+import {
+  chooseComputerLine,
+  COMPUTER_NAME,
+  Dot,
+  DotsAndBoxesGame,
+  Line,
+  type TurnRule,
+} from '@/models'
 
 const ann = { name: 'Ann', color: '#ff0000' }
 const computer = { name: COMPUTER_NAME, color: '#32a06e' }
@@ -62,7 +69,7 @@ describe('computer strategy: Easy', () => {
 
 // A Normal game whose board already has these lines, e.g. '0,0-0,1' (placed without the turn rules,
 // and none of them closes a square).
-function normalGame(size: number, lineKeys: string[]) {
+function normalGame(size: number, lineKeys: string[], turnRule: TurnRule = 'extraTurn') {
   const lines = lineKeys.map((key) => {
     const [from, to] = key.split('-').map((end) => {
       const [row, col] = end.split(',').map(Number)
@@ -76,6 +83,7 @@ function normalGame(size: number, lineKeys: string[]) {
     size,
     lines,
     currentPlayerName: COMPUTER_NAME,
+    turnRule,
   }).setGameMode('computer', 'normal')
 }
 
@@ -164,5 +172,62 @@ describe('computer strategy: Normal', () => {
     chooseComputerLine(game, 'normal', fixed(0.5))
 
     expect(JSON.stringify(game)).toBe(before)
+  })
+})
+
+describe('computer strategy: Normal under One line each', () => {
+  // 3×3 with no safe line and nothing to claim (the board of the ET-37 test above): every square
+  // has two sides. The lines along the outer edge of the top row and of the left column give only
+  // one square a third side; the shortest chain (two squares, the left column) opens elsewhere too.
+  // prettier-ignore
+  const noSafeLine = [
+    '0,0-0,1', '0,1-0,2', '0,2-0,3',
+    '1,0-1,1', '1,1-1,2', '1,2-1,3',
+    '1,3-2,3', '2,3-3,3',
+    '3,0-3,1', '3,1-3,2', '3,2-3,3',
+    '1,1-2,1', '2,1-3,1',
+  ]
+
+  it('with no safe line left, gives the fewest squares a third side (TU-14, VC-17)', () => {
+    const game = normalGame(3, noSafeLine, 'oneLineEach')
+
+    expect(normalPicks(game)).toEqual(new Set(['0,0-1,0', '0,3-1,3', '1,0-2,0', '2,0-3,0']))
+  })
+
+  it('under Extra turn on the same board, still opens the shortest chain (TU-14, ET-37)', () => {
+    const game = normalGame(3, noSafeLine, 'extraTurn')
+
+    expect(normalPicks(game)).toEqual(new Set(['1,0-2,0', '2,0-2,1', '2,0-3,0']))
+  })
+
+  it('still claims the most squares first (TU-14, CM-23)', () => {
+    // prettier-ignore
+    const game = normalGame(3, [
+      '0,0-0,1', '0,0-1,0', '1,0-1,1',
+      '0,1-0,2', '0,2-1,2', '1,1-1,2',
+      '2,2-2,3', '2,2-3,2', '3,2-3,3',
+    ], 'oneLineEach')
+
+    expect(normalPicks(game)).toEqual(new Set(['0,1-1,1']))
+  })
+
+  it('still draws only safe lines while one exists (TU-14, CM-24)', () => {
+    const game = normalGame(3, ['1,1-1,2', '1,2-2,2'], 'oneLineEach')
+
+    expect(normalPicks(game)).toEqual(
+      new Set(['0,1-1,1', '1,0-1,1', '0,2-1,2', '1,2-1,3', '2,2-3,2', '2,2-2,3']),
+    )
+  })
+})
+
+describe('computer strategy: Easy under either turn rule', () => {
+  it('picks the same line by the random source under both rules (CM-22, TU-14)', () => {
+    const picks = (turnRule: TurnRule) => {
+      const game = computerGame(2).setTurnRule(turnRule)
+      game.drawLine(dot(0, 0), dot(0, 1))
+      return [0, 0.3, 0.6, 0.9].map((value) => chooseComputerLine(game, 'easy', fixed(value))?.key)
+    }
+
+    expect(picks('oneLineEach')).toEqual(picks('extraTurn'))
   })
 })

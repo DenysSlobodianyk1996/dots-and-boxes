@@ -1,4 +1,4 @@
-import type { Difficulty, GameMode } from '@/models'
+import type { Difficulty, GameMode, TurnRule } from '@/models'
 import { StorageService } from '@/services'
 import { DIFFICULTY, GAME_MODE, LAST_SETTINGS, MAX_SIZE, MIN_SIZE } from '@/static'
 import { randomSwatch } from '@/utils'
@@ -6,6 +6,7 @@ import type { SetupDraft } from './useSetupDraft'
 
 const GAME_MODES: GameMode[] = ['computer', 'twoPlayers']
 const DIFFICULTIES: Difficulty[] = ['easy', 'normal']
+const TURN_RULES: TurnRule[] = ['extraTurn', 'oneLineEach']
 // saved games may hold any hex, so a remembered color needn't be a swatch
 const HEX = /^#(?:[0-9a-f]{3}){1,2}$/i
 // 4 by default (GS-2)
@@ -46,7 +47,7 @@ function isColor(value: unknown): value is string {
 /**
  * What Settings opens with when there's no draft (WL-11; ET-1..ET-12): the last settings Play
  * saved, then the game mode and difficulty older versions saved (ET-10), then the defaults:
- * Versus computer, Normal, empty names, two different random swatches and size 4. Each field
+ * Versus computer, Extra turn (TU-5..TU-7), Normal, empty names, two different random swatches and size 4. Each field
  * falls back on its own when it can't be read (ET-11).
  */
 export function readLastSettings(): SetupDraft {
@@ -65,6 +66,8 @@ export function readLastSettings(): SetupDraft {
       : randomSwatch(color1.toLowerCase())
   return {
     gameMode: oneOf(GAME_MODES, saved.gameMode, read(GAME_MODE)) ?? 'computer',
+    // no older key: versions before the setting played Extra turn
+    turnRule: oneOf(TURN_RULES, saved.turnRule) ?? 'extraTurn',
     difficulty: oneOf(DIFFICULTIES, saved.difficulty, read(DIFFICULTY)) ?? 'normal',
     values: {
       player1: { name: typeof player1.name === 'string' ? player1.name : '', color: color1 },

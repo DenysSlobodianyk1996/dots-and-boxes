@@ -58,8 +58,12 @@ _Avoid_: AI, bot, PC, robot
 The player whose turn it is.
 
 **Turn**:
-One player's run of lines: it continues after a line that claims a square and passes to the other player after a line that claims none (ADR-0004).
+One player's run of lines. Under **Extra turn** it continues after a line that claims a square and passes to the other player after a line that claims none (ADR-0004); under **One line each** it is a single line (ADR-0005).
 _Avoid_: round
+
+**Turn rule**:
+Whether claiming a square earns another line, chosen on Settings for both game modes and saved with the game: **Extra turn** (closing a square earns another line; the default) or **One line each** (the turn passes after every line) (ADR-0005).
+_Avoid_: turn mode, bonus move, classic/strict
 
 **Score**:
 The number of owned squares a player has.
@@ -86,7 +90,7 @@ _Avoid_: tie
 A new game with the same players, size, game mode and difficulty, on an empty board.
 
 **Setup**:
-Choosing the game mode, difficulty, players and size before a game starts. Its screen is titled "Settings" / «Налаштування». It opens with the settings of the last game started (game mode, difficulty, names, colors, size), kept across launches.
+Choosing the game mode, turn rule, difficulty, players and size before a game starts. Its screen is titled "Settings" / «Налаштування». It opens with the settings of the last game started (game mode, turn rule, difficulty, names, colors, size), kept across launches.
 _Avoid_: config
 
 **Settings** (result panel button):

@@ -107,14 +107,15 @@ const isBoardLocked = computed(
   () => computerTurn.isThinking.value || props.dotsAndBoxesGame.isComputerTurn,
 )
 
-// every hint this game can show, so the hint area keeps the tallest one's height (UP-5, END-8)
+// every hint this game can show, so the hint area keeps the tallest one's height (UP-5, END-8).
+// The draw-again hints and "moves again" show only under Extra turn (TU-12)
 const reservedHints = computed(() => {
   const game = props.dotsAndBoxesGame
+  const basic = [t(HINT_KEYS.firstLine), t(HINT_KEYS.start), t(HINT_KEYS.selected)]
+  if (game.turnRule !== 'extraTurn') return basic
   const persons = game.isComputerGame ? game.players.slice(0, 1) : game.players
   return [
-    t(HINT_KEYS.firstLine),
-    t(HINT_KEYS.start),
-    t(HINT_KEYS.selected),
+    ...basic,
     ...persons.map((player) => drawAgainHint(player.name)),
     // the computer's "moves again" shows in the hint box too (ET-29)
     ...(game.isComputerGame

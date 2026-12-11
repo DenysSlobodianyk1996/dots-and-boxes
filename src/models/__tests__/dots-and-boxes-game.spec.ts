@@ -219,6 +219,59 @@ describe('turns', () => {
     expect(game.start().currentPlayerName).toBe('Bob')
   })
 
+  it('plays by the extra turn when no turn rule is given (TU-5, TU-17)', () => {
+    expect(newGame(2).turnRule).toBe('extraTurn')
+  })
+
+  it('passes the turn after a claiming line under One line each (TR-3, TU-9)', () => {
+    const game = newGame(2).setTurnRule('oneLineEach')
+    play(game, FULL_2X2.slice(0, 9))
+    expect(game.currentPlayerName).toBe('Bob')
+
+    expect(game.drawLine(dot(1, 1), dot(1, 2))).toHaveLength(1) // Bob claims (0,1)
+    expect(game.currentPlayerName).toBe('Ann')
+    expect(game.getSquare(0, 1)?.ownerName).toBe('Bob')
+  })
+
+  it('passes the turn after a line that claims two squares under One line each (TR-3, TU-9)', () => {
+    const game = newGame(3).setTurnRule('oneLineEach')
+    play(game, [
+      [0, 0, 0, 1], // Ann
+      [0, 1, 0, 2], // Bob
+      [0, 2, 1, 2], // Ann
+      [1, 2, 1, 1], // Bob
+      [1, 1, 1, 0], // Ann
+      [1, 0, 0, 0], // Bob
+    ])
+
+    expect(game.drawLine(dot(0, 1), dot(1, 1))).toHaveLength(2) // Ann
+    expect(game.currentPlayerName).toBe('Bob')
+  })
+
+  it('finishes the game on the last claim under One line each (TR-3, TU-10)', () => {
+    const game = newGame(2).setTurnRule('oneLineEach')
+    play(game, FULL_2X2.slice(0, 9))
+    play(game, [
+      [1, 1, 1, 2], // Bob claims (0,1)
+      [1, 1, 2, 1], // Ann claims (1,1)
+      [1, 0, 1, 1], // Bob claims (0,0) and (1,0)
+    ])
+
+    expect(game.isFinished).toBe(true)
+    expect(game.finishReason).toBe('completed')
+    expect(game.scoreOf('Bob')).toBe(3)
+    expect(game.scoreOf('Ann')).toBe(1)
+  })
+
+  it('keeps the turn rule on a rematch (TU-15)', () => {
+    const game = newGame(2).setTurnRule('oneLineEach')
+    play(game, FULL_2X2.slice(0, 3))
+
+    game.start()
+
+    expect(game.turnRule).toBe('oneLineEach')
+  })
+
   it('starts a rematch on a clear board with the same players and size (TR-2, END-6)', () => {
     const game = newGame(2)
     play(game, FULL_2X2)
@@ -344,6 +397,35 @@ describe('rehydration', () => {
 
     expect(restored.currentPlayerName).toBe('Ann')
     expect(restored.getSquare(0, 1)?.ownerName).toBe('Bob')
+  })
+
+  it('continues a restored game under its turn rule (TU-16)', () => {
+    const game = newGame(2).setTurnRule('oneLineEach')
+    play(game, FULL_2X2.slice(0, 9))
+
+    const restored = roundTrip(game)
+    restored.drawLine(dot(1, 1), dot(1, 2)) // Bob claims (0,1)
+
+    expect(restored.turnRule).toBe('oneLineEach')
+    expect(restored.currentPlayerName).toBe('Ann')
+  })
+
+  it('reads a saved game without a turn rule as Extra turn (TU-17)', () => {
+    const game = newGame(2)
+    play(game, FULL_2X2.slice(0, 9))
+    const { turnRule: _, ...saved } = JSON.parse(JSON.stringify(game))
+
+    const restored = new DotsAndBoxesGame(saved)
+    restored.drawLine(dot(1, 1), dot(1, 2)) // Bob claims (0,1)
+
+    expect(restored.turnRule).toBe('extraTurn')
+    expect(restored.currentPlayerName).toBe('Bob')
+  })
+
+  it('reads an unknown turn rule as Extra turn (TU-7, TU-17)', () => {
+    const saved = { ...JSON.parse(JSON.stringify(newGame(2))), turnRule: 'everyOther' }
+
+    expect(new DotsAndBoxesGame(saved).turnRule).toBe('extraTurn')
   })
 
   it('restores a finished game as finished (PS-2)', () => {

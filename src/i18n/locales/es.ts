@@ -59,6 +59,11 @@ const es: typeof en = {
     modeTwoPlayers: 'Dos jugadores',
     you: 'Tú',
     opponent: 'Rival',
+    turnRule: 'Regla de turno',
+    extraTurn: 'Turno extra',
+    extraTurnHint: 'Cierra un cuadrado y vuelves a jugar.',
+    oneLineEach: 'Una línea cada uno',
+    oneLineEachHint: 'Los turnos siempre se alternan, incluso después de cerrar un cuadrado.',
     difficulty: 'Dificultad',
     easy: 'Fácil',
     normal: 'Normal',
@@ -135,7 +140,8 @@ const es: typeof en = {
       startFromLine:
         'Se juega por turnos. Cada línea nueva sale de un punto que ya tiene una línea.',
       claimSquare: 'Traza el cuarto lado de un cuadrado y será tuyo.',
-      turnPasses: 'Cierra un cuadrado y vuelves a jugar. Si no, el turno pasa al otro jugador.',
+      turnPasses:
+        'Cierra un cuadrado y, según la regla de turno, puedes volver a jugar. Si no, el turno pasa al otro jugador.',
       keepGoing: 'Sigue hasta que todos los cuadrados estén tomados.',
       mostSquaresWins: 'Tablero lleno: ¡gana quien tiene más cuadrados!',
     },

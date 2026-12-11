@@ -174,7 +174,7 @@ describe('the rules read the same in both modes (CM-35, RL-5)', () => {
     const rules = await rulesText(page)
 
     expect(rules).toContain('Гравці ходять по черзі')
-    expect(rules).toContain('іншого гравця')
+    expect(rules).toContain('Інакше хід переходить.')
     expect(rules.toLowerCase()).not.toContain('двоє')
     expect(rules.toLowerCase()).not.toContain('два гравці')
   })

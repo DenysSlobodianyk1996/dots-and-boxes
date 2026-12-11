@@ -21,7 +21,7 @@
       "x": 0,
       "y": 0,
       "w": 390,
-      "h": 1200
+      "h": 1340
     },
     {
       "file": "MobileGame.dc.html",
@@ -75,7 +75,7 @@
       "x": 2750,
       "y": 0,
       "w": 390,
-      "h": 1120
+      "h": 1260
     },
     {
       "file": "Setup.dc.html",
@@ -83,7 +83,7 @@
       "x": 0,
       "y": 0,
       "w": 560,
-      "h": 840
+      "h": 980
     },
     {
       "file": "FirstMove.dc.html",
@@ -113,7 +113,7 @@
       "file": "StopConfirm.dc.html",
       "title": "4 · Stop confirmation",
       "x": 0,
-      "y": 940,
+      "y": 1080,
       "w": 520,
       "h": 460
     },
@@ -121,7 +121,7 @@
       "file": "ResultWinner.dc.html",
       "title": "5 · Result, winner",
       "x": 560,
-      "y": 940,
+      "y": 1080,
       "w": 520,
       "h": 540
     },
@@ -129,7 +129,7 @@
       "file": "ResultDraw.dc.html",
       "title": "6 · Result, draw",
       "x": 1120,
-      "y": 940,
+      "y": 1080,
       "w": 520,
       "h": 464
     },
@@ -137,31 +137,31 @@
       "file": "SetupEnglish.dc.html",
       "title": "15 · Game setup, Two players, English",
       "x": 1680,
-      "y": 940,
+      "y": 1080,
       "w": 560,
-      "h": 800
+      "h": 940
     },
     {
       "file": "ComputerSetup.dc.html",
       "title": "16 · Setup, Versus computer",
       "x": 0,
-      "y": 1900,
+      "y": 2180,
       "w": 560,
-      "h": 920
+      "h": 1060
     },
     {
       "file": "ComputerSetupEnglish.dc.html",
       "title": "17 · Setup, Versus computer, English",
       "x": 640,
-      "y": 1900,
+      "y": 2180,
       "w": 560,
-      "h": 880
+      "h": 1020
     },
     {
       "file": "ComputerThinking.dc.html",
       "title": "18 · Computer thinking, board locked",
       "x": 1280,
-      "y": 1900,
+      "y": 2180,
       "w": 520,
       "h": 460
     },
@@ -169,7 +169,7 @@
       "file": "ComputerYourTurn.dc.html",
       "title": "19 · Computer line highlighted, Your turn",
       "x": 1840,
-      "y": 1900,
+      "y": 2180,
       "w": 520,
       "h": 460
     },
@@ -177,7 +177,7 @@
       "file": "ComputerResultYouWon.dc.html",
       "title": "20 · Result, You won!",
       "x": 2400,
-      "y": 1900,
+      "y": 2180,
       "w": 520,
       "h": 512
     },
@@ -185,7 +185,7 @@
       "file": "ComputerResultComputerWon.dc.html",
       "title": "21 · Result, Computer won",
       "x": 2960,
-      "y": 1900,
+      "y": 2180,
       "w": 520,
       "h": 540
     },
@@ -194,25 +194,25 @@
       "title": "22 · Mobile setup, Versus computer",
       "page": "page-2",
       "x": 0,
-      "y": 1400,
+      "y": 1540,
       "w": 390,
-      "h": 1280
+      "h": 1420
     },
     {
       "file": "MobileComputerSetupEnglish.dc.html",
       "title": "23 · Mobile setup, Versus computer, English",
       "page": "page-2",
       "x": 470,
-      "y": 1400,
+      "y": 1540,
       "w": 390,
-      "h": 1200
+      "h": 1340
     },
     {
       "file": "MobileComputerThinking.dc.html",
       "title": "24 · Mobile computer thinking, English",
       "page": "page-2",
       "x": 940,
-      "y": 1400,
+      "y": 1540,
       "w": 390,
       "h": 844
     },
@@ -221,7 +221,7 @@
       "title": "25 · Mobile Your turn, English",
       "page": "page-2",
       "x": 1410,
-      "y": 1400,
+      "y": 1540,
       "w": 390,
       "h": 844
     },
@@ -230,7 +230,7 @@
       "title": "26 · Mobile result, You won!, English",
       "page": "page-2",
       "x": 1880,
-      "y": 1400,
+      "y": 1540,
       "w": 390,
       "h": 844
     },
@@ -239,7 +239,7 @@
       "title": "27 · Mobile result, Computer won, English",
       "page": "page-2",
       "x": 2350,
-      "y": 1400,
+      "y": 1540,
       "w": 390,
       "h": 844
     },
@@ -247,15 +247,15 @@
       "file": "DarkSetup.dc.html",
       "title": "D1 · Game setup, dark",
       "x": 0,
-      "y": 2960,
+      "y": 3380,
       "w": 560,
-      "h": 840
+      "h": 980
     },
     {
       "file": "DarkMain.dc.html",
       "title": "D3 · Mid-game, dark",
       "x": 640,
-      "y": 2960,
+      "y": 3380,
       "w": 520,
       "h": 460
     },
@@ -263,7 +263,7 @@
       "file": "DarkStopConfirm.dc.html",
       "title": "D4 · Stop confirmation, dark",
       "x": 1240,
-      "y": 2960,
+      "y": 3380,
       "w": 520,
       "h": 460
     },
@@ -271,7 +271,7 @@
       "file": "DarkResultWinner.dc.html",
       "title": "D5 · Result, winner, dark",
       "x": 1840,
-      "y": 2960,
+      "y": 3380,
       "w": 520,
       "h": 540
     },
@@ -279,7 +279,7 @@
       "file": "DarkGameRules.dc.html",
       "title": "D13 · Rules panel, dark",
       "x": 2440,
-      "y": 2960,
+      "y": 3380,
       "w": 820,
       "h": 844
     },
@@ -288,16 +288,16 @@
       "title": "D7 · Mobile setup, dark",
       "page": "page-2",
       "x": 0,
-      "y": 2900,
+      "y": 3180,
       "w": 390,
-      "h": 1200
+      "h": 1340
     },
     {
       "file": "DarkMobileGame.dc.html",
       "title": "D8 · Mobile game, dark",
       "page": "page-2",
       "x": 470,
-      "y": 2900,
+      "y": 3180,
       "w": 390,
       "h": 844
     },
@@ -306,7 +306,7 @@
       "title": "D10 · Stop confirmation at 320 px, dark",
       "page": "page-2",
       "x": 940,
-      "y": 2900,
+      "y": 3180,
       "w": 320,
       "h": 640
     },
@@ -315,7 +315,7 @@
       "title": "D11 · Mobile result, dark",
       "page": "page-2",
       "x": 1340,
-      "y": 2900,
+      "y": 3180,
       "w": 390,
       "h": 844
     },
@@ -324,7 +324,7 @@
       "title": "D12 · Mobile rules panel, dark",
       "page": "page-2",
       "x": 1810,
-      "y": 2900,
+      "y": 3180,
       "w": 390,
       "h": 844
     },
@@ -360,7 +360,7 @@
       "title": "W1 · Mobile Welcome, finished demo frame",
       "page": "page-2",
       "x": 0,
-      "y": 4300,
+      "y": 4720,
       "w": 390,
       "h": 844
     },
@@ -369,7 +369,7 @@
       "title": "W2 · Mobile Welcome, dark",
       "page": "page-2",
       "x": 470,
-      "y": 4300,
+      "y": 4720,
       "w": 390,
       "h": 844
     },
@@ -378,7 +378,7 @@
       "title": "L1 · Language menu, 320 × 568",
       "page": "page-2",
       "x": 940,
-      "y": 4300,
+      "y": 4720,
       "w": 320,
       "h": 568
     },
@@ -387,7 +387,7 @@
       "title": "L2 · Language menu, dark",
       "page": "page-2",
       "x": 1340,
-      "y": 4300,
+      "y": 4720,
       "w": 320,
       "h": 568
     },
@@ -395,7 +395,7 @@
       "file": "DesktopWelcome.dc.html",
       "title": "W3 · Welcome, demo beside the steps",
       "x": 0,
-      "y": 3940,
+      "y": 4500,
       "w": 1040,
       "h": 800
     },
@@ -403,7 +403,7 @@
       "file": "DarkDesktopWelcome.dc.html",
       "title": "W4 · Welcome, dark",
       "x": 1120,
-      "y": 3940,
+      "y": 4500,
       "w": 1040,
       "h": 800
     },
@@ -412,7 +412,7 @@
       "title": "H1 · Mobile History, newest result expanded",
       "page": "page-2",
       "x": 0,
-      "y": 5300,
+      "y": 5720,
       "w": 390,
       "h": 1162
     },
@@ -421,7 +421,7 @@
       "title": "H2 · Mobile History, dark",
       "page": "page-2",
       "x": 470,
-      "y": 5300,
+      "y": 5720,
       "w": 390,
       "h": 1162
     },
@@ -429,7 +429,7 @@
       "file": "DesktopHistory.dc.html",
       "title": "H3 · History, one column, result card beside the board",
       "x": 0,
-      "y": 4900,
+      "y": 5460,
       "w": 1280,
       "h": 872
     },
@@ -438,7 +438,7 @@
       "title": "E1 · Mobile Welcome, step 4: the extra turn",
       "page": "page-2",
       "x": 0,
-      "y": 6600,
+      "y": 7020,
       "w": 390,
       "h": 844
     },
@@ -447,7 +447,7 @@
       "title": "E2 · Mobile game, Two players: draw again after a claim",
       "page": "page-2",
       "x": 470,
-      "y": 6600,
+      "y": 7020,
       "w": 390,
       "h": 844
     },
@@ -456,7 +456,7 @@
       "title": "E3 · Mobile computer run: claimed a square and moves again, English",
       "page": "page-2",
       "x": 940,
-      "y": 6600,
+      "y": 7020,
       "w": 390,
       "h": 844
     },
@@ -465,7 +465,7 @@
       "title": "E4 · Mobile Your turn after a computer run, whole run highlighted, English",
       "page": "page-2",
       "x": 1410,
-      "y": 6600,
+      "y": 7020,
       "w": 390,
       "h": 844
     }
