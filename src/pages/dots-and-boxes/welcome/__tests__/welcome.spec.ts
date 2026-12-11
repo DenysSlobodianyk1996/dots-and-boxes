@@ -340,7 +340,7 @@ describe('Welcome screen', () => {
     ],
     [
       'fr',
-      'Fermez un carré et, selon la règle de tour, vous pouvez rejouer. Sinon, c’est au tour de l’autre joueur.',
+      'Fermez un carré et, selon la règle du tour, vous pouvez rejouer. Sinon, c’est au tour de l’autre joueur.',
     ],
     [
       'it',
