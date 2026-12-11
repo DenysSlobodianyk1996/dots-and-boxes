@@ -71,7 +71,8 @@ function chainGivenAway(game: DotsAndBoxesGame, move: Line): number {
 }
 
 // Normal: claim the most squares (two before one, ET-35); else a random safe line (ET-36);
-// else the line after which the opponent claims the fewest squares in a row (ET-37).
+// else, under Extra turn, the line after which the opponent claims the fewest squares in a row
+// (ET-37), and under One line each the line giving the fewest squares a third side (TU-14).
 // Ties go to the random source.
 const normal: Strategy = (game, moves, random) => {
   const sideCountsByMove = new Map(moves.map((move) => [move.key, sideCountsBeside(game, move)]))
@@ -83,8 +84,12 @@ const normal: Strategy = (game, moves, random) => {
   const safe = moves.filter((move) => givesAway(sidesOf(move)) === 0)
   if (safe.length > 0) return pickRandom(safe, random)
 
+  const givenAway =
+    game.turnRule === 'oneLineEach'
+      ? (move: Line) => givesAway(sidesOf(move))
+      : (move: Line) => chainGivenAway(game, move)
   return pickRandom(
-    best(moves, (move) => -chainGivenAway(game, move)),
+    best(moves, (move) => -givenAway(move)),
     random,
   )
 }
