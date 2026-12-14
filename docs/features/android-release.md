@@ -2,7 +2,7 @@
 
 Terms follow [GLOSSARY.md](../../GLOSSARY.md). User stories carry IDs **AR-n** for commits. Builds on the PWA rules (PWA-1..PWA-6, I18N) in [requirements](../dots-and-boxes/requirements.md). This spec changes the shipped decision "Packaging as a native app (Capacitor, TWA) … out of scope" in the [visual refresh spec](./visual-refresh.md).
 
-**Status**: agreed in a grilling session on 2026-11-18, not started. **Blocked by** the [UI polish and rename spec](./ui-polish.md), because the store listing and screenshots need the final name and result card. Issue: see the parent issue "Android release on Google Play".
+**Status**: shipped. Live on Google Play: https://play.google.com/store/apps/details?id=app.dotsandboxes since 2026-12-13 (closed test 2026-11-26 → 2026-12-09, then production review). Agreed in a grilling session on 2026-11-18. Player-facing stories are folded into [requirements AR](../dots-and-boxes/requirements.md#ar-android-app). Issues #51, #60.
 
 ## Problem Statement
 

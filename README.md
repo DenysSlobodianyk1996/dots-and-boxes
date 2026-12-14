@@ -1,5 +1,7 @@
 # Dots and Boxes
 
+**Get it on Google Play:** https://play.google.com/store/apps/details?id=app.dotsandboxes
+
 «Крапки й квадрати». The classic two-player Dots and Boxes game in the browser, with one house rule: every line after the first starts from an existing one. Players take turns connecting neighboring dots on an N×N board. Whoever closes a square owns it, and whoever owns more squares wins.
 
 ## How to play

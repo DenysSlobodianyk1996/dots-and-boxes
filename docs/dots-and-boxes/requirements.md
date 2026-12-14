@@ -311,6 +311,26 @@ Acceptance (checked on a build with `BASE_PATH=/dots-and-boxes/` and by hand, no
 - Given I visited the game once, when I reload with the network off, then the game opens and plays, computer player included.
 - Given an Android phone, when I install the game, then its icon fits the launcher mask and it opens full screen.
 
+## AR: Android app
+
+Spec: [Android release on Google Play](../features/android-release.md), issues #51 and #60. Live on Google Play since 2026-12-13 as **Dots and Boxes** (`app.dotsandboxes`): https://play.google.com/store/apps/details?id=app.dotsandboxes. The developer-side stories (signing, CI, store package, AR-9..AR-19) stay in the spec.
+
+- **AR-1**: The game installs from Google Play as a Capacitor wrapper of the web build.
+- **AR-2**: The Android app works fully offline from the first launch: the web build is bundled into the app.
+- **AR-3**: Android back closes the language menu, the rules panel or the Stop dialog first, in that order; then goes from the privacy screen or History back to where it was opened, and from Settings to Welcome (SP-7); only then does it leave the app.
+- **AR-4**: The status bar follows the light or dark theme.
+- **AR-5**: A cream splash screen with the logo and an adaptive launcher icon; on Android 11 and older the splash never stretches the logo.
+- **AR-6**: On first launch the app uses the first language on the device's list that it has, otherwise English (LG-6).
+- **AR-7**: Once the player has used the language menu, their choice wins over the device language.
+- **AR-8**: Portrait and landscape, on phones and tablets.
+- **AR-20**: When a newer version is on Google Play, the app says so and updates without leaving the game.
+- **AR-21**: On an older phone whose WebView was never updated (Chrome 88 and up, such as a Samsung S8), the app looks and works the same as on a new phone.
+
+Acceptance (checked on real phones and tablets during internal and closed testing, 2026-11-24 → 2026-12-09):
+- Given a fresh install with the network off, when I open the app, then the game opens and plays, computer player included.
+- Given the rules panel is open, when I press Android back, then the panel closes and the app stays open.
+- Given a Ukrainian device on first launch, then the game opens in Ukrainian.
+
 ## SV: Search visibility
 
 Spec: [Search visibility](../features/search-visibility.md), issue #117. One English page, the root, is indexed; the app still opens in the player's language (I18N-2).
