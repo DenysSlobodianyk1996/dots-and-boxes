@@ -313,7 +313,7 @@ Acceptance (checked on a build with `BASE_PATH=/dots-and-boxes/` and by hand, no
 
 ## AR: Android app
 
-Spec: [Android release on Google Play](../features/android-release.md), issues #51 and #60. Live on Google Play as **Dots and Boxes** (`app.dotsandboxes`): https://play.google.com/store/apps/details?id=app.dotsandboxes. The developer-side stories (signing, CI, store package, AR-9..AR-19) stay in the spec.
+Spec: [Android release on Google Play](../features/android-release.md), issues #51 and #60. Live on Google Play since 2026-12-13 as **Dots and Boxes** (`app.dotsandboxes`): https://play.google.com/store/apps/details?id=app.dotsandboxes. The developer-side stories (signing, CI, store package, AR-9..AR-19) stay in the spec.
 
 - **AR-1**: The game installs from Google Play as a Capacitor wrapper of the web build.
 - **AR-2**: The Android app works fully offline from the first launch: the web build is bundled into the app.
