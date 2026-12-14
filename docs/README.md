@@ -38,7 +38,7 @@ Rules:
 | Visual refresh and installable app (PWA) | Shipped (#33, device QA #31 passed) | [spec](features/visual-refresh.md) · [requirements TH, HD, PWA, RL](dots-and-boxes/requirements.md#th-look-and-theme) · [design](dots-and-boxes/design.md#visual-refresh-vr-152) |
 | Versus computer game mode | Shipped (#21, browser QA #19 passed) | [spec](features/computer-opponent.md) · [requirements VC](dots-and-boxes/requirements.md#vc-versus-computer) · [design](dots-and-boxes/design.md#versus-computer-vc-126) |
 | UI polish and rename to Dots and Boxes: Connected | Spec agreed | [spec](features/ui-polish.md) |
-| Android release on Google Play | Spec agreed (blocked by UI polish) | [spec](features/android-release.md) |
+| Android release on Google Play | Shipped (#51, #60): [live on Google Play](https://play.google.com/store/apps/details?id=app.dotsandboxes) | [spec](features/android-release.md) · [requirements AR](dots-and-boxes/requirements.md#ar-android-app) |
 | Short name, game goal and a lighter header | Shipped (#67) | [spec](features/short-name-and-goal.md) · [requirements HD, RL, I18N](dots-and-boxes/requirements.md) · [design](dots-and-boxes/design.md#short-name-goal-and-lighter-header-2026-11-19-67) |
 | Screen polish (Start, Play and Back buttons, rules panel header, step following) | Spec agreed (#109) | [spec](features/screen-polish.md) |
 | Welcome screen and six languages | Shipped (#97); Play listings and their release notes still open (#94, #95) | [spec](features/welcome-and-languages.md) · [requirements WL, LG](dots-and-boxes/requirements.md#wl-welcome) · [design](dots-and-boxes/design.md#welcome-2026-11-23-89) |
